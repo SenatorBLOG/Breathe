@@ -70,15 +70,16 @@ const PHASE_GLOW: Record<Phase, number> = {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-// Always-dark orb body per theme — breathing page always has dark video backdrop.
-// Day/gold theme uses a deep amber-black so the gold glow reads clearly, never white.
-// Fully opaque so backdropFilter can't bleed the bright video background through.
-// (A slate-100 white slipped in here once and made the orb a glaring white ball
-// on the day theme — if you touch these, keep every base DARK.)
+// Orb body per theme. Night & nature sit on dark scenes → deep bases so the glow
+// reads. The day/"Celestial" scene is BRIGHT (sky + sea), so a dark base rendered as
+// a black ball floating on a light photo — the day base is a warm cream instead, a
+// soft golden orb. When the base is light the on-orb text + smile switch to dark ink
+// (see isLightOrb / orbInk below), or they'd vanish. Avoid pure #fff on day — a
+// glaring white ball looks cheap; a warm cream is the sweet spot.
 const ORB_BASE: Record<Theme, string> = {
-  night:  'rgb(10, 20, 42)',   // deep navy
-  day:    'rgb(32, 24, 10)',   // deep amber-black
-  nature: 'rgb(8, 20, 10)',    // dark forest
+  night:  'rgb(10, 20, 42)',    // deep navy
+  day:    'rgb(248, 242, 226)', // warm cream — light golden orb on the bright day scene
+  nature: 'rgb(8, 20, 10)',     // dark forest
 };
 
 export function CoachOrb({
@@ -96,10 +97,19 @@ export function CoachOrb({
   const ts = useThemeStyles();
   const { theme } = useTheme();
   const orbBase = ORB_BASE[theme];
-const bottomHighlight =
-  theme === 'day'
-    ? 'radial-gradient(circle at 70% 70%, rgba(255,255,255,0.25), transparent 60%)'
-    : 'transparent';
+  const isLightOrb = theme === 'day';
+  // On the light (cream) day orb, white in-orb text/smile would disappear → dark ink.
+  const orbInk = {
+    strong: isLightOrb ? 'rgba(28, 20, 6, 0.95)' : 'rgba(255,255,255,0.92)',
+    label:  isLightOrb ? 'rgba(40, 28, 8, 0.80)' : 'rgba(255,255,255,0.70)',
+    idle:   isLightOrb ? 'rgba(40, 28, 8, 0.70)' : 'rgba(255,255,255,0.55)',
+    shadow: isLightOrb ? '0 1px 8px rgba(255,255,255,0.45)' : '0 1px 8px rgba(0,0,0,0.50)',
+    smile:  isLightOrb ? 'rgba(60, 42, 10, 0.55)' : 'rgba(255,255,255,0.36)',
+  };
+  const bottomHighlight =
+    theme === 'day'
+      ? 'radial-gradient(circle at 70% 70%, rgba(255,255,255,0.25), transparent 60%)'
+      : 'transparent';
   const controls = useAnimation();
   const orbRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<number | null>(null);
@@ -374,7 +384,7 @@ const bottomHighlight =
             transform: 'translateX(-50%)',
             width: smileW,
             height: smileH,
-            borderBottom: '2px solid rgba(255,255,255,0.36)',
+            borderBottom: `2px solid ${orbInk.smile}`,
             borderRadius: '0 0 50px 50px',
             opacity: showSmile ? 1 : 0,
             transition: 'opacity 0.55s ease',
@@ -396,22 +406,22 @@ const bottomHighlight =
             {isActive ? (
               <div style={{ textAlign: 'center', lineHeight: 1 }}>
                 <div style={{
-                  color: 'rgba(255,255,255,0.70)',
+                  color: orbInk.label,
                   fontSize: labelSize,
                   fontWeight: 600,
                   letterSpacing: '0.22em',
                   textTransform: 'uppercase',
-                  textShadow: '0 1px 8px rgba(0,0,0,0.50)',
+                  textShadow: orbInk.shadow,
                 }}>
                   {t(PHASE_LABEL_KEY[phase])}
                 </div>
                 <div style={{
-                  color: 'rgba(255,255,255,0.92)',
+                  color: orbInk.strong,
                   fontSize: timerSize,
                   fontWeight: 700,
                   marginTop: Math.round(size * 0.012),
                   fontVariantNumeric: 'tabular-nums',
-                  textShadow: '0 2px 12px rgba(0,0,0,0.55)',
+                  textShadow: orbInk.shadow,
                   letterSpacing: '-0.02em',
                 }}>
                   {countdown}
@@ -420,11 +430,11 @@ const bottomHighlight =
             ) : (
               <div style={{ textAlign: 'center', lineHeight: 1 }}>
                 <div style={{
-                  color: 'rgba(255,255,255,0.55)',
+                  color: orbInk.idle,
                   fontSize: labelSize,
                   fontWeight: 600,
                   letterSpacing: '0.12em',
-                  textShadow: '0 2px 10px rgba(0,0,0,0.4)',
+                  textShadow: orbInk.shadow,
                 }}>
                   {t('breathing.tapToBegin')}
                 </div>

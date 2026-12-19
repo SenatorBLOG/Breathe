@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from "../../hooks/useThemeStyles";
+import { AI_COACH_ENABLED } from "../../config/features";
 
 // Lazy for the same reason as in SoulOrb: the chat UI must not weigh down
 // the initial bundle of every page that renders this button.
@@ -22,6 +23,9 @@ export default function AICoachButton({ variant = 'floating' }: AICoachButtonPro
   const ts = useThemeStyles();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+
+  // Coach disabled (no GEMINI_API_KEY in prod) → render no entry point at all.
+  if (!AI_COACH_ENABLED) return null;
 
   // ── Вариант для главной (под сферой) ───────────────────────────────────────
   if (variant === 'orb') {

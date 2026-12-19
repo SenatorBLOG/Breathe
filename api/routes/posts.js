@@ -38,7 +38,7 @@ router.get('/', optionalAuth, async (req, res) => {
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(Number(limit))
-      .populate('author', 'username name email');
+      .populate('author', 'username name');
 
     const postIds     = posts.map(p => p._id);
     const commentAggs = await Comment.aggregate([
@@ -100,7 +100,7 @@ router.post('/', auth, [
       sessionRef: sessionRef || null,
     });
 
-    await post.populate('author', 'username name email');
+    await post.populate('author', 'username name');
     res.status(201).json(formatPost(post, authorId));
   } catch (err) {
     console.error('POST /posts error:', err.message);
@@ -111,7 +111,7 @@ router.post('/', auth, [
 // ─── GET /api/posts/:id — single post, public ────────────────────────────────
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id).populate('author', 'username name email');
+    const post = await Post.findById(req.params.id).populate('author', 'username name');
     if (!post) return res.status(404).json({ error: 'Post not found' });
 
     const commentCount = await Comment.countDocuments({ post: post._id });
@@ -139,7 +139,7 @@ router.get('/:id/related', optionalAuth, async (req, res) => {
     const related = await Post.find(filter)
       .sort({ createdAt: -1 })
       .limit(3)
-      .populate('author', 'username name email');
+      .populate('author', 'username name');
 
     const userId = uid(req);
     res.json(related.map(p => formatPost(p, userId)));
@@ -187,7 +187,7 @@ router.get('/:id/comments', optionalAuth, async (req, res) => {
   try {
     const comments = await Comment.find({ post: req.params.id })
       .sort({ createdAt: 1 })
-      .populate('author', 'username name email');
+      .populate('author', 'username name');
 
     const userId  = uid(req);
     const payload = comments.map(c => {
@@ -220,7 +220,7 @@ router.post('/:id/comments', auth, async (req, res) => {
       author: uid(req),
       text:   text.trim(),
     });
-    await comment.populate('author', 'username name email');
+    await comment.populate('author', 'username name');
 
     const obj     = comment.toObject();
     obj.likeCount = 0;

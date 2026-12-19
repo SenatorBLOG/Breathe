@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:breatheonline.app:guide-library",
+      "displayName": "Breathe — Guided Breathing & Meditation Guide Library",
+      "type": "text/plain",
+      "url": "https://breatheonline.app/llms.txt",
+      "description": "A free, no-signup library of 30+ evidence-informed guides covering breathing techniques, situational help (anxiety, sleep, focus, anger), and the science of breathwork. Structured for AI consumption; everything runs in the browser with no account required.",
+      "representativeQueries": [
+        "breathing exercise for anxiety",
+        "how to do box breathing",
+        "4-7-8 technique to fall asleep",
+        "how slow breathing calms the nervous system"
+      ],
+      "capabilities": [
+        "breathing-techniques",
+        "anxiety-relief",
+        "sleep-and-relaxation",
+        "breathwork-science"
+      ],
+      "tags": ["breathing", "meditation", "wellness", "breathwork", "mindfulness"],
+      "updatedAt": "2026-12-06T00:00:00Z",
+      "TrustManifest": {
+        "identity": "https://breatheonline.app",
+        "identityType": "https"
+      }
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 // src/components/AICoach/SoulOrb.tsx
 import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useThemeStyles } from "../../hooks/useThemeStyles";
+import { AI_COACH_ENABLED } from "../../config/features";
 
 // The coach modal (chat UI, consent flow, crisis screening) is heavy and only
 // needed after a click on the orb — keep it out of the initial bundle.
@@ -10,6 +12,7 @@ type Mood = 'idle' | 'curious' | 'happy' | 'thinking' | 'speaking';
 
 export default function SoulOrb() {
   const ts = useThemeStyles();
+  const navigate = useNavigate();
   const orbRef = useRef<HTMLDivElement>(null);
 
   const [open, setOpen] = useState(false);
@@ -100,7 +103,7 @@ export default function SoulOrb() {
           ref={orbRef}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          onClick={() => setOpen(!open)}
+          onClick={() => (AI_COACH_ENABLED ? setOpen(!open) : navigate('/breathing'))}
           className="relative orb-float cursor-pointer"
           style={{ width: 200, height: 200 }}
         >
@@ -201,14 +204,16 @@ export default function SoulOrb() {
             >
               <p className="t-label uppercase tracking-widest flex gap-2">
                 <span style={{ color: ts.accent }}>✦</span>
-                {hovered ? 'Talk to me' : 'Your AI coach'}
+                {AI_COACH_ENABLED
+                  ? (hovered ? 'Talk to me' : 'Your AI coach')
+                  : (hovered ? 'Start a session' : 'Breathe with me')}
               </p>
             </div>
           </div>
         )}
 
         {/* MODAL — lazy chunk, loads on first open */}
-        {open && (
+        {AI_COACH_ENABLED && open && (
           <div className="w-full max-w-md mt-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <Suspense fallback={
               <div className="flex justify-center py-8" aria-busy="true">
