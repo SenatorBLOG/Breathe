@@ -1,12 +1,13 @@
 // src/config/appStats.ts
-// Single source of truth for marketing statistics shown across the app.
-// Update these numbers periodically as the product grows.
+// Single source of truth for the stats shown in the homepage hero bar.
+// Keep every value HONEST — these are public claims. No fabricated session
+// counts or star ratings (a brand-new product has neither).
 
 export const APP_STATS = {
-  /** Total guided sessions completed on the platform */
-  SESSIONS_COUNT: 50_000,
-  /** Number of distinct breathing techniques available */
+  /** Guides in the /learn library (keep in sync with the library + sitemap) */
+  GUIDES_COUNT: 34,
+  /** Distinct core breathing techniques available */
   TECHNIQUES_COUNT: 12,
-  /** Suffix to display after SESSIONS_COUNT */
-  SESSIONS_SUFFIX: '+',
+  /** UI + guide languages shipped (EN / RU / ES) */
+  LANGUAGES_COUNT: 3,
 } as const;

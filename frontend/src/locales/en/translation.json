@@ -21,9 +21,9 @@
     "cta": "Start Meditating",
     "howItWorks": "How it works →",
     "stats": {
-      "sessions": "Sessions",
+      "guides": "Guides",
       "techniques": "Techniques",
-      "rating": "Rating"
+      "languages": "Languages"
     }
   },
   "techniques": {

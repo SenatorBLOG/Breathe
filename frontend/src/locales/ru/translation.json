@@ -21,9 +21,9 @@
     "cta": "Начать медитацию",
     "howItWorks": "Как это работает →",
     "stats": {
-      "sessions": "Сессий",
+      "guides": "Гайдов",
       "techniques": "Техник",
-      "rating": "Рейтинг"
+      "languages": "Языка"
     }
   },
   "techniques": {

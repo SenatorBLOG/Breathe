@@ -279,9 +279,9 @@ export default function HomePage() {
                style={{ borderColor: ts.border }}>
             <div className="flex flex-col items-center gap-1">
               <span className="text-2xl sm:text-3xl font-semibold" style={{ color: ts.textSecondary }}>
-                <AnimatedNumber target={APP_STATS.SESSIONS_COUNT} suffix={APP_STATS.SESSIONS_SUFFIX} />
+                <AnimatedNumber target={APP_STATS.GUIDES_COUNT} />
               </span>
-              <span className="t-label sm:text-xs tracking-widest uppercase" style={{ color: ts.textMuted }}>{t("hero.stats.sessions")}</span>
+              <span className="t-label sm:text-xs tracking-widest uppercase" style={{ color: ts.textMuted }}>{t("hero.stats.guides")}</span>
             </div>
             <div className="w-px h-8" style={{ backgroundColor: ts.border }} />
             <div className="flex flex-col items-center gap-1">
@@ -291,7 +291,12 @@ export default function HomePage() {
               <span className="t-label sm:text-xs tracking-widest uppercase" style={{ color: ts.textMuted }}>{t("hero.stats.techniques")}</span>
             </div>
             <div className="w-px h-8" style={{ backgroundColor: ts.border }} />
-            <StatCard value="4.9★" label={t("hero.stats.rating")} />
+            <div className="flex flex-col items-center gap-1">
+              <span className="text-2xl sm:text-3xl font-semibold" style={{ color: ts.textSecondary }}>
+                <AnimatedNumber target={APP_STATS.LANGUAGES_COUNT} />
+              </span>
+              <span className="t-label sm:text-xs tracking-widest uppercase" style={{ color: ts.textMuted }}>{t("hero.stats.languages")}</span>
+            </div>
           </div>
         </section>
 
