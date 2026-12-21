@@ -400,7 +400,7 @@ function normalizeSleepDay(day) {
 router.post('/apple-health', auth, async (req, res) => {
   try {
     const { sleep, hrv, heartRate } = req.body;
-    if (!sleep?.length && !hrv?.length) {
+    if (!sleep?.length && !hrv?.length && !heartRate?.length) {
       return res.status(400).json({ error: 'No health data provided' });
     }
 
@@ -428,6 +428,87 @@ router.post('/apple-health', auth, async (req, res) => {
     res.json({ ok: true, days: sleep?.length ?? 0 });
   } catch (err) {
     console.error('Apple Health import error:', err.message);
+    res.status(500).json({ error: 'Failed to save health data' });
+  }
+});
+
+// ─── POST /api/integrations/health-connect ───────────────────────────────────
+// The Android app uploads daily summaries read from Health Connect. New days are merged into
+// the stored ones, so a phone that syncs the last 30 days never erases older history.
+const KEEP_DAYS = 90;
+const MAX_DAYS_PER_UPLOAD = 120;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const num = (v, min, max) => v === undefined || v === null || (typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max);
+
+function checkDays(list, name, check) {
+  if (list === undefined) return [];
+  if (!Array.isArray(list) || list.length > MAX_DAYS_PER_UPLOAD) throw new Error(`${name} must be a list of at most ${MAX_DAYS_PER_UPLOAD} days`);
+  return list.map(day => {
+    if (!day || typeof day !== 'object' || !DATE_RE.test(day.date ?? '')) throw new Error(`${name}: every day needs a date as YYYY-MM-DD`);
+    if (!check(day)) throw new Error(`${name}: value out of range on ${day.date}`);
+    return day;
+  });
+}
+
+function mergeDays(stored, incoming, oldest) {
+  const byDate = new Map((Array.isArray(stored) ? stored : []).map(d => [d.date, d]));
+  incoming.forEach(d => byDate.set(d.date, d));
+  return [...byDate.values()].filter(d => d.date >= oldest).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+router.post('/health-connect', auth, async (req, res) => {
+  let sleep, hrv, heartRate, steps;
+  try {
+    sleep = checkDays(req.body.sleep, 'sleep', d => num(d.duration, 0, 1440) && d.duration !== undefined
+      && ['deepSleepMin', 'remSleepMin', 'lightSleepMin', 'awakeMin'].every(k => num(d[k], 0, 1440)))
+      .map(d => {
+        const day = normalizeSleepDay({
+          date: d.date, duration: d.duration, bedtime: d.bedtime, wakeTime: d.wakeTime, stages: d.stages ?? undefined,
+        });
+        // Same names as Fitbit data, which the website reads
+        if (d.deepSleepMin  != null) day.deepMins  = d.deepSleepMin;
+        if (d.remSleepMin   != null) day.remMins   = d.remSleepMin;
+        if (d.lightSleepMin != null) day.lightMins = d.lightSleepMin;
+        if (d.awakeMin      != null) day.awakeMins = d.awakeMin;
+        Object.keys(day).forEach(k => day[k] === undefined && delete day[k]);
+        return day;
+      });
+    hrv = checkDays(req.body.hrv, 'hrv', d => typeof d.rmssd === 'number' && num(d.rmssd, 1, 300))
+      .map(d => ({ date: d.date, rmssd: Math.round(d.rmssd * 10) / 10 }));
+    heartRate = checkDays(req.body.heartRate, 'heartRate', d => num(d.restingRate, 25, 250) && num(d.avgRate, 25, 250)
+      && (d.restingRate != null || d.avgRate != null))
+      .map(d => ({ date: d.date, restingRate: d.restingRate ?? null, avgRate: d.avgRate ?? null }));
+    steps = checkDays(req.body.steps, 'steps', d => Number.isInteger(d.count) && num(d.count, 0, 200000))
+      .map(d => ({ date: d.date, count: d.count }));
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+  if (!sleep.length && !hrv.length && !heartRate.length && !steps.length) {
+    return res.status(400).json({ error: 'No health data provided' });
+  }
+
+  try {
+    const oldest = new Date(Date.now() - KEEP_DAYS * 86400000).toISOString().slice(0, 10);
+    const existing = await Integration.findOne({ userId: req.user._id, provider: 'health_connect' }).lean();
+    const data = existing?.data ?? {};
+    await Integration.findOneAndUpdate(
+      { userId: req.user._id, provider: 'health_connect' },
+      {
+        userId:      req.user._id,
+        provider:    'health_connect',
+        accessToken: 'on_device',   // Health Connect is read on the phone; there is no token
+        lastSyncAt:  new Date(),
+        'data.sleep':     mergeDays(data.sleep, sleep, oldest),
+        'data.hrv':       mergeDays(data.hrv, hrv, oldest),
+        'data.heartRate': mergeDays(data.heartRate, heartRate, oldest),
+        'data.steps':     mergeDays(data.steps, steps, oldest),
+      },
+      { upsert: true },
+    );
+    res.json({ ok: true, days: { sleep: sleep.length, hrv: hrv.length, heartRate: heartRate.length, steps: steps.length } });
+  } catch (err) {
+    console.error('Health Connect import error:', err.message);
     res.status(500).json({ error: 'Failed to save health data' });
   }
 });

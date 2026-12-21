@@ -521,7 +521,8 @@
       "restRestoreDesc": "Recuperación {{score}}/100 — prueba 4-7-8 para apoyar tu sistema nervioso.",
       "aiLearning": "Coach IA aprendiendo",
       "aiLearningDesc": "Cada sesión que registras entrena tu motor de recomendaciones personal."
-    }
+    },
+    "healthConnect": "Health Connect"
   },
   "faq": {
     "badge": "Ayuda y FAQ",
@@ -1442,5 +1443,22 @@
     "text": "Si tú o alguien cercano está en peligro inmediato, llama a los servicios de emergencia ahora.",
     "disclaimer": "Breathe es una app de bienestar, no un servicio de crisis. Por favor contacta los recursos arriba.",
     "website": "Sitio web"
+  },
+  "forgotPassword": {
+    "title": "¿Olvidaste tu contraseña?",
+    "body": "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña.",
+    "send": "Enviar enlace",
+    "sent": "Si existe una cuenta con este correo, el enlace va en camino. Revisa tu bandeja y la carpeta de spam.",
+    "newTitle": "Elige una nueva contraseña",
+    "newBody": "Al menos 8 caracteres. El enlace funciona una vez, durante una hora.",
+    "newPlaceholder": "Nueva contraseña",
+    "save": "Guardar contraseña",
+    "changed": "Contraseña cambiada. Te llevamos a iniciar sesión…",
+    "tooShort": "La contraseña necesita al menos 8 caracteres.",
+    "linkInvalid": "El enlace no es válido o ha caducado. Pide uno nuevo.",
+    "failed": "Algo salió mal. Inténtalo en un minuto.",
+    "backToLogin": "Volver a iniciar sesión",
+    "seoTitle": "Recuperar contraseña | Breathe",
+    "seoDesc": "Restablece la contraseña de tu cuenta de Breathe."
   }
 }

@@ -135,6 +135,58 @@ router.post('/login', loginLimiter, [
   }
 });
 
+// ─── Password reset by email ──────────────────────────────────────────────────
+const crypto = require('crypto');
+const emailService = require('../services/emailService');
+const RESET_LINK = process.env.PASSWORD_RESET_URL || 'https://breatheonline.app/reset-password';
+const RESET_MS = 60 * 60 * 1000;
+const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
+const RESET_OK = { message: 'If an account uses this email, a reset link is on its way.' };
+
+// Always the same answer, so nobody can find out which emails have accounts.
+router.post('/forgot-password', loginLimiter, [body('email').isEmail().normalizeEmail()], async (req, res) => {
+  if (!validationResult(req).isEmpty()) return res.json(RESET_OK);
+  try {
+    const user = await User.findOne({ email: req.body.email, authType: 'password' });
+    if (user) {
+      const token = crypto.randomBytes(32).toString('hex');
+      await User.updateOne({ _id: user._id }, { $set: { passwordResetHash: hashToken(token), passwordResetExpires: new Date(Date.now() + RESET_MS) } });
+      emailService.sendPasswordReset(user.email, `${RESET_LINK}?token=${token}`, user.name)
+        .catch(err => console.error('Password reset email failed:', err.message));
+    }
+    res.json(RESET_OK);
+  } catch (err) {
+    console.error('Forgot password error:', err.message);
+    res.json(RESET_OK);
+  }
+});
+
+router.post('/reset-password', loginLimiter, [
+  body('token').isString().isLength({ min: 64, max: 64 }),
+  body('password').isString().isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    const passwordErr = errors.array().find(e => e.path === 'password');
+    return res.status(400).json({ error: passwordErr ? passwordErr.msg : 'This link is invalid or has expired.' });
+  }
+  try {
+    const user = await User.findOne({
+      passwordResetHash: hashToken(req.body.token),
+      passwordResetExpires: { $gt: new Date() },
+    }).select('+passwordResetHash +passwordResetExpires');
+    if (!user) return res.status(400).json({ error: 'This link is invalid or has expired.' });
+    user.password = req.body.password;
+    user.passwordResetHash = undefined;
+    user.passwordResetExpires = undefined;
+    await user.save();
+    res.json({ message: 'Password changed. You can sign in now.' });
+  } catch (err) {
+    console.error('Reset password error:', err.message);
+    res.status(500).json({ error: 'Could not change the password' });
+  }
+});
+
 // ─── POST /api/auth/google ────────────────────────────────────────────────────
 router.post('/google', async (req, res) => {
   const { idToken, access_token } = req.body;

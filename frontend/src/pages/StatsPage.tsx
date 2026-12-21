@@ -327,7 +327,7 @@ export function StatsSection() {
               <div className="sm:col-span-4 flex items-center justify-between px-1">
                 <p className="t-caption" style={{ color: ts.textMuted }}>
                   <Watch size={9} className="inline mr-1" />
-                  {health.sources.map(s => s === 'apple_health' ? t('stats.appleHealth') : s === 'google_fit' ? t('stats.googleFit') : t('stats.fitbit')).join(', ')}
+                  {health.sources.map(s => s === 'health_connect' ? t('stats.healthConnect') : s === 'apple_health' ? t('stats.appleHealth') : s === 'google_fit' ? t('stats.googleFit') : t('stats.fitbit')).join(', ')}
                 </p>
                 <Link to="/profile?tab=devices" className="t-caption hover:underline" style={{ color: ts.accent }}>
                   {t('stats.manageIntegrations')}

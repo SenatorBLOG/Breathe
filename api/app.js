@@ -107,6 +107,7 @@ const supportRouter     = require('./routes/support');
 const nlpRouter         = require('./routes/nlp');
 const unsubscribeRouter = require('./routes/unsubscribe');
 const integrationsRouter = require('./routes/integrations');
+const achievementsRouter = require('./routes/achievements');
 const communityRouter    = require('./routes/community');
 
 app.use('/api/auth',         authRouter);
@@ -124,6 +125,7 @@ app.use('/api/support',      supportRouter);
 app.use('/api/nlp',          nlpRouter);
 app.use('/api/unsubscribe',  unsubscribeRouter);
 app.use('/api/integrations', integrationsRouter);
+app.use('/api/achievements', achievementsRouter);
 
 app.get('/api/ping', (req, res) => res.json({ ok: true }));
 

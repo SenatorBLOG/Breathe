@@ -521,7 +521,8 @@
       "restRestoreDesc": "Recovery {{score}}/100 — try 4-7-8 to support your nervous system.",
       "aiLearning": "AI coach learning",
       "aiLearningDesc": "Every session you log trains your personal recommendation engine."
-    }
+    },
+    "healthConnect": "Health Connect"
   },
   "faq": {
     "badge": "Help & FAQ",

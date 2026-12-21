@@ -39,6 +39,10 @@ const userSchema = new mongoose.Schema(
       goal:     { type: String, enum: ['sleep', 'stress', 'focus', 'energy', 'general'] },
     },
 
+    // Password reset: only a SHA-256 hash of the emailed token is kept
+    passwordResetHash:    { type: String, select: false },
+    passwordResetExpires: { type: Date, select: false },
+
     // Achievements
     achievements: [{
       id:         { type: String, required: true },

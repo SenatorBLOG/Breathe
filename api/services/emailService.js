@@ -3,6 +3,7 @@ const { Resend } = require('resend');
 const { welcomeHtml } = require('../emails/welcome');
 const { reminderHtml } = require('../emails/reminder');
 const { weeklyHtml }   = require('../emails/weekly');
+const { passwordResetHtml } = require('../emails/passwordReset');
 
 const FROM = 'Breathe <hello@breatheonline.app>';
 
@@ -41,4 +42,13 @@ async function sendWeekly(email, name, stats) {
   });
 }
 
-module.exports = { sendWelcome, sendReminder, sendWeekly };
+async function sendPasswordReset(email, link, name) {
+  await getResend().emails.send({
+    from:    FROM,
+    to:      email,
+    subject: 'Reset your Breathe password',
+    html:    passwordResetHtml({ name, link }),
+  });
+}
+
+module.exports = { sendWelcome, sendReminder, sendWeekly, sendPasswordReset };

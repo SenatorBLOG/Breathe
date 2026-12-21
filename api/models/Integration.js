@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 
 const IntegrationSchema = new mongoose.Schema({
   userId:       { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
-  provider:     { type: String, enum: ['fitbit', 'google_fit', 'apple_health'], required: true },
+  provider:     { type: String, enum: ['fitbit', 'google_fit', 'apple_health', 'health_connect'], required: true },
   accessToken:  { type: String, required: true },
   refreshToken: { type: String },
   expiresAt:    { type: Date },
@@ -13,6 +13,7 @@ const IntegrationSchema = new mongoose.Schema({
     sleep:    { type: mongoose.Schema.Types.Mixed, default: null },
     hrv:      { type: mongoose.Schema.Types.Mixed, default: null },
     heartRate:{ type: mongoose.Schema.Types.Mixed, default: null },
+    steps:    { type: mongoose.Schema.Types.Mixed, default: null },
   },
 }, { timestamps: true });
 

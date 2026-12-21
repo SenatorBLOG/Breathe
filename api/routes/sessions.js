@@ -32,7 +32,7 @@ router.post('/', authenticate, async (req, res) => {
     const {
       sessionDate, moodBefore, moodAfter, focusLevel, stressLevel,
       breathingDepth, calmnessScore, distractionCount, timeOfDay,
-      noiseLevel, sessionLength, cycles, notes,
+      noiseLevel, sessionLength, cycles, notes, technique,
     } = req.body;
 
     const session = new Session({
@@ -44,6 +44,7 @@ router.post('/', authenticate, async (req, res) => {
       distractionCount, timeOfDay,
       noiseLevel,       sessionLength,
       cycles,           notes,
+      technique: typeof technique === 'string' && /^[a-z0-9_-]{1,40}$/i.test(technique) ? technique : '',
     });
 
     await session.save();

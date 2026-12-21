@@ -14,6 +14,7 @@ const sessionSchema = new mongoose.Schema({
   noiseLevel: { type: String, default: '' },
   sessionLength: { type: Number, default: 0 }, // minutes
   cycles: { type: Number, default: 0 },
+  technique: { type: String, default: '', maxlength: 40 },   // e.g. box, 4-7-8, custom_4_0_6_2
   notes: { type: String, default: '', maxlength: 2000 },
   nlp: {
     sentiment:          { type: String, enum: ['positive', 'neutral', 'negative'], default: null },
