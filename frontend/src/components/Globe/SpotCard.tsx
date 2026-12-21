@@ -28,7 +28,7 @@ interface Props {
 export default function SpotCard({ pin, currentUserId, onLike, onDelete, onClose }: Props) {
   const { t, i18n } = useTranslation();
   const color      = pinColor(pin.technique);
-  const isOwner    = !!(currentUserId && (pin.userId === currentUserId));
+  const isOwner    = !!pin.mine || !!(currentUserId && (pin.userId === currentUserId));
   const dateString = new Date(pin.createdAt).toLocaleDateString(i18n.language, {
     month: 'short', day: 'numeric', year: 'numeric',
   });

@@ -77,9 +77,10 @@ router.get('/', getLimiter, optionalAuth, async (req, res) => {
 function shapePinForViewer(p, requesterId) {
   const isOwner = !!(requesterId && p.userId && String(p.userId) === requesterId);
   const { userId: _ownerId, ...safe } = p;
-  if (isOwner) return safe;
+  if (isOwner) return { ...safe, mine: true };
   return {
     ...safe,
+    mine: false,
     lat: Math.round(safe.lat * 100) / 100,
     lng: Math.round(safe.lng * 100) / 100,
     // Strip the username down to a non-identifying initial so the email

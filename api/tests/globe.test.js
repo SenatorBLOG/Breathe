@@ -81,6 +81,15 @@ describe('GET /api/globe — location privacy', () => {
     expect(res.body[0].username).toBe('Alice');
   });
 
+  it('marks the viewer\'s own pins, so they can delete them', async () => {
+    const own = await request(app).get('/api/globe').set('Authorization', `Bearer ${tokenA}`);
+    const other = await request(app).get('/api/globe').set('Authorization', `Bearer ${tokenB}`);
+    const anon = await request(app).get('/api/globe');
+    expect(own.body[0].mine).toBe(true);
+    expect(other.body[0].mine).toBe(false);
+    expect(anon.body[0].mine).toBe(false);
+  });
+
   it('never leaks userId to anyone — owner included', async () => {
     for (const token of [null, tokenA, tokenB]) {
       const req = request(app).get('/api/globe');

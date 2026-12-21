@@ -12,6 +12,8 @@ export interface GlobePin {
   technique: string;
   likeCount: number;
   userId?: string;
+  /** True for the viewer's own pins; the server never sends userId. */
+  mine?: boolean;
   createdAt: string;
   photoUrl?: string;
 }
