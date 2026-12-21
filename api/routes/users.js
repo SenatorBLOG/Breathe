@@ -6,6 +6,7 @@ const Post           = require('../models/Post');
 const Comment        = require('../models/Comment');
 const GlobePin       = require('../models/GlobePin');
 const UserChallenge  = require('../models/UserChallenge');
+const Integration    = require('../models/Integration');
 const auth           = require('../middleware/auth');
 
 // ─── POST /api/users/:id/block ────────────────────────────────────────────────
@@ -94,13 +95,15 @@ router.patch('/me', auth, async (req, res) => {
 router.get('/me/export', auth, async (req, res) => {
   try {
     const uid = req.user._id;
-    const [user, sessions, posts, comments, pins, challenges] = await Promise.all([
+    const [user, sessions, posts, comments, pins, challenges, healthData] = await Promise.all([
       User.findById(uid).select('-password -__v').lean(),
       Session.find({ userId: uid }).select('-__v').lean(),
       Post.find({ author: uid }).select('-__v').lean(),
       Comment.find({ author: uid }).select('-__v').lean(),
       GlobePin.find({ userId: uid }).select('-__v').lean(),
       UserChallenge.find({ userId: uid }).select('-__v').lean(),
+      // Only the data: OAuth tokens are credentials, not user data
+      Integration.find({ userId: uid }).select('provider lastSyncAt data').lean(),
     ]);
 
     const payload = {
@@ -111,6 +114,7 @@ router.get('/me/export', auth, async (req, res) => {
       communityComments: comments,
       globePins: pins,
       challenges,
+      healthData,
     };
 
     res.setHeader('Content-Type', 'application/json');
@@ -138,6 +142,7 @@ router.delete('/me', auth, async (req, res) => {
       Session.deleteMany({ userId: uid }),
       GlobePin.deleteMany({ userId: uid }),
       UserChallenge.deleteMany({ userId: uid }),
+      Integration.deleteMany({ userId: uid }),              // health data + OAuth tokens
       Comment.deleteMany({ author: uid }),                  // their comments
       Comment.deleteMany({ post: { $in: userPostIds } }),   // comments on their posts
       Post.deleteMany({ author: uid }),

@@ -8,7 +8,7 @@ import PageSEO from '../components/PageSEO';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { Shield, Database, Eye, Trash2, Lock, Globe, Mail, UserCheck } from 'lucide-react';
 
-const LAST_UPDATED = 'March 23, 2026';
+const LAST_UPDATED = 'December 20, 2026';
 
 interface Section {
   icon: React.ReactNode;
@@ -62,11 +62,11 @@ export default function PrivacyPolicyPage() {
           <ul className="flex flex-col gap-1.5 mt-1">
             <Li><strong style={{ color: ts.textPrimary }}>Account data</strong> — email address and display name, provided voluntarily when you sign up. Google OAuth provides only your name and email.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>Session data</strong> — breathing technique used, session duration, phase timings, and optional notes you write.</Li>
-            <Li><strong style={{ color: ts.textPrimary }}>Biometric data (opt-in)</strong> — heart rate readings from your device, collected only with your explicit consent via the Data Consent screen.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Health data (opt-in)</strong> — if you connect Health Connect in the Android app, Breathe reads your heart rate, resting heart rate, sleep and steps. Access is read-only and starts only after you grant it in Health Connect. If you connect Fitbit or Google Fit, or import an Apple Health file, Breathe receives sleep, heart rate and heart rate variability from them.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>Globe pins</strong> — latitude, longitude, and optional public message if you choose to drop a pin on the community globe.</Li>
-            <Li><strong style={{ color: ts.textPrimary }}>Usage data</strong> — anonymous analytics such as page views and feature interactions. No personally identifiable information is attached.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Usage data</strong> — on the website, page views and feature interactions through Google Analytics, only if you accept cookies. The Android app contains no analytics.</Li>
           </ul>
-          <p>You can use all core breathing features without creating an account. Account creation is optional.</p>
+          <p>You can use all core breathing features without creating an account. Account creation is optional. In the Android app, sessions you do without an account stay on your phone and are uploaded only if you sign in later.</p>
         </>
       ),
     },
@@ -79,6 +79,7 @@ export default function PrivacyPolicyPage() {
           <ul className="flex flex-col gap-1.5 mt-1">
             <Li>Saving and displaying your session history and streaks.</Li>
             <Li>Personalising your breathing statistics and progress charts.</Li>
+            <Li>Showing your health data next to your breathing practice, such as sleep and heart rate trends. Health data is never used for advertising.</Li>
             <Li>Powering the community globe (only pins you explicitly create are shown publicly).</Li>
             <Li>Sending optional push notifications for streak reminders (only if you enable them).</Li>
             <Li>Improving app performance and fixing bugs using anonymised usage analytics.</Li>
@@ -95,7 +96,7 @@ export default function PrivacyPolicyPage() {
           <ul className="flex flex-col gap-1.5">
             <Li>All data is encrypted in transit via HTTPS/TLS and encrypted at rest in our database.</Li>
             <Li>Passwords are hashed using bcrypt. We never store plaintext passwords.</Li>
-            <Li>Biometric (heart rate) data is stored separately and access-controlled so only you can read it.</Li>
+            <Li>Health data is stored separately from your sessions and access-controlled so only you can read it.</Li>
             <Li>We use industry-standard practices to protect against unauthorised access, alteration, and deletion.</Li>
           </ul>
           <p>Despite our best efforts, no system is 100% secure. If you discover a security issue, please contact us at <strong style={{ color: ts.textPrimary }}>privacy@breatheonline.app</strong>.</p>
@@ -111,7 +112,12 @@ export default function PrivacyPolicyPage() {
           <ul className="flex flex-col gap-1.5 mt-1">
             <Li><strong style={{ color: ts.textPrimary }}>Google OAuth</strong> — for social sign-in. Google receives only the authentication request. We store only your name and email.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>MongoDB Atlas</strong> — our database host. Data is stored in encrypted clusters with strict access controls.</Li>
-            <Li><strong style={{ color: ts.textPrimary }}>Web Speech API</strong> — voice guidance runs entirely in your browser. No audio is sent to any server.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Google Gemini</strong> — processes the messages you send to the AI coach and the notes you add to a session, to reply and to build your emotional journal.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Google Analytics</strong> — website only, and only if you accept cookies.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Fitbit and Google Fit</strong> — only if you connect them, to receive your sleep and heart data.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Jamendo</strong> — provides the music library. Tracks are streamed from its servers.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Resend</strong> — delivers our emails to you.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Web Speech API</strong> — provides voice guidance on the website through your browser.</Li>
           </ul>
           <p>No data is shared with advertising networks, data brokers, or social media platforms.</p>
         </>
@@ -126,9 +132,9 @@ export default function PrivacyPolicyPage() {
           <ul className="flex flex-col gap-1.5 mt-1">
             <Li><strong style={{ color: ts.textPrimary }}>Access</strong> — view all your session history and stats from your Profile page at any time.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>Delete sessions</strong> — remove individual sessions from your session history.</Li>
-            <Li><strong style={{ color: ts.textPrimary }}>Delete biometric data</strong> — revoke heart-rate consent and erase all stored readings from Profile → Data & Privacy.</Li>
-            <Li><strong style={{ color: ts.textPrimary }}>Delete account</strong> — permanently erase your account and all associated data from Profile → Settings → Delete Account, or email us.</Li>
-            <Li><strong style={{ color: ts.textPrimary }}>Export</strong> — download a machine-readable copy of all your data from Profile → Settings → Export My Data, or email us.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Delete health data</strong> — disconnect the source in your Profile. This erases the stored readings. On Android you can also revoke access in Health Connect.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Delete account</strong> — permanently erase your account and all associated data from Profile → Delete Account, on the website or in the Android app, or email us.</Li>
+            <Li><strong style={{ color: ts.textPrimary }}>Export</strong> — download a machine-readable copy of all your data from Profile → Export My Data, on the website or in the Android app, or email us.</Li>
           </ul>
           <p>If you are in the EU/EEA, you also have rights under GDPR including the right to object to processing and to lodge a complaint with your supervisory authority.</p>
         </>
@@ -141,6 +147,7 @@ export default function PrivacyPolicyPage() {
         <>
           <ul className="flex flex-col gap-1.5">
             <Li>Session data is retained for as long as your account is active or until you delete it.</Li>
+            <Li>Health data is retained until you disconnect its source or delete your account.</Li>
             <Li>If you delete your account, all personal data is permanently removed within 30 days.</Li>
             <Li>Anonymised, aggregated analytics data (no personal identifiers) may be retained indefinitely to improve the service.</Li>
             <Li>Globe pins you have posted are removed immediately when you delete them or your account.</Li>
