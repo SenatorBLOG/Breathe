@@ -466,7 +466,8 @@ router.post('/health-connect', auth, async (req, res) => {
         const day = normalizeSleepDay({
           date: d.date, duration: d.duration, bedtime: d.bedtime, wakeTime: d.wakeTime, stages: d.stages ?? undefined,
         });
-        // Same names as Fitbit data, which the website reads
+        // Fitbit's names, which the website reads, next to the app's own
+        Object.assign(day, { deepSleepMin: d.deepSleepMin, remSleepMin: d.remSleepMin, lightSleepMin: d.lightSleepMin, awakeMin: d.awakeMin });
         if (d.deepSleepMin  != null) day.deepMins  = d.deepSleepMin;
         if (d.remSleepMin   != null) day.remMins   = d.remSleepMin;
         if (d.lightSleepMin != null) day.lightMins = d.lightSleepMin;

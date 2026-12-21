@@ -838,7 +838,8 @@
     "deleteAccountSub": "Permanently erase your account and all associated data (GDPR Art. 17)",
     "deleteConfirm": "This will permanently delete your account and all data. This cannot be undone. Continue?",
     "deleteSuccess": "Account deleted.",
-    "deleteError": "Delete failed. Please try again or contact support."
+    "deleteError": "Delete failed. Please try again or contact support.",
+    "healthConnectSub": "Android app · synced {{when}} · sleep · HRV · heart rate · steps"
   },
   "moodGrid": {
     "breakdownTitle": "Mood breakdown · all sessions",

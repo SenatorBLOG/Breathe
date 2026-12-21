@@ -872,7 +872,8 @@
     "deleteAccountSub": "Borra permanentemente tu cuenta y todos los datos asociados (GDPR Art. 17)",
     "deleteConfirm": "Esto eliminará permanentemente tu cuenta y todos los datos. No se puede deshacer. ¿Continuar?",
     "deleteSuccess": "Cuenta eliminada.",
-    "deleteError": "La eliminación falló. Por favor intenta de nuevo o contacta soporte."
+    "deleteError": "La eliminación falló. Por favor intenta de nuevo o contacta soporte.",
+    "healthConnectSub": "App de Android · sincronizado {{when}} · sueño · VFC · pulso · pasos"
   },
   "moodGrid": {
     "breakdownTitle": "Estado de ánimo · todas las sesiones",

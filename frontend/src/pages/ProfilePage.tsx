@@ -11,6 +11,7 @@ import {
   RefreshCw, Unlink, Moon, Heart, Activity, Zap, ChevronRight,
   Watch, Camera, Save, Download, Trash2,
   Wind, Star, Target, Dumbbell, Trophy, Flame, Sparkles, Waves, Sunrise, Smile,
+  Smartphone,
 } from 'lucide-react';
 import { AchievementBadge } from '../components/AchievementToast';
 
@@ -962,6 +963,7 @@ export default function ProfilePage() {
           {tab === 'devices' && (() => {
             const fitbit     = getStatus('fitbit') as IntegrationStatus | undefined;
             const googleFit  = getStatus('google_fit') as IntegrationStatus | undefined;
+            const healthConnect = getStatus('health_connect') as IntegrationStatus | undefined;
 
             // Aggregate health data across all connected sources
             const allSleep = integrations.flatMap(i => i.data?.sleep ?? []);
@@ -1093,6 +1095,30 @@ export default function ProfilePage() {
                           ) : null;
                         })()}
                       </SourceRow>
+
+                      {/* Health Connect — sent by the Android app; nothing to connect from the web */}
+                      {healthConnect?.connected && (
+                        <SourceRow
+                          icon={<Smartphone size={16} color="#34D399" />} label="Health Connect" color="#34D399"
+                          connected
+                          sublabel={t('profile.healthConnectSub', { when: healthConnect.lastSyncAt ? timeAgo(healthConnect.lastSyncAt) : '—' })}
+                          onAction={() => disconnect('health_connect')}
+                          actionLabel={t('profile.disconnect')}
+                        >
+                          {(() => {
+                            const s = healthConnect.data?.sleep?.slice(-7) ?? [];
+                            const h = (healthConnect.data?.hrv?.slice(-7) ?? []).filter(d => d.rmssd);
+                            const avg = s.length ? Math.round(s.reduce((a, d) => a + d.duration, 0) / s.length) : null;
+                            const hrvAvg = h.length ? Math.round(h.reduce((a, d) => a + (d.rmssd ?? 0), 0) / h.length) : null;
+                            return avg || hrvAvg ? (
+                              <div className="flex gap-2 flex-wrap">
+                                {avg    && <StatPill icon={<Moon size={11} />}     label={t('profile.avgSleep')} value={fmtDur(avg)}    color="#7AC4FF" />}
+                                {hrvAvg && <StatPill icon={<Activity size={11} />} label={t('profile.avgHRV')}   value={`${hrvAvg} ms`} color="#4A9EFF" />}
+                              </div>
+                            ) : null;
+                          })()}
+                        </SourceRow>
+                      )}
 
                       {/* Apple Health */}
                       <AppleHealthImport onImported={() => fetchStatus()} />
