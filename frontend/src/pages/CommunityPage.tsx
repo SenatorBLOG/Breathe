@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
 import NavBar from '../components/NavBar';
+import ExploreTabs from '../components/ExploreTabs';
 import ThemeBackground from '../components/ThemeBackground';
 import PageSEO from '../components/PageSEO';
 import Footer from '../components/Footer';
@@ -795,6 +796,7 @@ export default function CommunityPage() {
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <NavBar />
+        <ExploreTabs />
 
         {/* Top ad */}
         <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-4">

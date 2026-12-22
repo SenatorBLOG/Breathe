@@ -7,6 +7,7 @@
 //      them one click from the navigation and cutting crawl depth.
 import { Link } from 'react-router-dom';
 import NavBar from '../components/NavBar';
+import ExploreTabs from '../components/ExploreTabs';
 import Footer from '../components/Footer';
 import ThemeBackground from '../components/ThemeBackground';
 import PageSEO from '../components/PageSEO';
@@ -109,6 +110,7 @@ export default function LearnPage() {
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <NavBar />
+        <ExploreTabs />
         <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-6 py-12 flex flex-col gap-12">
 
           {/* Hero */}

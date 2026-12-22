@@ -36,9 +36,13 @@ export default function NavBar() {
   };
 
   const isActive = (path: string) => location.pathname === path;
+  const matchesGroup = (prefixes: string[]) =>
+    prefixes.some(p => location.pathname === p || location.pathname.startsWith(`${p}/`));
+  // "Explore" owns the guide library, the community feed and the news feed.
+  const exploreActive = matchesGroup(['/learn', '/community', '/news']);
 
-  const NavLink = ({ to, children, dataTour }: { to: string; children: React.ReactNode; dataTour?: string }) => {
-    const active = isActive(to);
+  const NavLink = ({ to, children, dataTour, matchPrefixes }: { to: string; children: React.ReactNode; dataTour?: string; matchPrefixes?: string[] }) => {
+    const active = isActive(to) || (matchPrefixes ? matchesGroup(matchPrefixes) : false);
     return (
       <Link to={to} onClick={() => setIsMenuOpen(false)}
         {...(dataTour ? { 'data-tour': dataTour } : {})}
@@ -104,11 +108,11 @@ export default function NavBar() {
             <NavLink to="/breathing">{t("nav.meditate")}</NavLink>
             <NavLink to="/globe">{t("nav.globe")}</NavLink>
             <NavLink to="/music-library">{t("nav.sounds")}</NavLink>
-            <NavLink to="/community" dataTour="nav-community">{t("nav.community")}</NavLink>
-            {/* Learn (the guide library) must be reachable by EVERYONE — it used
-                to be gated behind !isAuthenticated, so signed-in users, the
-                site owner included, had no path to the 34 guides at all. */}
-            <NavLink to="/learn">{t("nav.learn")}</NavLink>
+            {/* Explore unites the guide library (/learn), the community feed
+                (/community) and the news feed (/news) under one nav entry. The
+                underlying routes are unchanged; a secondary tab bar (ExploreTabs)
+                switches between them. */}
+            <NavLink to="/learn" matchPrefixes={['/learn', '/community', '/news']} dataTour="nav-community">{t("nav.explore", "Explore")}</NavLink>
             {!isAuthenticated && (
               <NavLink to="/support">{t("nav.support")}</NavLink>
             )}
@@ -212,8 +216,7 @@ export default function NavBar() {
                 { to: '/breathing',    label: t('nav.meditate') },
                 { to: '/globe',        label: `🌍 ${t('nav.globe', 'Globe')}` },
                 { to: '/music-library',label: t('nav.sounds') },
-                { to: '/community',    label: t('nav.community') },
-                { to: '/learn',        label: t('nav.learn') },
+                { to: '/learn',        label: t('nav.explore', 'Explore') },
                 ...(!isAuthenticated
                   ? [{ to: '/support', label: t('nav.support') }]
                   : []
@@ -222,7 +225,7 @@ export default function NavBar() {
                 <Link key={to} to={to} onClick={() => setIsMenuOpen(false)}
                   className="py-2.5 t-body transition-colors"
                   style={{
-                    color: isActive(to) ? ts.accentLight : ts.textSecondary,
+                    color: (isActive(to) || (to === '/learn' && exploreActive)) ? ts.accentLight : ts.textSecondary,
                     borderBottom: `1px solid ${ts.border}40`,
                   }}>
                   {label}

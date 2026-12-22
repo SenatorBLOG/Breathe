@@ -288,7 +288,13 @@ export function CoachOrb({
         />
 
         {/* ── Core sphere — framer-motion handles ONLY scale ─────────────── */}
+        {/* key={theme}: framer-motion leaves stale inline styles on the plain
+            children of an imperatively-animated motion.div (the inner-shine
+            kept the previous theme's gold/cream background and day text ink
+            after switching away from Celestial). Keying the subtree on the
+            theme forces a clean remount so every layer repaints on switch. */}
         <motion.div
+          key={theme}
           animate={controls}
           initial={{ scale: 1 }}
           whileHover={!isActive ? { scale: 1.04, transition: { duration: 0.22 } } : undefined}

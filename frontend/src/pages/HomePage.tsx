@@ -16,6 +16,8 @@ import UserProgressStrip from '../components/UserProgressStrip';
 import Icon from '../components/Icon';
 import PageSEO from '../components/PageSEO';
 import { APP_STATS } from '../config/appStats';
+import BetaBanner from '../components/BetaBanner';
+import NewsStrip from '../components/NewsStrip';
 
 // ─── Animated number counter ─────────────────────────────────────────────────
 // Starts from ~80% of target so the first rendered frame is never "0".
@@ -229,6 +231,7 @@ export default function HomePage() {
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <NavBar />
+        <BetaBanner source="home-banner" />
         <main className="flex-1 flex flex-col">
 
         {/* HERO */}
@@ -478,6 +481,8 @@ export default function HomePage() {
             </div>
           </div>
         </RevealSection>
+
+        <NewsStrip />
 
         </main>
         <Footer />

@@ -22,6 +22,8 @@ const SignUpPage           = lazy(() => import('./pages/SignUpPage'));
 const NewSessionPage       = lazy(() => import('./pages/NewSessionPage'));
 const CommunityPage        = lazy(() => import('./pages/CommunityPage'));
 const CommunityPostPage    = lazy(() => import('./pages/CommunityPostPage'));
+const NewsFeedPage         = lazy(() => import('./pages/NewsFeedPage'));
+const NewsItemPage         = lazy(() => import('./pages/NewsItemPage'));
 const FAQPage              = lazy(() => import('./pages/FaqPage'));
 const LearnPage            = lazy(() => import('./pages/LearnPage'));
 const SupportPage          = lazy(() => import('./pages/SupportPage'));
@@ -123,8 +125,11 @@ function AnimatedRoutes() {
         <Route path="/faq"           element={<PageWrapper><FAQPage /></PageWrapper>} />
         <Route path="/learn"         element={<PageWrapper><LearnPage /></PageWrapper>} />
         <Route path="/guides"        element={<Navigate to="/learn" replace />} />
+        <Route path="/explore"       element={<Navigate to="/learn" replace />} />
         <Route path="/community"          element={<PageWrapper><CommunityPage /></PageWrapper>} />
         <Route path="/community/post/:id" element={<PageWrapper><CommunityPostPage /></PageWrapper>} />
+        <Route path="/news"               element={<PageWrapper><NewsFeedPage /></PageWrapper>} />
+        <Route path="/news/:slug"         element={<PageWrapper><NewsItemPage /></PageWrapper>} />
         <Route path="/login"         element={<PageWrapper><LoginPage /></PageWrapper>} />
         <Route path="/signup"        element={<PageWrapper><SignUpPage /></PageWrapper>} />
         <Route path="/support"      element={<PageWrapper><SupportPage /></PageWrapper>} />
