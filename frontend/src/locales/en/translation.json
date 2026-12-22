@@ -1178,7 +1178,10 @@
     "copiedToClipboard": "Copied to clipboard!",
     "failedJoin": "Failed to join",
     "failedCheckin": "Check-in failed",
-    "failedAbandon": "Failed to abandon"
+    "failedAbandon": "Failed to abandon",
+    "shareText": "Just completed the {{title}} challenge!",
+    "shareTitle": "I earned {{badge}} on Breathe",
+    "badgeEarned": "{{badge}} earned!"
   },
   "newSession": {
     "title": "Record New Meditation Session",

@@ -10,6 +10,7 @@ import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
+import { challengeTitle, challengeSubtitle, badgeLabel, challengeTag } from '../utils/challengeText';
 import { Sparkles, Share2, Trash2, CheckCircle2, Circle, ArrowRight, Zap } from 'lucide-react';
 import PageSEO from '../components/PageSEO';
 
@@ -133,20 +134,20 @@ function ChallengeCard({
 
       <div className="flex-1">
         <p className="t-body font-medium leading-snug" style={{ color: ts.textPrimary }}>
-          {challenge.title}
+          {challengeTitle(challenge, i18n.language)}
         </p>
-        <p className="t-label mt-0.5" style={{ color: ts.textMuted }}>{challenge.subtitle}</p>
+        <p className="t-label mt-0.5" style={{ color: ts.textMuted }}>{challengeSubtitle(challenge, i18n.language)}</p>
       </div>
 
       <div className="flex flex-wrap gap-1">
         {challenge.tags.map(tag => (
           <span key={tag} className="t-label px-1.5 py-0.5 rounded capitalize"
-            style={{ backgroundColor: ts.border, color: ts.textMuted }}>{tag}</span>
+            style={{ backgroundColor: ts.border, color: ts.textMuted }}>{challengeTag(tag, i18n.language)}</span>
         ))}
       </div>
 
       <div className="flex items-center justify-between mt-1">
-        <span className="t-caption" style={{ color: ts.textDim }}>{challenge.badge.emoji} {challenge.badge.label}</span>
+        <span className="t-caption" style={{ color: ts.textDim }}>{challenge.badge.emoji} {badgeLabel(challenge.slug, challenge.badge.label, i18n.language)}</span>
         {alreadyJoined ? (
           <span className="t-caption font-medium" style={{ color: ts.accent }}>{t('challenges.inProgress')} ✓</span>
         ) : (
@@ -190,7 +191,7 @@ function ActiveCard({
       <div className="flex items-start gap-3">
         <span className="text-2xl flex-shrink-0">{uc.challenge.icon}</span>
         <div className="flex-1 min-w-0">
-          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{uc.challenge.title}</p>
+          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{challengeTitle(uc.challenge, i18n.language)}</p>
           <p className="t-caption mt-0.5" style={{ color: ts.textMuted }}>
             {t('challenges.dayOf', { done, total })} · {t('challenges.started')} {fmtDate(uc.startedAt)}
           </p>
@@ -248,11 +249,11 @@ function BadgeCard({ uc }: { uc: UserChallenge }) {
   const { t } = useTranslation();
 
   const share = async () => {
-    const text = `Just completed the ${uc.challenge.title} challenge! ${uc.badge?.emoji} breatheonline.app/challenges`;
+    const text = `${t('challenges.shareText', { title: challengeTitle(uc.challenge, i18n.language) })} ${uc.badge?.emoji ?? ''} breatheonline.app/challenges`;
     try {
       if (navigator.share) {
         await navigator.share({
-          title: `I earned ${uc.badge?.label} on Breathe`,
+          title: t('challenges.shareTitle', { badge: badgeLabel(uc.challenge?.slug, uc.badge?.label, i18n.language) }),
           text,
           url: 'https://breatheonline.app/challenges',
         });
@@ -271,9 +272,9 @@ function BadgeCard({ uc }: { uc: UserChallenge }) {
       <div className="flex items-center gap-3">
         <span className="text-3xl">{uc.badge?.emoji}</span>
         <div>
-          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{uc.badge?.label}</p>
+          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{badgeLabel(uc.challenge?.slug, uc.badge?.label, i18n.language)}</p>
           <p className="t-caption" style={{ color: ts.textMuted }}>
-            {uc.challenge.title}
+            {challengeTitle(uc.challenge, i18n.language)}
           </p>
           <p className="t-label mt-0.5" style={{ color: ts.textDim }}>
             {t('challenges.earned')} {uc.badge?.earnedAt ? fmtDate(uc.badge.earnedAt) : ''}
@@ -351,7 +352,7 @@ export default function ChallengesPage() {
     try {
       const { data } = await api.post(`/challenges/${id}/checkin`);
       if (data.completed) {
-        toast.success(`🎉 ${data.userChallenge.badge?.emoji} ${data.userChallenge.badge?.label}`);
+        toast.success(`🎉 ${data.userChallenge.badge?.emoji ?? ''} ${t('challenges.badgeEarned', { badge: badgeLabel(data.userChallenge.challenge?.slug, data.userChallenge.badge?.label, i18n.language) })}`);
       } else {
         toast.success(t('challenges.todayComplete'));
       }
@@ -449,7 +450,7 @@ export default function ChallengesPage() {
                     <Sparkles size={16} style={{ color: ts.accent }} className="flex-shrink-0" />
                     <div>
                       <p className="t-caption font-medium" style={{ color: ts.textPrimary }}>
-                        {t('challenges.aiRecommends')}: {recommendation.challenge.icon} {recommendation.challenge.title}
+                        {t('challenges.aiRecommends')}: {recommendation.challenge.icon} {challengeTitle(recommendation.challenge, i18n.language)}
                       </p>
                       <p className="t-label mt-0.5" style={{ color: ts.textMuted }}>
                         {recommendation.reason}

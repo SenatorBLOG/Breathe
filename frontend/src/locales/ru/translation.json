@@ -1226,7 +1226,10 @@
     "copiedToClipboard": "Скопировано в буфер обмена!",
     "failedJoin": "Не удалось присоединиться",
     "failedCheckin": "Отметка не засчитана",
-    "failedAbandon": "Не удалось отменить"
+    "failedAbandon": "Не удалось отменить",
+    "shareText": "Челлендж «{{title}}» пройден!",
+    "shareTitle": "Мой бейдж «{{badge}}» в Breathe",
+    "badgeEarned": "Бейдж «{{badge}}» получен!"
   },
   "newSession": {
     "title": "Записать новую сессию медитации",

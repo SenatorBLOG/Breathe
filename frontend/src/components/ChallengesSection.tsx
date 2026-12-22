@@ -5,6 +5,7 @@ import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
+import { challengeTitle, challengeSubtitle, badgeLabel, challengeTag, presetText } from '../utils/challengeText';
 import { AuthContext } from './contexts/AuthContext';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -49,16 +50,6 @@ interface Recommendation {
 function fmtJoins(n: number) {
   if (n >= 1000) return `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k`;
   return String(n);
-}
-
-function fmtPreset(p?: Preset) {
-  if (!p) return null;
-  const parts: string[] = [];
-  if (p.inhale) parts.push(`${p.inhale}s in`);
-  if (p.hold)   parts.push(`${p.hold}s hold`);
-  if (p.exhale) parts.push(`${p.exhale}s out`);
-  if (p.pause)  parts.push(`${p.pause}s pause`);
-  return parts.join(' · ');
 }
 
 const TECHNIQUE_LINKS: Record<string, string> = {
@@ -128,7 +119,7 @@ function ChallengeCard({
 }) {
   const ts = useThemeStyles();
   const { t } = useTranslation();
-  const preset = fmtPreset(challenge.preset);
+  const preset = presetText(challenge.preset, i18n.language);
   const joins  = challenge.joinCount ?? 0;
 
   return (
@@ -151,8 +142,8 @@ function ChallengeCard({
 
       {/* Title + subtitle */}
       <div>
-        <p className="t-body font-medium leading-snug" style={{ color: ts.textPrimary }}>{challenge.title}</p>
-        <p className="t-caption mt-0.5" style={{ color: ts.textMuted }}>{challenge.subtitle}</p>
+        <p className="t-body font-medium leading-snug" style={{ color: ts.textPrimary }}>{challengeTitle(challenge, i18n.language)}</p>
+        <p className="t-caption mt-0.5" style={{ color: ts.textMuted }}>{challengeSubtitle(challenge, i18n.language)}</p>
       </div>
 
       {/* Preset timing */}
@@ -167,7 +158,7 @@ function ChallengeCard({
       <div className="flex flex-wrap gap-1">
         {challenge.tags.map(t => (
           <span key={t} className="t-caption px-1.5 py-0.5 rounded capitalize"
-            style={{ backgroundColor: ts.border, color: ts.textMuted }}>{t}</span>
+            style={{ backgroundColor: ts.border, color: ts.textMuted }}>{challengeTag(t, i18n.language)}</span>
         ))}
       </div>
 
@@ -175,7 +166,7 @@ function ChallengeCard({
       <div className="flex items-center justify-between mt-auto pt-1 border-t"
         style={{ borderColor: `${ts.border}70` }}>
         <div className="flex flex-col gap-0.5">
-          <span className="t-caption" style={{ color: ts.textDim }}>{challenge.badge.emoji} {challenge.badge.label}</span>
+          <span className="t-caption" style={{ color: ts.textDim }}>{challenge.badge.emoji} {badgeLabel(challenge.slug, challenge.badge.label, i18n.language)}</span>
           <span className="t-caption" style={{ color: ts.textDim }}>
             👥 {fmtJoins(joins)} {t('challenges.joined')}
           </span>
@@ -223,7 +214,7 @@ function ActiveCard({
       <div className="flex items-start gap-3">
         <span className="t-heading flex-shrink-0">{uc.challenge.icon}</span>
         <div className="flex-1 min-w-0">
-          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{uc.challenge.title}</p>
+          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{challengeTitle(uc.challenge, i18n.language)}</p>
           <p className="t-caption mt-0.5" style={{ color: ts.textMuted }}>
             {t('challenges.dayOf', { done, total })} · {t('challenges.started')} {fmtDate(uc.startedAt)}
           </p>
@@ -275,13 +266,13 @@ function BadgeCard({ uc }: { uc: UserChallenge }) {
   const { t } = useTranslation();
 
   const share = async () => {
-    const text = `Just completed the ${uc.challenge.title} challenge! ${uc.badge?.emoji} breatheonline.app`;
+    const text = `${t('challenges.shareText', { title: challengeTitle(uc.challenge, i18n.language) })} ${uc.badge?.emoji ?? ''} breatheonline.app`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: `I earned ${uc.badge?.label} on Breathe`, text, url: 'https://breatheonline.app' });
+        await navigator.share({ title: t('challenges.shareTitle', { badge: badgeLabel(uc.challenge?.slug, uc.badge?.label, i18n.language) }), text, url: 'https://breatheonline.app' });
       } else {
         await navigator.clipboard.writeText(text);
-        toast.success('Copied to clipboard!');
+        toast.success(t('challenges.copiedToClipboard'));
       }
     } catch { /* user cancelled */ }
   };
@@ -292,8 +283,8 @@ function BadgeCard({ uc }: { uc: UserChallenge }) {
       <div className="flex items-center gap-3">
         <span className="text-3xl">{uc.badge?.emoji}</span>
         <div>
-          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{uc.badge?.label}</p>
-          <p className="t-caption" style={{ color: ts.textMuted }}>{uc.challenge.title}</p>
+          <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{badgeLabel(uc.challenge?.slug, uc.badge?.label, i18n.language)}</p>
+          <p className="t-caption" style={{ color: ts.textMuted }}>{challengeTitle(uc.challenge, i18n.language)}</p>
           <p className="t-caption mt-0.5" style={{ color: ts.textDim }}>
             {t('challenges.earned')} {uc.badge?.earnedAt ? fmtDate(uc.badge.earnedAt) : ''}
           </p>
@@ -362,7 +353,7 @@ export default function ChallengesSection() {
       await load();
       setCTab('my');
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? 'Failed to join');
+      toast.error(err?.response?.data?.error ?? t('challenges.failedJoin'));
     } finally { setJoining(null); }
   };
 
@@ -371,13 +362,13 @@ export default function ChallengesSection() {
     try {
       const { data } = await api.post(`/challenges/${id}/checkin`);
       if (data.completed) {
-        toast.success(`🎉 ${data.userChallenge.badge?.emoji} ${data.userChallenge.badge?.label} earned!`);
+        toast.success(`🎉 ${data.userChallenge.badge?.emoji ?? ''} ${t('challenges.badgeEarned', { badge: badgeLabel(data.userChallenge.challenge?.slug, data.userChallenge.badge?.label, i18n.language) })}`);
       } else {
         toast.success(t('challenges.dayCheckedIn'));
       }
       await load();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? 'Check-in failed');
+      toast.error(err?.response?.data?.error ?? t('challenges.failedCheckin'));
     } finally { setCheckingIn(null); }
   };
 
@@ -387,7 +378,7 @@ export default function ChallengesSection() {
       await api.delete(`/challenges/${id}`);
       toast(t('challenges.abandon'));
       await load();
-    } catch { toast.error('Failed'); }
+    } catch { toast.error(t('challenges.failedAbandon')); }
   };
 
   const tabs: { id: CTab; label: string }[] = [
@@ -447,7 +438,7 @@ export default function ChallengesSection() {
                 <Sparkles size={14} style={{ color: ts.accent }} className="flex-shrink-0" />
                 <div>
                   <p className="t-caption font-medium" style={{ color: ts.textPrimary }}>
-                    {t('challenges.aiRecommends')}: {recommendation.challenge.icon} {recommendation.challenge.title}
+                    {t('challenges.aiRecommends')}: {recommendation.challenge.icon} {challengeTitle(recommendation.challenge, i18n.language)}
                   </p>
                   <p className="t-caption mt-0.5" style={{ color: ts.textMuted }}>{recommendation.reason}</p>
                 </div>
@@ -518,14 +509,14 @@ export default function ChallengesSection() {
                     .sort((a, b) => (b.joinCount ?? 0) - (a.joinCount ?? 0))
                     .slice(0, 3)
                     .map(c => {
-                      const preset = fmtPreset(c.preset);
+                      const preset = presetText(c.preset, i18n.language);
                       return (
                         <div key={c._id}
                           className="flex items-center gap-3 p-3 rounded-2xl transition-all"
                           style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
                           <span className="t-heading flex-shrink-0">{c.icon}</span>
                           <div className="flex-1 min-w-0">
-                            <p className="t-caption font-medium truncate" style={{ color: ts.textPrimary }}>{c.title}</p>
+                            <p className="t-caption font-medium truncate" style={{ color: ts.textPrimary }}>{challengeTitle(c, i18n.language)}</p>
                             <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                               {preset && (
                                 <span className="t-caption font-mono" style={{ color: ts.accentLight }}>{preset}</span>

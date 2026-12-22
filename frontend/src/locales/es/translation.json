@@ -1212,7 +1212,10 @@
     "copiedToClipboard": "¡Copiado al portapapeles!",
     "failedJoin": "No se pudo unir",
     "failedCheckin": "Error al registrar el día",
-    "failedAbandon": "No se pudo abandonar"
+    "failedAbandon": "No se pudo abandonar",
+    "shareText": "¡Acabo de completar el reto «{{title}}»!",
+    "shareTitle": "Gané «{{badge}}» en Breathe",
+    "badgeEarned": "¡Insignia «{{badge}}» obtenida!"
   },
   "newSession": {
     "title": "Registrar nueva sesión de meditación",
