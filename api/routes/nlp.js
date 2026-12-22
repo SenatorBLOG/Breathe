@@ -3,8 +3,11 @@ const express      = require('express');
 const router       = express.Router();
 const authenticate = require('../middleware/auth');
 const Session      = require('../models/Session');
+const { modelUrl, generateText, parseJsonAnswer } = require('../utils/gemini');
 
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const GEMINI_API_URL = modelUrl('gemini-2.5-flash');
+
+const SUMMARY_LANGUAGE = { en: 'English', ru: 'Russian', es: 'Spanish' };
 
 const NLP_SYSTEM_PROMPT = `You are an emotional intelligence analyzer for a breathing and meditation app.
 Analyze the provided session notes and return ONLY a valid JSON object with these exact fields:
@@ -40,33 +43,33 @@ router.post('/analyze/:sessionId', authenticate, async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) return res.status(500).json({ error: 'AI service not configured' });
 
+    // Only oneLineSummary is free text shown to the user; the other fields stay fixed English values
+    const lang = ['en', 'ru', 'es'].includes(req.body?.language) ? req.body.language : 'en';
+    const summaryRule = `- Write "oneLineSummary" in ${SUMMARY_LANGUAGE[lang]}. Keep every other value exactly as listed above, in English.`;
+
     const body = {
-      systemInstruction: { parts: [{ text: NLP_SYSTEM_PROMPT }] },
+      systemInstruction: { parts: [{ text: `${NLP_SYSTEM_PROMPT}\n${summaryRule}` }] },
       contents: [{ role: 'user', parts: [{ text: session.notes.trim() }] }],
-      generationConfig: { temperature: 0.3, maxOutputTokens: 512, topP: 0.9 },
+      // No thinking: on this model thinking tokens count against maxOutputTokens and cut the JSON short
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 512,
+        topP: 0.9,
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     };
 
-    const geminiRes = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
-      method:  'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body:    JSON.stringify(body),
-    });
-
-    const geminiData = await geminiRes.json();
-    if (!geminiRes.ok) {
-      console.error('Gemini NLP error:', geminiData?.error?.message);
+    let raw;
+    try {
+      raw = await generateText(GEMINI_API_URL, body, 20000);
+    } catch (err) {
+      console.error('Gemini NLP error:', err.response?.data?.error?.message ?? err.message);
       return res.status(502).json({ error: 'AI service error' });
     }
-
-    const raw = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
     if (!raw) return res.status(502).json({ error: 'Empty AI response' });
 
-    // Strip markdown fences if present
-    let jsonStr = raw.trim();
-    const fence = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (fence) jsonStr = fence[1].trim();
-
-    const nlp = JSON.parse(jsonStr);
+    const nlp = parseJsonAnswer(raw);
 
     session.nlp = {
       sentiment:          ['positive', 'neutral', 'negative'].includes(nlp.sentiment) ? nlp.sentiment : 'neutral',

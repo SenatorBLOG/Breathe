@@ -6,8 +6,21 @@ const Challenge     = require('../models/Challenge');
 const UserChallenge = require('../models/UserChallenge');
 const User          = require('../models/User');
 const Session       = require('../models/Session');
+const { modelUrl, generateText, parseJsonAnswer } = require('../utils/gemini');
 
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+const GEMINI_API_URL = modelUrl('gemini-2.5-flash');
+const CHALLENGE_SLUGS = ['box-7', 'morning-7', 'sleep-7', 'box-21', 'anxiety-21', 'energy-21'];
+// The "reason" is shown to the user, so it is written in their UI language
+const REASON_LANGUAGE = {
+  en: 'Write "reason" in English.',
+  ru: 'Напишите "reason" на русском языке. Обращайтесь к пользователю на «Вы» — с большой буквы (Вы, Вам, Ваш), никогда не «ты».',
+  es: 'Write "reason" in Spanish, addressing the user formally as "usted".',
+};
+const FALLBACK_REASON = {
+  en: 'A great starting point for any breathing goal.',
+  ru: 'Отличное начало для любой цели в дыхательных практиках.',
+  es: 'Un gran punto de partida para cualquier objetivo de respiración.',
+};
 
 // ─── GET /api/challenges — public list with live join counts ─────────────────
 router.get('/', async (req, res) => {
@@ -61,6 +74,7 @@ router.get('/my', authenticate, async (req, res) => {
 
 // ─── GET /api/challenges/recommend — AI recommendation ───────────────────────
 router.get('/recommend', authenticate, async (req, res) => {
+  const lang = ['en', 'ru', 'es'].includes(req.query.language) ? req.query.language : 'en';
   try {
     const userId = req.user._id;
 
@@ -82,44 +96,37 @@ router.get('/recommend', authenticate, async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       // Fallback without AI
-      return res.json({ slug: 'box-7', reason: 'A great starting point for any breathing goal.', challenge: await Challenge.findOne({ slug: 'box-7' }).lean() });
+      return res.json({ slug: 'box-7', reason: FALLBACK_REASON[lang], challenge: await Challenge.findOne({ slug: 'box-7' }).lean() });
     }
 
     const prompt = `User goal: ${goal}. Recent mood trend: ${moodTrend}.
-Recommend ONE challenge slug from: box-7, morning-7, sleep-7, box-21, anxiety-21, energy-21.
-Return JSON only: { "slug": "...", "reason": "one sentence why" }`;
+Recommend ONE challenge slug from: ${CHALLENGE_SLUGS.join(', ')}.
+Return JSON only: { "slug": "...", "reason": "one sentence why" }
+${REASON_LANGUAGE[lang]}`;
 
     const body = {
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.3, maxOutputTokens: 128 },
+      // No thinking: on this model thinking tokens count against maxOutputTokens and cut the JSON short
+      generationConfig: {
+        temperature: 0.3,
+        maxOutputTokens: 256,
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     };
 
-    const geminiRes = await fetch(`${GEMINI_API_URL}?key=${apiKey}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    const geminiData = await geminiRes.json();
-    const raw = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
-    let jsonStr = raw.trim();
-    // Strip markdown fences — Gemini sometimes omits the closing ```
-    const fence = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
-    if (fence) {
-      jsonStr = fence[1].trim();
-    } else if (jsonStr.startsWith('```')) {
-      jsonStr = jsonStr.replace(/^```(?:json)?\s*\n?/, '').replace(/```\s*$/, '').trim();
-    }
-
-    const parsed = JSON.parse(jsonStr);
-    const slug = parsed.slug ?? 'box-7';
+    const parsed = parseJsonAnswer(await generateText(GEMINI_API_URL, body, 15000));
+    const known = CHALLENGE_SLUGS.includes(parsed.slug);
+    const slug = known ? parsed.slug : 'box-7';
+    const reason = known && typeof parsed.reason === 'string' && parsed.reason.trim() ? parsed.reason.trim() : FALLBACK_REASON[lang];
     const challenge = await Challenge.findOne({ slug }).lean();
-    res.json({ slug, reason: parsed.reason ?? '', challenge });
+    res.json({ slug, reason, challenge });
   } catch (err) {
     console.error('Challenge recommend error:', err.message);
     // Graceful fallback
     try {
       const challenge = await Challenge.findOne({ slug: 'box-7' }).lean();
-      res.json({ slug: 'box-7', reason: 'A great starting point for any goal.', challenge });
+      res.json({ slug: 'box-7', reason: FALLBACK_REASON[lang], challenge });
     } catch {
       res.status(500).json({ error: 'Failed to generate recommendation' });
     }

@@ -4,6 +4,7 @@ import { useEffect, useState, useContext } from 'react';
 import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { AuthContext } from './contexts/AuthContext';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -333,7 +334,7 @@ export default function ChallengesSection() {
       if (isAuthenticated) {
         const { data: myData } = await api.get('/challenges/my');
         setUserChallenges(myData);
-        api.get('/challenges/recommend').then(r => setRecommendation(r.data)).catch(() => {});
+        api.get('/challenges/recommend', { params: { language: i18n.language.slice(0, 2) } }).then(r => setRecommendation(r.data)).catch(() => {});
       }
     } catch {
       setLoadError(true);

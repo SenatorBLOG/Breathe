@@ -1,13 +1,13 @@
 // routes/coach.js
 const express      = require('express');
 const router       = express.Router();
-const axios        = require('axios');
 const optionalAuth = require('../middleware/optionalAuth');
 const rateLimit    = require('../middleware/coachRateLimit');
+const { modelUrl, generateText } = require('../utils/gemini');
 
 // Google retires models: gemini-2.5-flash-lite is closed to new keys. GEMINI_MODEL overrides the default.
 const GEMINI_MODEL   = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+const GEMINI_API_URL = modelUrl(GEMINI_MODEL);
 
 if (!process.env.GEMINI_API_KEY) {
   console.error('⚠️  GEMINI_API_KEY is not set');
@@ -49,36 +49,7 @@ function buildSystemPrompt(language) {
   return `${BASE_SYSTEM_PROMPT}\n\nLanguage:\n- ${rule}`;
 }
 
-// Gemini answers 503 "high demand" for short spells (a third of calls on a bad day),
-// and may split one answer across several parts: retry, and join every text part.
-const RETRY_DELAYS_MS = [800, 1600];
-
-async function callGemini(body, timeout) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const { data } = await axios.post(GEMINI_API_URL, body, {
-        // Key in a header, not the URL, so it never shows up in logs
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-        timeout,
-      });
-      const candidate = data?.candidates?.[0];
-      if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
-        console.warn(`Gemini stopped early: ${candidate.finishReason}`);
-      }
-      return (candidate?.content?.parts ?? [])
-        .filter((p) => !p.thought)
-        .map((p) => p.text ?? '')
-        .join('')
-        .trim();
-    } catch (err) {
-      if (err.response?.status === 503 && attempt < RETRY_DELAYS_MS.length) {
-        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
-        continue;
-      }
-      throw err;
-    }
-  }
-}
+const callGemini = (body, timeout) => generateText(GEMINI_API_URL, body, timeout);
 
 // ─── POST /api/coach/message ──────────────────────────────────────────────────
 router.post('/message', optionalAuth, rateLimit, async (req, res) => {

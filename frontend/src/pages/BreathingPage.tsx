@@ -361,7 +361,7 @@ export default function BreathingPage() {
 
   const triggerNLPAnalysis = async (sessionId: string) => {
     try {
-      const { data } = await api.post(`/nlp/analyze/${sessionId}`);
+      const { data } = await api.post(`/nlp/analyze/${sessionId}`, { language: i18n.language.slice(0, 2) });
       if (data?.nlp?.suggestedTechnique) {
         const label = TECHNIQUE_LABELS[data.nlp.suggestedTechnique] ?? data.nlp.suggestedTechnique;
         toast.info(t('breathing.basedOnNotes', { technique: label }), {

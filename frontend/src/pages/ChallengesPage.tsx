@@ -9,6 +9,7 @@ import { AuthContext } from '../components/contexts/AuthContext';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
 import { Sparkles, Share2, Trash2, CheckCircle2, Circle, ArrowRight, Zap } from 'lucide-react';
 import PageSEO from '../components/PageSEO';
 
@@ -314,7 +315,7 @@ export default function ChallengesPage() {
       if (isAuthenticated) {
         const [myRes] = await Promise.all([api.get('/challenges/my')]);
         setUserChallenges(myRes.data);
-        api.get('/challenges/recommend').then(r => setRecommendation(r.data)).catch(() => {});
+        api.get('/challenges/recommend', { params: { language: i18n.language.slice(0, 2) } }).then(r => setRecommendation(r.data)).catch(() => {});
       }
     } catch (err) {
       toast.error(t('challenges.couldntLoad'));
