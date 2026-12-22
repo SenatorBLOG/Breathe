@@ -3,6 +3,10 @@
 Copy-paste ready. Everything below is the English text that goes into Product Hunt's fields.
 Last checked: 2026-12-18. Site live (200), AI Coach **disabled in prod** (gemini key off) → not featured.
 
+> ⚠️ Honesty note: some copy below still says "30+ exercises". Use the honest numbers —
+> **34 guides / 12 breathing techniques / 3 languages** — matching the scheduled draft. Don't inflate.
+> Launch checklist: `PH_LAUNCH_CHECKLIST.md`.
+
 ---
 
 ## 1. Product name
