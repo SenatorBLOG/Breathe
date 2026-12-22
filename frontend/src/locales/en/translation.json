@@ -1,4 +1,42 @@
 {
+  "news": {
+    "latestTitle": "Latest from Breathe",
+    "latestSubtitle": "Fresh reads on breathing, sleep and the science of calm.",
+    "viewAll": "View all",
+    "pageTitle": "News & Insights — Breathe",
+    "pageDescription": "Fresh, original reads on breathing, meditation, sleep and the science of stress — from the Breathe team.",
+    "heading": "News & Insights",
+    "subheading": "Short, original takes on breathing, sleep, stress and the science of calm — updated regularly.",
+    "empty": "No posts yet — new reads are on the way. Check back soon.",
+    "exploreGuides": "Explore the guides",
+    "loadMore": "Load more",
+    "loading": "Loading…",
+    "backToNews": "All news",
+    "notFound": "This post was not found",
+    "inspiredBy": "Inspired by reporting from",
+    "originalNote": "Written in our own words.",
+    "tryBreathing": "Try a guided breath",
+    "category": {
+      "breathing": "Breathing",
+      "meditation": "Meditation",
+      "sleep": "Sleep",
+      "science": "Science",
+      "stress": "Stress",
+      "wellness": "Wellness"
+    }
+  },
+  "beta": {
+    "title": "Help shape Breathe — become a tester",
+    "subtitle": "Try new features early and tell us what works. No spam — just the occasional invite to test.",
+    "cta": "Become a tester",
+    "joining": "Joining…",
+    "joinedShort": "You're on the list — thank you!",
+    "thanks": "You're on the tester list — thank you!",
+    "emailPlaceholder": "you@email.com",
+    "invalidEmail": "Please enter a valid email.",
+    "error": "Something went wrong. Please try again.",
+    "close": "Dismiss"
+  },
   "nav": {
     "home": "Home",
     "meditate": "Meditate",
@@ -8,11 +46,20 @@
     "sessions": "Sessions",
     "progress": "Progress",
     "learn": "Learn",
+    "news": "News",
     "support": "Support",
     "login": "Log in",
     "getStarted": "Get Started",
     "signOut": "Sign out",
-    "profile": "Profile"
+    "profile": "Profile",
+    "explore": "Explore"
+  },
+  "explore": {
+    "tabs": {
+      "guides": "Guides",
+      "community": "Community",
+      "news": "News"
+    }
   },
   "hero": {
     "eyebrow": "Your daily mindfulness companion",

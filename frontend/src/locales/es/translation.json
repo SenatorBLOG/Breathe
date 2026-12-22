@@ -1,4 +1,42 @@
 {
+  "news": {
+    "latestTitle": "Lo último de Breathe",
+    "latestSubtitle": "Lecturas breves sobre respiración, sueño y la ciencia de la calma.",
+    "viewAll": "Ver todo",
+    "pageTitle": "Novedades e ideas — Breathe",
+    "pageDescription": "Lecturas breves y originales sobre respiración, meditación, sueño y la ciencia del estrés — del equipo de Breathe.",
+    "heading": "Novedades e ideas",
+    "subheading": "Reflexiones breves y originales sobre respiración, sueño, estrés y la ciencia de la calma — actualizadas con frecuencia.",
+    "empty": "Aún no hay publicaciones — pronto habrá novedades. Vuelve pronto.",
+    "exploreGuides": "Explorar las guías",
+    "loadMore": "Cargar más",
+    "loading": "Cargando…",
+    "backToNews": "Todas las novedades",
+    "notFound": "No se encontró esta publicación",
+    "inspiredBy": "Inspirado en información de",
+    "originalNote": "Escrito con nuestras propias palabras.",
+    "tryBreathing": "Prueba una respiración guiada",
+    "category": {
+      "breathing": "Respiración",
+      "meditation": "Meditación",
+      "sleep": "Sueño",
+      "science": "Ciencia",
+      "stress": "Estrés",
+      "wellness": "Bienestar"
+    }
+  },
+  "beta": {
+    "title": "Ayuda a mejorar Breathe — hazte tester",
+    "subtitle": "Prueba las novedades antes que nadie y cuéntanos qué funciona. Sin spam — solo alguna invitación para probar.",
+    "cta": "Hazte tester",
+    "joining": "Enviando…",
+    "joinedShort": "¡Estás en la lista — gracias!",
+    "thanks": "¡Estás en la lista de testers — gracias!",
+    "emailPlaceholder": "tu@email.com",
+    "invalidEmail": "Introduce un email válido.",
+    "error": "Algo salió mal. Inténtalo de nuevo.",
+    "close": "Cerrar"
+  },
   "nav": {
     "home": "Inicio",
     "meditate": "Meditar",
@@ -8,11 +46,20 @@
     "sessions": "Sesiones",
     "progress": "Progreso",
     "learn": "Aprender",
+    "news": "Novedades",
     "support": "Soporte",
     "login": "Iniciar sesión",
     "getStarted": "Empezar",
     "signOut": "Cerrar sesión",
-    "profile": "Perfil"
+    "profile": "Perfil",
+    "explore": "Explorar"
+  },
+  "explore": {
+    "tabs": {
+      "guides": "Guías",
+      "community": "Comunidad",
+      "news": "Noticias"
+    }
   },
   "hero": {
     "eyebrow": "Tu compañero diario de mindfulness",

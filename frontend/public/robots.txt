@@ -18,3 +18,5 @@ Disallow: /data-consent
 Disallow: /api/
 
 Sitemap: https://breatheonline.app/sitemap.xml
+# Auto-generated news posts (served by the API, proxied at /api/*)
+Sitemap: https://breatheonline.app/api/news/sitemap.xml

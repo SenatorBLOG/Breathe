@@ -1,0 +1,38 @@
+name: News bot
+
+# Fires the news auto-writer once a day. It POSTs the protected /refresh
+# endpoint on the live API; the server does the RSS read + original rewrite.
+#
+# Requires a repo secret CRON_SECRET matching the API's CRON_SECRET env var
+# (Settings → Secrets and variables → Actions → New repository secret).
+# Run it by hand anytime from the Actions tab via "Run workflow".
+
+on:
+  schedule:
+    - cron: '0 13 * * *'   # 13:00 UTC daily
+  workflow_dispatch:
+    inputs:
+      max:
+        description: 'Max new items this run'
+        required: false
+        default: '4'
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger news generation
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          MAX: ${{ github.event.inputs.max || '4' }}
+        run: |
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET repo secret is not set — aborting."; exit 1
+          fi
+          code=$(curl -s -o /tmp/resp.json -w "%{http_code}" \
+            -X POST "https://breathe-api-prod.fly.dev/api/news/refresh" \
+            -H "x-cron-secret: $CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            --data "{\"max\": $MAX}")
+          echo "HTTP $code"; cat /tmp/resp.json
+          test "$code" = "200"

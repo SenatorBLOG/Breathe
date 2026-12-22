@@ -108,6 +108,8 @@ const nlpRouter         = require('./routes/nlp');
 const unsubscribeRouter = require('./routes/unsubscribe');
 const integrationsRouter = require('./routes/integrations');
 const communityRouter    = require('./routes/community');
+const newsRouter         = require('./routes/news');
+const testersRouter      = require('./routes/testers');
 
 app.use('/api/auth',         authRouter);
 app.use('/api/sessions',     sessionsRouter);
@@ -124,6 +126,8 @@ app.use('/api/support',      supportRouter);
 app.use('/api/nlp',          nlpRouter);
 app.use('/api/unsubscribe',  unsubscribeRouter);
 app.use('/api/integrations', integrationsRouter);
+app.use('/api/news',         newsRouter);
+app.use('/api/testers',      testersRouter);
 
 app.get('/api/ping', (req, res) => res.json({ ok: true }));
 

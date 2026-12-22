@@ -18,3 +18,18 @@
  *   3. set this flag back to `true` and redeploy the frontend
  */
 export const AI_COACH_ENABLED = false;
+
+/**
+ * News feed (/news) + the "Latest" strip on the home page.
+ *
+ * The content is produced by the server-side news bot (api/services/newsWriter).
+ * Safe to leave on even before the bot has run: the feed and strip simply render
+ * nothing (or a quiet empty state) until published items exist.
+ */
+export const NEWS_FEED_ENABLED = true;
+
+/**
+ * Beta-tester recruitment banner + signup (posts to /api/testers/apply).
+ * Flip to false to hide the announcement everywhere without removing the code.
+ */
+export const BETA_SIGNUP_ENABLED = true;

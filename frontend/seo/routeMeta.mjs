@@ -85,6 +85,16 @@ export const ROUTE_META = {
       breadcrumbs(crumb('Home', '/'), crumb('Learn', '/learn')),
     ],
   },
+  '/news': {
+    title: 'News & Insights — Breathing, Sleep & the Science of Calm',
+    description: 'Fresh, original short reads on breathing, meditation, sleep and the science of stress from the Breathe team. Updated regularly.',
+    h1: 'Breathe — News & Insights',
+    intro: 'Short, original takes on breathing, meditation, sleep and the science of stress — written in plain language and updated regularly. Each post distils a current idea or study into something you can use, and points you to a guided breath to try. Individual posts are listed in the news sitemap.',
+    links: [['All breathing guides', '/learn'], ['Try a guided session', '/breathing'], ['The science of slow breathing', '/science/slow-breathing']],
+    jsonLd: [
+      breadcrumbs(crumb('Home', '/'), crumb('News', '/news')),
+    ],
+  },
   '/breathing/box-breathing': {
     title: 'Box Breathing — 4-4-4-4 Technique for Focus & Stress Relief',
     description: 'Learn box breathing (4-4-4-4): inhale 4s, hold 4s, exhale 4s, hold 4s. Used by Navy SEALs to stay calm under pressure. Free guided sessions in your browser.',
