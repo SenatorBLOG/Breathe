@@ -5,7 +5,9 @@ const axios        = require('axios');
 const optionalAuth = require('../middleware/optionalAuth');
 const rateLimit    = require('../middleware/coachRateLimit');
 
-const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite';
+// Google retires models: gemini-2.5-flash-lite is closed to new keys. GEMINI_MODEL overrides the default.
+const GEMINI_MODEL   = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const GEMINI_API_URL = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
 if (!process.env.GEMINI_API_KEY) {
   console.error('⚠️  GEMINI_API_KEY is not set');
@@ -101,8 +103,9 @@ router.post('/message', optionalAuth, rateLimit, async (req, res) => {
 
     let geminiData;
     try {
-      const geminiRes = await axios.post(`${GEMINI_API_URL}?key=${apiKey}`, body, {
-        headers: { 'Content-Type': 'application/json' },
+      const geminiRes = await axios.post(GEMINI_API_URL, body, {
+        // Key in a header, not the URL, so it never shows up in logs
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         timeout: 25000,
       });
       geminiData = geminiRes.data;
@@ -195,8 +198,9 @@ Begin the story immediately. No preamble.`;
 
     let geminiData;
     try {
-      const geminiRes = await axios.post(`${GEMINI_API_URL}?key=${apiKey}`, body, {
-        headers: { 'Content-Type': 'application/json' },
+      const geminiRes = await axios.post(GEMINI_API_URL, body, {
+        // Key in a header, not the URL, so it never shows up in logs
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
         timeout: 30000,
       });
       geminiData = geminiRes.data;
