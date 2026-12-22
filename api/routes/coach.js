@@ -49,6 +49,37 @@ function buildSystemPrompt(language) {
   return `${BASE_SYSTEM_PROMPT}\n\nLanguage:\n- ${rule}`;
 }
 
+// Gemini answers 503 "high demand" for short spells (a third of calls on a bad day),
+// and may split one answer across several parts: retry, and join every text part.
+const RETRY_DELAYS_MS = [800, 1600];
+
+async function callGemini(body, timeout) {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const { data } = await axios.post(GEMINI_API_URL, body, {
+        // Key in a header, not the URL, so it never shows up in logs
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
+        timeout,
+      });
+      const candidate = data?.candidates?.[0];
+      if (candidate?.finishReason && candidate.finishReason !== 'STOP') {
+        console.warn(`Gemini stopped early: ${candidate.finishReason}`);
+      }
+      return (candidate?.content?.parts ?? [])
+        .filter((p) => !p.thought)
+        .map((p) => p.text ?? '')
+        .join('')
+        .trim();
+    } catch (err) {
+      if (err.response?.status === 503 && attempt < RETRY_DELAYS_MS.length) {
+        await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+        continue;
+      }
+      throw err;
+    }
+  }
+}
+
 // ─── POST /api/coach/message ──────────────────────────────────────────────────
 router.post('/message', optionalAuth, rateLimit, async (req, res) => {
   try {
@@ -101,14 +132,9 @@ router.post('/message', optionalAuth, rateLimit, async (req, res) => {
 
     console.log('Calling Gemini, messages:', contents.length);
 
-    let geminiData;
+    let text;
     try {
-      const geminiRes = await axios.post(GEMINI_API_URL, body, {
-        // Key in a header, not the URL, so it never shows up in logs
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        timeout: 25000,
-      });
-      geminiData = geminiRes.data;
+      text = await callGemini(body, 25000);
     } catch (axErr) {
       const status = axErr.response?.status;
       const msg    = axErr.response?.data?.error?.message ?? axErr.message;
@@ -118,11 +144,9 @@ router.post('/message', optionalAuth, rateLimit, async (req, res) => {
       console.error(`Gemini error ${status ?? 'network'}: ${msg}`);
       return res.status(502).json({ error: 'AI service error. Please try again.' });
     }
-    console.log(`Gemini OK — candidates: ${geminiData?.candidates?.length}`);
 
-    const text = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (!text) {
-      console.error('Empty Gemini response:', JSON.stringify(geminiData));
+      console.error('Empty Gemini response');
       return res.status(502).json({ error: 'Empty response from AI. Please try again.' });
     }
 
@@ -196,20 +220,14 @@ Begin the story immediately. No preamble.`;
       generationConfig: { temperature: 0.9, maxOutputTokens: 2048, topP: 0.95 },
     };
 
-    let geminiData;
+    let story;
     try {
-      const geminiRes = await axios.post(GEMINI_API_URL, body, {
-        // Key in a header, not the URL, so it never shows up in logs
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        timeout: 30000,
-      });
-      geminiData = geminiRes.data;
+      story = await callGemini(body, 30000);
     } catch (axErr) {
       console.error('Gemini sleep-story error:', axErr.response?.data?.error?.message ?? axErr.message);
       return res.status(502).json({ error: 'Story generation failed. Please try again.' });
     }
 
-    const story = geminiData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
     if (!story) return res.status(502).json({ error: 'Empty response from AI' });
 
     res.json({ story, theme, duration });

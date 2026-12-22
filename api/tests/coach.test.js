@@ -33,4 +33,33 @@ describe('coach → Gemini', () => {
     expect(res.status).toBe(200);
     expect(calls[calls.length - 1].url).toMatch(/:generateContent$/);
   });
+
+  it('a story Gemini splits into several parts arrives whole', async () => {
+    axios.post.mockImplementationOnce(async () => ({
+      data: { candidates: [{ finishReason: 'STOP', content: { parts: [
+        { text: 'The waves are slow.\n\nП' }, { text: 'Perfectly still, you drift.' }, { thought: true, text: 'planning' },
+      ] } }] },
+    }));
+    const res = await request(app).post('/api/coach/sleep-story').send({ theme: 'the sea', duration: 'short', language: 'en' });
+    expect(res.status).toBe(200);
+    expect(res.body.story).toBe('The waves are slow.\n\nПPerfectly still, you drift.');
+  });
+
+  it('a moment of "high demand" from Gemini is retried, not shown to the user', async () => {
+    const busy = Object.assign(new Error('busy'), { response: { status: 503, data: { error: { message: 'high demand' } } } });
+    const before = calls.length;
+    axios.post.mockImplementationOnce(async () => { calls.push({}); throw busy; });
+    const res = await request(app).post('/api/coach/message').send({ message: 'I feel tense', language: 'en' });
+    expect(res.status).toBe(200);
+    expect(res.body.reply).toBe('Try box breathing for two minutes.');
+    expect(calls.length - before).toBe(2);
+  });
+
+  it('gives up with a plain error when Gemini stays busy', async () => {
+    const busy = Object.assign(new Error('busy'), { response: { status: 503, data: {} } });
+    axios.post.mockRejectedValueOnce(busy).mockRejectedValueOnce(busy).mockRejectedValueOnce(busy);
+    const res = await request(app).post('/api/coach/sleep-story').send({ theme: 'the sea', duration: 'short', language: 'en' });
+    expect(res.status).toBe(502);
+    expect(res.body.error).toBe('Story generation failed. Please try again.');
+  });
 });
