@@ -59,6 +59,19 @@ describe('GET /api/challenges/recommend', () => {
     expect(res.body.reason).toMatch(/respiración/);
   });
 
+  it("doesn't suggest a challenge the user already took", async () => {
+    await require('../models/Challenge').seedAll();
+    const other = (await registerUser(request, app, { email: 'taken@example.com', name: 'Taken' })).body.token;
+    const joined = await request(app).post('/api/challenges/box-7/join').set('Authorization', `Bearer ${other}`);
+    expect(joined.status).toBe(201);
+
+    nextReply = { candidates: [{ content: { parts: [{ text: '{"slug":"box-7","reason":"Again."}' }] } }] };
+    const res = await request(app).get('/api/challenges/recommend').set('Authorization', `Bearer ${other}`);
+    expect(calls[calls.length - 1].body.contents[0].parts[0].text).not.toContain('box-7');
+    expect(res.body.slug).toBe('morning-7');
+    expect(res.body.challenge.slug).toBe('morning-7');
+  });
+
   it('note analysis writes its summary in the app language', async () => {
     const session = await request(app).post('/api/sessions').set('Authorization', `Bearer ${token}`)
       .send({ moodBefore: 3, moodAfter: 6, sessionLength: 5, notes: 'Racing thoughts before bed.' });

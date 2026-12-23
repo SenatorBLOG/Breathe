@@ -964,7 +964,7 @@
   "tour": {
     "skipTour": "Skip tour",
     "back": "← Back",
-    "letsGo": "Let's go ���",
+    "letsGo": "Let's go →",
     "next": "Next →",
     "steps": {
       "welcome": "Welcome to Breathe",

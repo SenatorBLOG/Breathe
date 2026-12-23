@@ -75,8 +75,17 @@ router.get('/my', authenticate, async (req, res) => {
 // ─── GET /api/challenges/recommend — AI recommendation ───────────────────────
 router.get('/recommend', authenticate, async (req, res) => {
   const lang = ['en', 'ru', 'es'].includes(req.query.language) ? req.query.language : 'en';
+  let fallbackSlug = 'box-7';
   try {
     const userId = req.user._id;
+
+    // Don't suggest a challenge the user is already doing or has finished
+    const taken = await UserChallenge.find({ userId, abandoned: { $ne: true } })
+      .populate('challengeId', 'slug').lean();
+    const takenSlugs = new Set(taken.map(t => t.challengeId?.slug).filter(Boolean));
+    const fresh = CHALLENGE_SLUGS.filter(s => !takenSlugs.has(s));
+    const pool = fresh.length ? fresh : CHALLENGE_SLUGS;
+    fallbackSlug = pool[0];
 
     // Get user goal
     const user = await User.findById(userId).select('bodyProfile').lean();
@@ -96,11 +105,11 @@ router.get('/recommend', authenticate, async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) {
       // Fallback without AI
-      return res.json({ slug: 'box-7', reason: FALLBACK_REASON[lang], challenge: await Challenge.findOne({ slug: 'box-7' }).lean() });
+      return res.json({ slug: fallbackSlug, reason: FALLBACK_REASON[lang], challenge: await Challenge.findOne({ slug: fallbackSlug }).lean() });
     }
 
     const prompt = `User goal: ${goal}. Recent mood trend: ${moodTrend}.
-Recommend ONE challenge slug from: ${CHALLENGE_SLUGS.join(', ')}.
+Recommend ONE challenge slug from: ${pool.join(', ')}.
 Return JSON only: { "slug": "...", "reason": "one sentence why" }
 ${REASON_LANGUAGE[lang]}`;
 
@@ -116,8 +125,8 @@ ${REASON_LANGUAGE[lang]}`;
     };
 
     const parsed = parseJsonAnswer(await generateText(GEMINI_API_URL, body, 15000));
-    const known = CHALLENGE_SLUGS.includes(parsed.slug);
-    const slug = known ? parsed.slug : 'box-7';
+    const known = pool.includes(parsed.slug);
+    const slug = known ? parsed.slug : fallbackSlug;
     const reason = known && typeof parsed.reason === 'string' && parsed.reason.trim() ? parsed.reason.trim() : FALLBACK_REASON[lang];
     const challenge = await Challenge.findOne({ slug }).lean();
     res.json({ slug, reason, challenge });
@@ -125,8 +134,8 @@ ${REASON_LANGUAGE[lang]}`;
     console.error('Challenge recommend error:', err.message);
     // Graceful fallback
     try {
-      const challenge = await Challenge.findOne({ slug: 'box-7' }).lean();
-      res.json({ slug: 'box-7', reason: FALLBACK_REASON[lang], challenge });
+      const challenge = await Challenge.findOne({ slug: fallbackSlug }).lean();
+      res.json({ slug: fallbackSlug, reason: FALLBACK_REASON[lang], challenge });
     } catch {
       res.status(500).json({ error: 'Failed to generate recommendation' });
     }
