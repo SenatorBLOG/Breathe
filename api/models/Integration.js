@@ -9,6 +9,8 @@ const IntegrationSchema = new mongoose.Schema({
   expiresAt:    { type: Date },
   scope:        { type: String },
   lastSyncAt:   { type: Date },
+  // The provider refused our tokens (expired/revoked): the user must connect again
+  needsReconnect: { type: Boolean, default: false },
   data: {
     sleep:    { type: mongoose.Schema.Types.Mixed, default: null },
     hrv:      { type: mongoose.Schema.Types.Mixed, default: null },

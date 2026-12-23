@@ -11,6 +11,20 @@ const {
 
 const BASE_URL = 'https://breatheonline.app';
 
+// An error that means our tokens are dead and only a new sign-in with the provider helps
+class AuthError extends Error {}
+
+// fetch() + JSON for a provider API; a 401/403 is an AuthError
+async function providerJson(url, init) {
+  const res = await fetch(url, init);
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 || res.status === 403) {
+    throw new AuthError(data.errors?.[0]?.message ?? data.error?.message ?? `HTTP ${res.status}`);
+  }
+  if (!res.ok) throw new Error(data.errors?.[0]?.message ?? data.error?.message ?? `HTTP ${res.status}`);
+  return data;
+}
+
 // ─── Helper: refresh Fitbit token ────────────────────────────────────────────
 async function refreshFitbitToken(integration) {
   const creds  = Buffer.from(`${FITBIT_CLIENT_ID}:${FITBIT_CLIENT_SECRET}`).toString('base64');
@@ -20,7 +34,7 @@ async function refreshFitbitToken(integration) {
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: integration.refreshToken }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.errors?.[0]?.message ?? 'Fitbit refresh failed');
+  if (!res.ok) throw new AuthError(data.errors?.[0]?.message ?? 'Fitbit refresh failed');
   integration.accessToken  = data.access_token;
   integration.refreshToken = data.refresh_token;
   integration.expiresAt    = new Date(Date.now() + data.expires_in * 1000);
@@ -41,7 +55,7 @@ async function refreshGoogleToken(integration) {
     }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error_description ?? 'Google refresh failed');
+  if (!res.ok) throw new AuthError(data.error_description ?? 'Google refresh failed');
   integration.accessToken = data.access_token;
   integration.expiresAt   = new Date(Date.now() + data.expires_in * 1000);
   await integration.save();
@@ -108,6 +122,7 @@ router.get('/fitbit/callback', async (req, res) => {
         refreshToken: tokenData.refresh_token,
         expiresAt:    new Date(Date.now() + tokenData.expires_in * 1000),
         scope:        tokenData.scope,
+        needsReconnect: false,
       },
       { upsert: true }
     );
@@ -172,9 +187,11 @@ router.get('/google-fit/callback', async (req, res) => {
       {
         userId, provider: 'google_fit',
         accessToken:  tokenData.access_token,
-        refreshToken: tokenData.refresh_token,
+        // Google sends a refresh token only on the first consent; keep the old one otherwise
+        ...(tokenData.refresh_token ? { refreshToken: tokenData.refresh_token } : {}),
         expiresAt:    new Date(Date.now() + tokenData.expires_in * 1000),
         scope:        tokenData.scope,
+        needsReconnect: false,
       },
       { upsert: true }
     );
@@ -200,32 +217,31 @@ router.post('/sync', auth, async (req, res) => {
     const result = {};
 
     for (let integ of integrations) {
+      if (integ.provider !== 'fitbit' && integ.provider !== 'google_fit') continue;   // pushed by the apps, nothing to pull
       try {
         integ = await ensureToken(integ);
+        // A token can die before its expiry (revoked, password change): refresh once, then give up
+        const pull = async (fn) => {
+          try { return await fn(integ.accessToken); }
+          catch (err) {
+            if (!(err instanceof AuthError) || !integ.refreshToken) throw err;
+            integ = integ.provider === 'fitbit' ? await refreshFitbitToken(integ) : await refreshGoogleToken(integ);
+            return fn(integ.accessToken);
+          }
+        };
 
         if (integ.provider === 'fitbit') {
-          // Sleep + HRV — last 30 days
+          // Sleep + HRV + resting heart rate — last 30 days
           const today    = new Date().toISOString().split('T')[0];
           const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
-          const sleepRes = await fetch(
-            `https://api.fitbit.com/1.2/user/-/sleep/date/${monthAgo}/${today}.json`,
-            { headers: { Authorization: `Bearer ${integ.accessToken}` } }
-          );
-          const sleepData = await sleepRes.json();
-
-          // HRV — last 30 days
-          const hrvRes  = await fetch(
-            `https://api.fitbit.com/1/user/-/hrv/date/${monthAgo}/${today}.json`,
-            { headers: { Authorization: `Bearer ${integ.accessToken}` } }
-          );
-          const hrvData = await hrvRes.json();
-
-          // Resting heart rate — last 30 days
-          const hrRes  = await fetch(
-            `https://api.fitbit.com/1/user/-/activities/heart/date/today/30d.json`,
-            { headers: { Authorization: `Bearer ${integ.accessToken}` } }
-          );
-          const hrData = await hrRes.json();
+          const [sleepData, hrvData, hrData] = await pull(async (token) => {
+            const headers = { Authorization: `Bearer ${token}` };
+            return Promise.all([
+              providerJson(`https://api.fitbit.com/1.2/user/-/sleep/date/${monthAgo}/${today}.json`, { headers }),
+              providerJson(`https://api.fitbit.com/1/user/-/hrv/date/${monthAgo}/${today}.json`, { headers }),
+              providerJson('https://api.fitbit.com/1/user/-/activities/heart/date/today/30d.json', { headers }),
+            ]);
+          });
 
           const processed = processFitbitData(sleepData, hrvData, hrData);
           await Integration.findByIdAndUpdate(integ._id, {
@@ -233,6 +249,7 @@ router.post('/sync', auth, async (req, res) => {
             'data.hrv':   processed.hrv,
             'data.heartRate': processed.heartRate,
             lastSyncAt:   new Date(),
+            needsReconnect: false,
           });
           result.fitbit = processed;
         }
@@ -249,26 +266,28 @@ router.post('/sync', auth, async (req, res) => {
             startTimeMillis: startMs,
             endTimeMillis:   endMs,
           };
-          const fitRes  = await fetch(
+          const fitData = await pull((token) => providerJson(
             'https://www.googleapis.com/fitness/v1/users/me/dataset:aggregate',
             {
               method:  'POST',
-              headers: { Authorization: `Bearer ${integ.accessToken}`, 'Content-Type': 'application/json' },
+              headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
               body:    JSON.stringify(body),
             }
-          );
-          const fitData  = await fitRes.json();
+          ));
           const processed = processGoogleFitData(fitData);
           await Integration.findByIdAndUpdate(integ._id, {
             'data.sleep':     processed.sleep,
             'data.heartRate': processed.heartRate,
             lastSyncAt:       new Date(),
+            needsReconnect:   false,
           });
           result.google_fit = processed;
         }
       } catch (err) {
         console.error(`Sync error for ${integ.provider}:`, err.message);
-        result[integ.provider] = { error: err.message };
+        const needsReconnect = err instanceof AuthError;
+        if (needsReconnect) await Integration.updateOne({ _id: integ._id }, { needsReconnect: true }).catch(() => {});
+        result[integ.provider] = { error: err.message, needsReconnect };
       }
     }
 
@@ -287,6 +306,7 @@ router.get('/status', auth, async (req, res) => {
       provider:    i.provider,
       connected:   true,
       lastSyncAt:  i.lastSyncAt,
+      needsReconnect: !!i.needsReconnect,
       data:        i.data,
     }));
     res.json(status);
