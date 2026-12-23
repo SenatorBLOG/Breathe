@@ -95,6 +95,37 @@ export const ROUTE_META = {
       breadcrumbs(crumb('Home', '/'), crumb('News', '/news')),
     ],
   },
+  '/breathing': {
+    title: 'Guided Breathing Exercises — Box, 4-7-8, Wim Hof & More',
+    description: 'Free guided breathing sessions for sleep, stress relief, and focus. Try Box Breathing, 4-7-8, Wim Hof Method and more. No download needed — works in your browser.',
+    h1: 'Free guided breathing exercises',
+    intro: 'Pick a technique and a visual orb paces your breath — inhale as it grows, exhale as it shrinks — so you can stop counting and just follow along. Box breathing, 4-7-8, coherent breathing, Wim Hof and more, each with a guided session that runs right in your browser. No account, no download.',
+    links: [
+      ['Box Breathing', '/breathing/box-breathing'],
+      ['4-7-8 for sleep', '/breathing/4-7-8'],
+      ['Coherent breathing', '/breathing/coherent'],
+      ['Breathing for anxiety', '/breathing/anxiety'],
+      ['Browse all guides', '/learn'],
+    ],
+    jsonLd: [
+      breadcrumbs(crumb('Home', '/'), crumb('Breathing', '/breathing')),
+    ],
+  },
+  '/faq': {
+    title: 'FAQ — Breathing Exercises & Breathwork Questions Answered',
+    description: 'Answers to common questions about breathing exercises, breathwork techniques, and how Breathe works. Learn about Box Breathing, 4-7-8, Wim Hof, and more.',
+    h1: 'Breathing & breathwork — frequently asked questions',
+    intro: 'The practical questions people ask most: how often to practise, what to do if you feel lightheaded, which technique to use for sleep versus focus, whether breathwork is safe during pregnancy or with a heart condition, and how the guided sessions work. Plain answers, no account needed.',
+    links: [
+      ['Browse all guides', '/learn'],
+      ['Try a guided session', '/breathing'],
+      ['Box breathing', '/breathing/box-breathing'],
+      ['Breathing for anxiety', '/breathing/anxiety'],
+    ],
+    jsonLd: [
+      breadcrumbs(crumb('Home', '/'), crumb('FAQ', '/faq')),
+    ],
+  },
   '/breathing/box-breathing': {
     title: 'Box Breathing — 4-4-4-4 Technique for Focus & Stress Relief',
     description: 'Learn box breathing (4-4-4-4): inhale 4s, hold 4s, exhale 4s, hold 4s. Used by Navy SEALs to stay calm under pressure. Free guided sessions in your browser.',

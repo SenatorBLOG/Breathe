@@ -1,8 +1,12 @@
 // src/components/AICoach/SoulOrb.tsx
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useThemeStyles } from "../../hooks/useThemeStyles";
 import { AI_COACH_ENABLED } from "../../config/features";
+// lazyWithReload (not plain React.lazy) so a stale chunk after a new deploy
+// triggers one clean reload instead of a silently broken modal — same policy
+// as every route in App.tsx.
+import { lazyWithReload as lazy } from '../../utils/lazyWithReload';
 
 // The coach modal (chat UI, consent flow, crisis screening) is heavy and only
 // needed after a click on the orb — keep it out of the initial bundle.

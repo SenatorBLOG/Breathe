@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROUTE_META } from './routeMeta.mjs';
+import { writeSitemap } from './sitemap.mjs';
 
 const SITE = 'https://breatheonline.app';
 
@@ -102,8 +103,15 @@ export function prerenderShells() {
         fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8');
         written++;
       }
+      // Generate sitemap.xml from the same source of truth (ROUTE_META) so it
+      // can never drift from the shells that actually ship. Overwrites the
+      // Vite-copied public copy if one exists.
+      const sitemapUrls = writeSitemap(outDir);
+
       // eslint-disable-next-line no-console
-      console.log(`\n  prerender-seo-shells: wrote ${written} static route shells`);
+      console.log(
+        `\n  prerender-seo-shells: wrote ${written} static route shells + sitemap.xml (${sitemapUrls} urls)`,
+      );
     },
   };
 }
