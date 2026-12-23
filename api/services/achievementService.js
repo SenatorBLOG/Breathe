@@ -44,10 +44,11 @@ async function checkAchievements(userId, newSession) {
     // Long session
     if ((newSession.sessionLength ?? 0) >= 20) earn('long_session');
 
-    // Time of day
-    const hour = new Date(newSession.sessionDate ?? Date.now()).getHours();
-    if (hour < 7)  earn('early_bird');
-    if (hour >= 23) earn('night_owl');
+    // Time of day — on the user's own clock. The server runs in UTC, so without the
+    // device's offset (e.g. a date-only manual entry) these two badges are not judged.
+    const hour = localHour(newSession);
+    if (hour !== null && hour < 7)  earn('early_bird');
+    if (hour !== null && hour >= 23) earn('night_owl');
 
     // Mood boost
     const before = newSession.moodBefore ?? 0;
@@ -55,8 +56,9 @@ async function checkAchievements(userId, newSession) {
     if (after - before >= 3) earn('mood_boost');
 
     // Streak check
-    const dates = [...new Set(sessions.map(s => new Date(s.sessionDate).toDateString()))];
-    const streak = calcStreak(dates);
+    const fallbackOffset = offsetOf(newSession) ?? 0;
+    const dates = [...new Set(sessions.map(s => localDay(s.sessionDate, offsetOf(s) ?? fallbackOffset)))];
+    const streak = calcStreak(dates, localDay(Date.now(), fallbackOffset));
     if (streak >= 3)  earn('streak_3');
     if (streak >= 7)  earn('streak_7');
     if (streak >= 30) earn('streak_30');
@@ -77,18 +79,38 @@ async function checkAchievements(userId, newSession) {
   }
 }
 
-function calcStreak(dateStrings) {
-  if (!dateStrings.length) return 0;
-  const today = new Date().toDateString();
-  if (!dateStrings.includes(today)) return 0;
+function offsetOf(session) {
+  const o = session?.utcOffsetMinutes;
+  return Number.isInteger(o) && Math.abs(o) <= 840 ? o : null;
+}
+
+// Hour 0-23 on the device's clock, or null when the device's offset is unknown.
+function localHour(session) {
+  const offset = offsetOf(session);
+  if (offset === null) return null;
+  const t = new Date(session.sessionDate ?? Date.now()).getTime();
+  return new Date(t + offset * 60000).getUTCHours();
+}
+
+// 'YYYY-MM-DD' of a moment on a clock that is `offset` minutes east of UTC.
+function localDay(date, offset) {
+  return new Date(new Date(date).getTime() + offset * 60000).toISOString().slice(0, 10);
+}
+
+function calcStreak(days, today) {
+  if (!days.length || !days.includes(today)) return 0;
   let streak = 1;
-  const cur = new Date();
-  cur.setDate(cur.getDate() - 1);
-  while (dateStrings.includes(cur.toDateString())) {
+  const cur = new Date(`${today}T00:00:00Z`);
+  for (;;) {
+    cur.setUTCDate(cur.getUTCDate() - 1);
+    if (!days.includes(cur.toISOString().slice(0, 10))) break;
     streak++;
-    cur.setDate(cur.getDate() - 1);
   }
   return streak;
 }
+
+module.exports.localHour = localHour;
+module.exports.localDay = localDay;
+module.exports.calcStreak = calcStreak;
 
 module.exports.checkAchievements = checkAchievements;

@@ -32,7 +32,7 @@ router.post('/', authenticate, async (req, res) => {
     const {
       sessionDate, moodBefore, moodAfter, focusLevel, stressLevel,
       breathingDepth, calmnessScore, distractionCount, timeOfDay,
-      noiseLevel, sessionLength, cycles, notes, technique,
+      noiseLevel, sessionLength, cycles, notes, technique, utcOffsetMinutes,
     } = req.body;
 
     const session = new Session({
@@ -44,6 +44,7 @@ router.post('/', authenticate, async (req, res) => {
       distractionCount, timeOfDay,
       noiseLevel,       sessionLength,
       cycles,           notes,
+      utcOffsetMinutes: Number.isInteger(utcOffsetMinutes) && Math.abs(utcOffsetMinutes) <= 840 ? utcOffsetMinutes : null,
       technique: typeof technique === 'string' && /^[a-z0-9_-]{1,40}$/i.test(technique) ? technique : '',
     });
 
@@ -136,7 +137,8 @@ if (process.env.NODE_ENV === 'development') {
 // GET /api/sessions/recommendation - получить рекомендацию от ML
 router.get('/recommendation', authenticate, async (req, res) => {
   try {
-    const { text, stressLevel, timeOfDay } = req.query;    
+    const { text, stressLevel, timeOfDay } = req.query;
+    
     const recommendation = await mlService.getRecommendation({
       text: text || '',
       stressLevel: stressLevel ? parseFloat(stressLevel) : 5,

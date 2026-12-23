@@ -385,7 +385,8 @@ export default function BreathingPage() {
       const cid = payload?.clientId;
       if (cid && savedClientIdsRef.current.has(cid)) return;
       if (cid) savedClientIdsRef.current.add(cid);
-      const { data } = await api.post("/sessions", payload);
+      // The server runs in UTC: send the device offset so Early Bird / Night Owl and streaks use local time.
+      const { data } = await api.post("/sessions", { ...payload, utcOffsetMinutes: -new Date().getTimezoneOffset() });
       toast.success(t('breathing.sessionSaved'));
       setCycles(0); setCurrentDuration(0); fetchStats();
       if (payload.notes?.trim() && data?._id) {

@@ -145,6 +145,11 @@ const RESET_OK = { message: 'If an account uses this email, a reset link is on i
 
 // Always the same answer, so nobody can find out which emails have accounts.
 router.post('/forgot-password', loginLimiter, [body('email').isEmail().normalizeEmail()], async (req, res) => {
+  // No mail provider configured: say so instead of promising a letter that never comes.
+  // Same answer for every address, so it still reveals nothing about accounts.
+  if (!process.env.RESEND_API_KEY) {
+    return res.status(503).json({ error: 'email_unavailable', message: 'Password reset by email is not available right now. Please write to support.' });
+  }
   if (!validationResult(req).isEmpty()) return res.json(RESET_OK);
   try {
     const user = await User.findOne({ email: req.body.email, authType: 'password' });

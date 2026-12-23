@@ -23,6 +23,16 @@ function getRealIp(req) {
     || 'unknown';
 }
 
+// A call that failed on our side (AI not configured, Gemini down, empty answer)
+// gives the attempt back, so errors don't eat the daily allowance.
+function refundOnServerError(res, key) {
+  res.on('finish', () => {
+    if (res.statusCode < 500) return;
+    RateLimit.updateOne({ key, count: { $gt: 0 } }, { $inc: { count: -1 } })
+      .catch(err => console.error('coachRateLimit refund error:', err.message));
+  });
+}
+
 module.exports = async function coachRateLimit(req, res, next) {
   try {
     const userId = req.user?._id?.toString() ?? null;
@@ -44,6 +54,7 @@ module.exports = async function coachRateLimit(req, res, next) {
         { upsert: true, returnDocument: 'after' }
       );
       req.coachMessagesLeft = limit - 1;
+      refundOnServerError(res, key);
       return next();
     }
 
@@ -63,6 +74,7 @@ module.exports = async function coachRateLimit(req, res, next) {
       { returnDocument: 'after' }
     );
     req.coachMessagesLeft = limit - doc.count - 1;
+    refundOnServerError(res, key);
     next();
   } catch (err) {
     console.error('coachRateLimit error:', err.message);

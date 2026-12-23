@@ -3,6 +3,9 @@ const mongoose = require('mongoose');
 const sessionSchema = new mongoose.Schema({
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   sessionDate: { type: Date, default: Date.now },
+  // Minutes east of UTC on the user's device when the session happened (PST = -480).
+  // The server runs in UTC; time-of-day badges and streaks need the user's own clock.
+  utcOffsetMinutes: { type: Number, min: -840, max: 840, default: null },
   moodBefore: { type: Number, default: null },
   moodAfter: { type: Number, default: null },
   focusLevel: { type: Number, default: null },

@@ -120,6 +120,7 @@ describe('GET /api/achievements', () => {
 describe('password reset by email', () => {
   let sent;
   beforeAll(() => {
+    process.env.RESEND_API_KEY = 'test-resend-key';
     jest.spyOn(emailService, 'sendPasswordReset').mockImplementation(async (email, link) => { sent = { email, link }; });
   });
 
@@ -146,6 +147,17 @@ describe('password reset by email', () => {
 
     expect((await request(app).post('/api/auth/login').send({ email: 'phone@example.com', password: 'password123' })).status).not.toBe(200);
     expect((await request(app).post('/api/auth/login').send({ email: 'phone@example.com', password: 'brand-new-pass' })).status).toBe(200);
+  });
+
+  it('without a mail provider it says so instead of promising a letter', async () => {
+    const key = process.env.RESEND_API_KEY;
+    delete process.env.RESEND_API_KEY;
+    sent = null;
+    const res = await request(app).post('/api/auth/forgot-password').send({ email: 'phone@example.com' });
+    process.env.RESEND_API_KEY = key;
+    expect(res.status).toBe(503);
+    expect(res.body.error).toBe('email_unavailable');
+    expect(sent).toBeNull();
   });
 
   it('rejects an expired link', async () => {

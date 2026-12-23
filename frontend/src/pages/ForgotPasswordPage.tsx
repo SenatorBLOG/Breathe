@@ -47,7 +47,9 @@ export default function ForgotPasswordPage() {
           ? password.length < 8
             ? t('forgotPassword.tooShort', 'The password needs at least 8 characters.')
             : t('forgotPassword.linkInvalid', 'This link is invalid or has expired. Ask for a new one.')
-          : t('forgotPassword.failed', 'Something went wrong. Try again in a minute.'),
+          : !token && status === 503
+            ? t('forgotPassword.unavailable', 'Password reset by email is not available right now. Write to support@breatheonline.app from your account email and we will help.')
+            : t('forgotPassword.failed', 'Something went wrong. Try again in a minute.'),
       );
     } finally {
       setBusy(false);
