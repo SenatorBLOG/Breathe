@@ -136,27 +136,52 @@ router.post('/login', loginLimiter, [
 });
 
 // ─── Password reset by email ──────────────────────────────────────────────────
+// The email carries a 6-digit code (typed in the app) and a link (opened on the site).
+// Only hashes are stored; both expire after RESET_MS; the code allows RESET_MAX_TRIES guesses.
 const crypto = require('crypto');
 const emailService = require('../services/emailService');
 const RESET_LINK = process.env.PASSWORD_RESET_URL || 'https://breatheonline.app/reset-password';
-const RESET_MS = 60 * 60 * 1000;
+const RESET_MS = 30 * 60 * 1000;
+const RESET_MAX_TRIES = 5;
 const hashToken = (t) => crypto.createHash('sha256').update(t).digest('hex');
-const RESET_OK = { message: 'If an account uses this email, a reset link is on its way.' };
+const hashCode = (userId, code) => hashToken(`${userId}:${code}`);
+const RESET_OK = { message: 'If an account uses this email, a code is on its way.' };
+const RESET_FIELDS = '+passwordResetHash +passwordResetExpires +passwordResetCodeHash +passwordResetTries';
+
+// Separate from the login limiter: a reset is several calls (send, check, set, maybe resend)
+const resetLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: Number(process.env.RESET_RATE_MAX) || 20,
+  message: { error: 'too_many_requests', message: 'Too many attempts. Please wait a few minutes and try again.' },
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+});
+
+const resetLang = (l) => (['en', 'ru', 'es'].includes(l) ? l : 'en');
 
 // Always the same answer, so nobody can find out which emails have accounts.
-router.post('/forgot-password', loginLimiter, [body('email').isEmail().normalizeEmail()], async (req, res) => {
+router.post('/forgot-password', resetLimiter, [body('email').isEmail().normalizeEmail()], async (req, res) => {
   // No mail provider configured: say so instead of promising a letter that never comes.
-  // Same answer for every address, so it still reveals nothing about accounts.
   if (!process.env.RESEND_API_KEY) {
-    return res.status(503).json({ error: 'email_unavailable', message: 'Password reset by email is not available right now. Please write to support.' });
+    return res.status(503).json({ error: 'email_unavailable', message: 'Password reset email is not available right now. Please try again later.' });
   }
   if (!validationResult(req).isEmpty()) return res.json(RESET_OK);
+  const lang = resetLang(req.body.language);
   try {
-    const user = await User.findOne({ email: req.body.email, authType: 'password' });
-    if (user) {
+    const user = await User.findOne({ email: req.body.email });
+    if (user && user.authType === 'google') {
+      emailService.sendGoogleAccountNotice(user.email, user.name, lang)
+        .catch(err => console.error('Google-account notice failed:', err.message));
+    } else if (user) {
       const token = crypto.randomBytes(32).toString('hex');
-      await User.updateOne({ _id: user._id }, { $set: { passwordResetHash: hashToken(token), passwordResetExpires: new Date(Date.now() + RESET_MS) } });
-      emailService.sendPasswordReset(user.email, `${RESET_LINK}?token=${token}`, user.name)
+      const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
+      await User.updateOne({ _id: user._id }, { $set: {
+        passwordResetHash: hashToken(token),
+        passwordResetCodeHash: hashCode(user._id, code),
+        passwordResetTries: 0,
+        passwordResetExpires: new Date(Date.now() + RESET_MS),
+      } });
+      emailService.sendPasswordReset(user.email, { link: `${RESET_LINK}?token=${token}`, code, name: user.name, language: lang })
         .catch(err => console.error('Password reset email failed:', err.message));
     }
     res.json(RESET_OK);
@@ -166,26 +191,72 @@ router.post('/forgot-password', loginLimiter, [body('email').isEmail().normalize
   }
 });
 
-router.post('/reset-password', loginLimiter, [
-  body('token').isString().isLength({ min: 64, max: 64 }),
+// Finds the account a (email, code) pair belongs to. Wrong guesses count; after
+// RESET_MAX_TRIES the code is dead and a new one must be requested.
+async function userForCode(email, code) {
+  const user = await User.findOne({ email, passwordResetExpires: { $gt: new Date() } }).select(RESET_FIELDS);
+  if (!user || !user.passwordResetCodeHash) return { error: 'expired_code' };
+  if ((user.passwordResetTries ?? 0) >= RESET_MAX_TRIES) return { error: 'too_many_attempts' };
+  const ok = /^\d{6}$/.test(String(code ?? '')) &&
+    crypto.timingSafeEqual(Buffer.from(hashCode(user._id, code)), Buffer.from(user.passwordResetCodeHash));
+  if (!ok) {
+    await User.updateOne({ _id: user._id }, { $inc: { passwordResetTries: 1 } });
+    const left = RESET_MAX_TRIES - (user.passwordResetTries ?? 0) - 1;
+    return { error: left > 0 ? 'invalid_code' : 'too_many_attempts', attemptsLeft: Math.max(0, left) };
+  }
+  return { user };
+}
+
+const RESET_ERRORS = {
+  invalid_code:      'This code is not right. Check the email and try again.',
+  expired_code:      'This code has expired. Ask for a new one.',
+  too_many_attempts: 'Too many wrong codes. Ask for a new one.',
+};
+
+// Lets the app check the code before asking for the new password.
+router.post('/check-reset-code', resetLimiter, [body('email').isEmail().normalizeEmail()], async (req, res) => {
+  if (!validationResult(req).isEmpty()) return res.status(400).json({ error: 'expired_code', message: RESET_ERRORS.expired_code });
+  try {
+    const { error, attemptsLeft } = await userForCode(req.body.email, req.body.code);
+    if (error) return res.status(400).json({ error, message: RESET_ERRORS[error], attemptsLeft });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Check reset code error:', err.message);
+    res.status(500).json({ error: 'server_error', message: 'Could not check the code' });
+  }
+});
+
+// Sets the new password, either with the emailed link's token (site) or with email + code (app).
+// The code way signs the user straight in.
+router.post('/reset-password', resetLimiter, [
   body('password').isString().isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
 ], async (req, res) => {
   const errors = validationResult(req);
-  if (!errors.isEmpty()) {
-    const passwordErr = errors.array().find(e => e.path === 'password');
-    return res.status(400).json({ error: passwordErr ? passwordErr.msg : 'This link is invalid or has expired.' });
-  }
+  if (!errors.isEmpty()) return res.status(400).json({ error: 'weak_password', message: errors.array()[0].msg });
   try {
-    const user = await User.findOne({
-      passwordResetHash: hashToken(req.body.token),
-      passwordResetExpires: { $gt: new Date() },
-    }).select('+passwordResetHash +passwordResetExpires');
-    if (!user) return res.status(400).json({ error: 'This link is invalid or has expired.' });
+    let user;
+    if (typeof req.body.token === 'string' && req.body.token.length === 64) {
+      user = await User.findOne({
+        passwordResetHash: hashToken(req.body.token),
+        passwordResetExpires: { $gt: new Date() },
+      }).select(RESET_FIELDS);
+      if (!user) return res.status(400).json({ error: 'This link is invalid or has expired.' });
+    } else if (req.body.email && req.body.code) {
+      const email = String(req.body.email).trim().toLowerCase();
+      const found = await userForCode(email, req.body.code);
+      if (found.error) return res.status(400).json({ error: found.error, message: RESET_ERRORS[found.error], attemptsLeft: found.attemptsLeft });
+      user = found.user;
+    } else {
+      return res.status(400).json({ error: 'This link is invalid or has expired.' });
+    }
     user.password = req.body.password;
     user.passwordResetHash = undefined;
+    user.passwordResetCodeHash = undefined;
+    user.passwordResetTries = undefined;
     user.passwordResetExpires = undefined;
     await user.save();
-    res.json({ message: 'Password changed. You can sign in now.' });
+    const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
+    res.json({ message: 'Password changed. You can sign in now.', token, user: { id: user._id, email: user.email, name: user.name } });
   } catch (err) {
     console.error('Reset password error:', err.message);
     res.status(500).json({ error: 'Could not change the password' });

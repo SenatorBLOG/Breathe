@@ -1496,7 +1496,7 @@
     "website": "Sitio web"
   },
   "forgotPassword": {
-    "unavailable": "El restablecimiento de contraseña por correo no está disponible ahora. Escribe a support@breatheonline.app desde el correo de tu cuenta y te ayudaremos.",
+    "unavailable": "No pudimos enviar el correo. Inténtalo de nuevo en unos minutos.",
     "title": "¿Olvidaste tu contraseña?",
     "body": "Escribe el correo de tu cuenta y te enviaremos un enlace para elegir una nueva contraseña.",
     "send": "Enviar enlace",

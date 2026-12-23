@@ -121,7 +121,8 @@ describe('password reset by email', () => {
   let sent;
   beforeAll(() => {
     process.env.RESEND_API_KEY = 'test-resend-key';
-    jest.spyOn(emailService, 'sendPasswordReset').mockImplementation(async (email, link) => { sent = { email, link }; });
+    jest.spyOn(emailService, 'sendPasswordReset').mockImplementation(async (email, msg) => { sent = { email, ...msg }; });
+    jest.spyOn(emailService, 'sendGoogleAccountNotice').mockImplementation(async (email) => { sent = { email, google: true }; });
   });
 
   it('answers the same for unknown emails and sends nothing', async () => {
@@ -132,14 +133,17 @@ describe('password reset by email', () => {
   });
 
   it('emails a link that sets a new password once', async () => {
-    const res = await request(app).post('/api/auth/forgot-password').send({ email: 'PHONE@example.com' });
+    const res = await request(app).post('/api/auth/forgot-password').send({ email: 'PHONE@example.com', language: 'ru' });
     expect(res.status).toBe(200);
     expect(sent.email).toBe('phone@example.com');
+    expect(sent.language).toBe('ru');
+    expect(sent.code).toMatch(/^\d{6}$/);
     const resetToken = new URL(sent.link).searchParams.get('token');
     expect(resetToken).toHaveLength(64);
 
-    const stored = await User.findOne({ email: 'phone@example.com' }).lean();
-    expect(JSON.stringify(stored)).not.toContain(resetToken);   // only a hash is kept
+    const stored = await User.findOne({ email: 'phone@example.com' }).select('+passwordResetHash +passwordResetCodeHash').lean();
+    expect(JSON.stringify(stored)).not.toContain(resetToken);   // only hashes are kept
+    expect(JSON.stringify(stored)).not.toContain(`"${sent.code}"`);
 
     expect((await request(app).post('/api/auth/reset-password').send({ token: resetToken, password: 'short' })).status).toBe(400);
     expect((await request(app).post('/api/auth/reset-password').send({ token: resetToken, password: 'brand-new-pass' })).status).toBe(200);
@@ -147,6 +151,60 @@ describe('password reset by email', () => {
 
     expect((await request(app).post('/api/auth/login').send({ email: 'phone@example.com', password: 'password123' })).status).not.toBe(200);
     expect((await request(app).post('/api/auth/login').send({ email: 'phone@example.com', password: 'brand-new-pass' })).status).toBe(200);
+  });
+
+  it('the app resets with the 6-digit code and is signed straight in', async () => {
+    await request(app).post('/api/auth/forgot-password').send({ email: 'phone@example.com' });
+    const { code } = sent;
+    const wrong = code === '000000' ? '111111' : '000000';
+
+    const bad = await request(app).post('/api/auth/check-reset-code').send({ email: 'phone@example.com', code: wrong });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error).toBe('invalid_code');
+    expect(bad.body.attemptsLeft).toBe(4);
+
+    const good = await request(app).post('/api/auth/check-reset-code').send({ email: 'Phone@Example.com', code });
+    expect(good.status).toBe(200);
+
+    const set = await request(app).post('/api/auth/reset-password').send({ email: 'phone@example.com', code, password: 'code-pass-123' });
+    expect(set.status).toBe(200);
+    expect(set.body.token).toBeTruthy();
+    const me = await request(app).get('/api/auth/me').set('Authorization', `Bearer ${set.body.token}`);
+    expect(me.body.email).toBe('phone@example.com');
+
+    // used once: the same code no longer works
+    const again = await request(app).post('/api/auth/reset-password').send({ email: 'phone@example.com', code, password: 'other-pass-123' });
+    expect(again.status).toBe(400);
+    expect(again.body.error).toBe('expired_code');
+    expect((await request(app).post('/api/auth/login').send({ email: 'phone@example.com', password: 'code-pass-123' })).status).toBe(200);
+  });
+
+  it('five wrong codes kill the code, even the right one fails after that', async () => {
+    await request(app).post('/api/auth/forgot-password').send({ email: 'phone@example.com' });
+    const { code } = sent;
+    const wrong = code === '000000' ? '111111' : '000000';
+    for (let i = 0; i < 5; i++) await request(app).post('/api/auth/check-reset-code').send({ email: 'phone@example.com', code: wrong });
+    const res = await request(app).post('/api/auth/reset-password').send({ email: 'phone@example.com', code, password: 'never-set-123' });
+    expect(res.status).toBe(400);
+    expect(res.body.error).toBe('too_many_attempts');
+  });
+
+  it('a Google account gets a "you sign in with Google" email, not a code', async () => {
+    const User = require('../models/User');
+    await User.create({ email: 'gmail-user@example.com', name: 'G', authType: 'google', googleId: 'g-1' });
+    sent = null;
+    const res = await request(app).post('/api/auth/forgot-password').send({ email: 'gmail-user@example.com' });
+    expect(res.status).toBe(200);
+    expect(sent).toEqual({ email: 'gmail-user@example.com', google: true });
+  });
+
+  it('the emails are in the asked language, with the code in the subject', () => {
+    const t = require('../emails/passwordReset');
+    expect(t.passwordResetSubject({ code: '123456', language: 'ru' })).toBe('123456 — код для сброса пароля Breathe');
+    const html = t.passwordResetHtml({ name: 'Миша', link: 'https://x/reset?token=a', code: '123456', language: 'es' });
+    expect(html).toContain('123456');
+    expect(html).toContain('Elegir una contraseña nueva');
+    expect(t.googleAccountSubject({ language: 'en' })).toBe('You sign in to Breathe with Google');
   });
 
   it('without a mail provider it says so instead of promising a letter', async () => {

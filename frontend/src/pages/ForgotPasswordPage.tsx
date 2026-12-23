@@ -15,7 +15,7 @@ import api from '../api';
 
 export default function ForgotPasswordPage() {
   const ts = useThemeStyles();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const token = useSearchParams()[0].get('token');
 
@@ -37,7 +37,7 @@ export default function ForgotPasswordPage() {
         setDone(true);
         setTimeout(() => navigate('/login'), 2500);
       } else {
-        await api.post('/auth/forgot-password', { email });
+        await api.post('/auth/forgot-password', { email, language: (i18n.language || 'en').slice(0, 2) });
         setDone(true);
       }
     } catch (err: unknown) {
@@ -48,7 +48,7 @@ export default function ForgotPasswordPage() {
             ? t('forgotPassword.tooShort', 'The password needs at least 8 characters.')
             : t('forgotPassword.linkInvalid', 'This link is invalid or has expired. Ask for a new one.')
           : !token && status === 503
-            ? t('forgotPassword.unavailable', 'Password reset by email is not available right now. Write to support@breatheonline.app from your account email and we will help.')
+            ? t('forgotPassword.unavailable', "We couldn't send the email. Please try again in a few minutes.")
             : t('forgotPassword.failed', 'Something went wrong. Try again in a minute.'),
       );
     } finally {

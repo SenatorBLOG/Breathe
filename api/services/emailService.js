@@ -3,7 +3,7 @@ const { Resend } = require('resend');
 const { welcomeHtml } = require('../emails/welcome');
 const { reminderHtml } = require('../emails/reminder');
 const { weeklyHtml }   = require('../emails/weekly');
-const { passwordResetHtml } = require('../emails/passwordReset');
+const { passwordResetHtml, passwordResetSubject, googleAccountHtml, googleAccountSubject } = require('../emails/passwordReset');
 
 const FROM = 'Breathe <hello@breatheonline.app>';
 
@@ -15,8 +15,15 @@ function getResend() {
   return _resend;
 }
 
+// The Resend SDK reports API errors in the result instead of throwing: turn them into errors
+async function send(payload) {
+  const { data, error } = (await getResend().emails.send(payload)) ?? {};
+  if (error) throw new Error(`Resend: ${error.message ?? error.name ?? 'send failed'}`);
+  return data;
+}
+
 async function sendWelcome(email, name) {
-  await getResend().emails.send({
+  await send({
     from:    FROM,
     to:      email,
     subject: 'Welcome to Breathe — your practice starts now',
@@ -25,7 +32,7 @@ async function sendWelcome(email, name) {
 }
 
 async function sendReminder(email, name) {
-  await getResend().emails.send({
+  await send({
     from:    FROM,
     to:      email,
     subject: `You haven't meditated today — 2 minutes will change your evening`,
@@ -34,7 +41,7 @@ async function sendReminder(email, name) {
 }
 
 async function sendWeekly(email, name, stats) {
-  await getResend().emails.send({
+  await send({
     from:    FROM,
     to:      email,
     subject: '📊 Your weekly Breathe summary',
@@ -42,13 +49,22 @@ async function sendWeekly(email, name, stats) {
   });
 }
 
-async function sendPasswordReset(email, link, name) {
-  await getResend().emails.send({
+async function sendPasswordReset(email, { link, code, name, language }) {
+  await send({
     from:    FROM,
     to:      email,
-    subject: 'Reset your Breathe password',
-    html:    passwordResetHtml({ name, link }),
+    subject: passwordResetSubject({ code, language }),
+    html:    passwordResetHtml({ name, link, code, language }),
   });
 }
 
-module.exports = { sendWelcome, sendReminder, sendWeekly, sendPasswordReset };
+async function sendGoogleAccountNotice(email, name, language) {
+  await send({
+    from:    FROM,
+    to:      email,
+    subject: googleAccountSubject({ language }),
+    html:    googleAccountHtml({ name, language }),
+  });
+}
+
+module.exports = { sendWelcome, sendReminder, sendWeekly, sendPasswordReset, sendGoogleAccountNotice };

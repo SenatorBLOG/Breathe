@@ -13,6 +13,7 @@ async function setupTestApp() {
   // Effectively disable rate limits unless a test file lowered them on purpose
   process.env.LOGIN_RATE_MAX    = process.env.LOGIN_RATE_MAX    || '1000';
   process.env.REGISTER_RATE_MAX = process.env.REGISTER_RATE_MAX || '1000';
+  process.env.RESET_RATE_MAX    = process.env.RESET_RATE_MAX    || '1000';
   process.env.GLOBAL_RATE_MAX   = '100000';
 
   const app = require('../app');

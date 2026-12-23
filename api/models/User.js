@@ -42,6 +42,8 @@ const userSchema = new mongoose.Schema(
     // Password reset: only a SHA-256 hash of the emailed token is kept
     passwordResetHash:    { type: String, select: false },
     passwordResetExpires: { type: Date, select: false },
+    passwordResetCodeHash: { type: String, select: false },   // 6-digit code typed in the app
+    passwordResetTries:    { type: Number, select: false },
 
     // Achievements
     achievements: [{
