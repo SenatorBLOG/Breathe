@@ -19,6 +19,10 @@ function calcStreak(dateStrings) {
   return streak;
 }
 
+// Test accounts (the Play reviewers' QA login and similar) use the reserved example.com
+// domain; they must not rank above real people.
+const TEST_EMAIL = /@example\.com$/i;
+
 function displayName(u) {
   return u?.nickname || u?.name || 'Anonymous';
 }
@@ -38,9 +42,10 @@ router.get('/', authenticate, async (req, res) => {
         matchStage,
         { $group: { _id: '$userId', totalMins: { $sum: '$sessionLength' }, sessions: { $sum: 1 } } },
         { $sort: { totalMins: -1 } },
-        { $limit: TOP },
         { $lookup: { from: 'users', localField: '_id', foreignField: '_id', as: 'user' } },
         { $unwind: { path: '$user', preserveNullAndEmptyArrays: true } },
+        { $match: { 'user.email': { $not: TEST_EMAIL } } },
+        { $limit: TOP },
         { $project: {
             totalMins: 1,
             sessions: 1,
@@ -72,12 +77,10 @@ router.get('/', authenticate, async (req, res) => {
       });
 
       streaks.sort((a, b) => b.streak - a.streak);
-      const top = streaks.slice(0, TOP);
-
-      const userIds = top.map(s => s.userId);
-      const users   = await User.find({ _id: { $in: userIds } })
-        .select('nickname name avatar picture').lean();
+      const users   = await User.find({ _id: { $in: streaks.map(s => s.userId) } })
+        .select('nickname name avatar picture email').lean();
       const userMap = Object.fromEntries(users.map(u => [u._id.toString(), u]));
+      const top = streaks.filter(s => !TEST_EMAIL.test(userMap[s.userId]?.email ?? '')).slice(0, TOP);
 
       return res.json(top.map((s, i) => ({
         rank: i + 1,
