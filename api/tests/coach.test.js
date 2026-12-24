@@ -3,11 +3,15 @@ const request = require('supertest');
 const axios = require('axios');
 const { setupTestApp, teardown } = require('./helpers');
 
-let app, mongod, calls;
+let app, mongod, calls, premiumAuth;
 
 beforeAll(async () => {
   process.env.GEMINI_API_KEY = 'test-key-not-real';
   ({ app, mongod } = await setupTestApp());
+  // Sleep stories are a Premium feature
+  const reg = await request(app).post('/api/auth/register').send({ email: 'stories@example.com', password: 'password123', name: 'S' });
+  await require('../models/User').updateOne({ _id: reg.body.user.id }, { 'premium.active': true });
+  premiumAuth = { Authorization: `Bearer ${reg.body.token}` };
   calls = [];
   jest.spyOn(axios, 'post').mockImplementation(async (url, body, config) => {
     calls.push({ url, body, config });
@@ -29,7 +33,7 @@ describe('coach → Gemini', () => {
   });
 
   it('sleep stories use the same address', async () => {
-    const res = await request(app).post('/api/coach/sleep-story').send({ theme: 'a quiet forest', duration: 'short', language: 'ru' });
+    const res = await request(app).post('/api/coach/sleep-story').set(premiumAuth).send({ theme: 'a quiet forest', duration: 'short', language: 'ru' });
     expect(res.status).toBe(200);
     expect(calls[calls.length - 1].url).toMatch(/:generateContent$/);
   });
@@ -40,7 +44,7 @@ describe('coach → Gemini', () => {
         { text: 'The waves are slow.\n\nП' }, { text: 'Perfectly still, you drift.' }, { thought: true, text: 'planning' },
       ] } }] },
     }));
-    const res = await request(app).post('/api/coach/sleep-story').send({ theme: 'the sea', duration: 'short', language: 'en' });
+    const res = await request(app).post('/api/coach/sleep-story').set(premiumAuth).send({ theme: 'the sea', duration: 'short', language: 'en' });
     expect(res.status).toBe(200);
     expect(res.body.story).toBe('The waves are slow.\n\nПPerfectly still, you drift.');
   });
@@ -58,7 +62,7 @@ describe('coach → Gemini', () => {
   it('gives up with a plain error when Gemini stays busy', async () => {
     const busy = Object.assign(new Error('busy'), { response: { status: 503, data: {} } });
     axios.post.mockRejectedValueOnce(busy).mockRejectedValueOnce(busy).mockRejectedValueOnce(busy);
-    const res = await request(app).post('/api/coach/sleep-story').send({ theme: 'the sea', duration: 'short', language: 'en' });
+    const res = await request(app).post('/api/coach/sleep-story').set(premiumAuth).send({ theme: 'the sea', duration: 'short', language: 'en' });
     expect(res.status).toBe(502);
     expect(res.body.error).toBe('Story generation failed. Please try again.');
   });

@@ -10,7 +10,16 @@ const RateLimitSchema = new mongoose.Schema({
 const RateLimit = mongoose.models.RateLimit
   || mongoose.model('RateLimit', RateLimitSchema);
 
-const LIMITS = { anonymous: 10, user: 30 };
+// Free: 5 a day. Premium has no daily limit in practice; 100 is a safety cap
+// against someone running the AI around the clock.
+const LIMITS = { anonymous: 5, free: 5, premium: 100 };
+const { isPremium } = require('../services/premium');
+
+async function limitFor(userId) {
+  if (!userId) return { limit: LIMITS.anonymous, premium: false };
+  const premium = await isPremium(userId);
+  return { limit: premium ? LIMITS.premium : LIMITS.free, premium };
+}
 
 // Get the real client IP. Fly.io sets Fly-Client-IP with the verified client
 // address — prefer it. Falling back to the FIRST x-forwarded-for entry is
@@ -38,7 +47,7 @@ module.exports = async function coachRateLimit(req, res, next) {
     const userId = req.user?._id?.toString() ?? null;
     const ip     = getRealIp(req);
     const key    = userId ? `coach:user:${userId}` : `coach:ip:${ip}`;
-    const limit  = userId ? LIMITS.user : LIMITS.anonymous;
+    const { limit, premium } = await limitFor(userId);
 
     const now      = new Date();
     const midnight = new Date();
@@ -65,6 +74,7 @@ module.exports = async function coachRateLimit(req, res, next) {
         limit,
         hoursUntilReset: hoursLeft,
         isAnonymous:    !userId,
+        premium,
       });
     }
 
@@ -83,3 +93,4 @@ module.exports = async function coachRateLimit(req, res, next) {
 };
 // Exposed so /coach/status reports the SAME numbers the limiter enforces
 module.exports.LIMITS = LIMITS;
+module.exports.limitFor = limitFor;

@@ -2,6 +2,7 @@
 const express      = require('express');
 const router       = express.Router();
 const authenticate = require('../middleware/auth');
+const requirePremium = require('../middleware/requirePremium');
 const Session      = require('../models/Session');
 const { modelUrl, generateText, parseJsonAnswer } = require('../utils/gemini');
 
@@ -31,7 +32,7 @@ Rules:
 - morning-ritual: morning fatigue, need for energy and clarity`;
 
 // ─── POST /api/nlp/analyze/:sessionId ────────────────────────────────────────
-router.post('/analyze/:sessionId', authenticate, async (req, res) => {
+router.post('/analyze/:sessionId', authenticate, requirePremium, async (req, res) => {
   try {
     const session = await Session.findOne({
       _id:    req.params.sessionId,

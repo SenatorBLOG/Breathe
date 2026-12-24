@@ -3,6 +3,7 @@ const express      = require('express');
 const router       = express.Router();
 const optionalAuth = require('../middleware/optionalAuth');
 const rateLimit    = require('../middleware/coachRateLimit');
+const requirePremium = require('../middleware/requirePremium');
 const { modelUrl, generateText } = require('../utils/gemini');
 
 // Google retires models: gemini-2.5-flash-lite is closed to new keys. GEMINI_MODEL overrides the default.
@@ -148,7 +149,7 @@ router.post('/message', optionalAuth, rateLimit, async (req, res) => {
 // ─── POST /api/coach/sleep-story ─────────────────────────────────────────────
 // Shares the daily coach allowance — this is the most expensive Gemini call
 // in the app (2048 output tokens) and had no limit at all before.
-router.post('/sleep-story', optionalAuth, rateLimit, async (req, res) => {
+router.post('/sleep-story', optionalAuth, requirePremium, rateLimit, async (req, res) => {
   try {
     const { theme: rawTheme, duration = 'medium', language = 'en' } = req.body;
 
@@ -212,12 +213,12 @@ Begin the story immediately. No preamble.`;
 router.get('/status', optionalAuth, async (req, res) => {
   // Same LIMITS object the limiter enforces — this endpoint used to hardcode
   // 3/10 while the middleware allowed 10/30, so the UI showed wrong quotas.
-  const { LIMITS } = require('../middleware/coachRateLimit');
+  const { LIMITS, limitFor } = require('../middleware/coachRateLimit');
   try {
     const userId = req.user?._id?.toString() ?? null;
     const ip     = req.headers['fly-client-ip'] || req.ip || 'unknown';
     const key    = userId ? `coach:user:${userId}` : `coach:ip:${ip}`;
-    const limit  = userId ? LIMITS.user : LIMITS.anonymous;
+    const { limit, premium } = await limitFor(userId);
 
     const mongoose  = require('mongoose');
     const RateLimit = mongoose.model('RateLimit');
@@ -225,9 +226,9 @@ router.get('/status', optionalAuth, async (req, res) => {
     const now       = new Date();
     const used      = (!doc || doc.resetAt <= now) ? 0 : doc.count;
 
-    res.json({ used, limit, left: Math.max(0, limit - used), isAuthenticated: !!userId });
+    res.json({ used, limit, left: Math.max(0, limit - used), isAuthenticated: !!userId, premium });
   } catch {
-    res.json({ used: 0, limit: LIMITS.anonymous, left: LIMITS.anonymous, isAuthenticated: false });
+    res.json({ used: 0, limit: LIMITS.anonymous, left: LIMITS.anonymous, isAuthenticated: false, premium: false });
   }
 });
 

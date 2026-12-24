@@ -8,7 +8,10 @@ let app, mongod, token, calls, nextReply;
 beforeAll(async () => {
   process.env.GEMINI_API_KEY = 'test-key-not-real';
   ({ app, mongod } = await setupTestApp());
-  token = (await registerUser(request, app, { email: 'pick@example.com', name: 'Pick' })).body.token;
+  const reg = await registerUser(request, app, { email: 'pick@example.com', name: 'Pick' });
+  token = reg.body.token;
+  // Note analysis is a Premium feature
+  await require('../models/User').updateOne({ _id: reg.body.user.id }, { 'premium.active': true });
   calls = [];
   jest.spyOn(axios, 'post').mockImplementation(async (url, body, config) => {
     calls.push({ url, body, config });
