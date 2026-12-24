@@ -60,7 +60,7 @@ router.get('/', getLimiter, optionalAuth, async (req, res) => {
     const pins = await GlobePin.find(filter)
       .sort({ createdAt: -1 })
       .limit(limit)
-      .select('lat lng city country technique note likeCount createdAt username userId')
+      .select('lat lng city country technique note likeCount likedBy createdAt username userId')
       .lean();
 
     const requesterId = req.user?._id?.toString();
@@ -76,7 +76,10 @@ router.get('/', getLimiter, optionalAuth, async (req, res) => {
 // leaves the server either way.
 function shapePinForViewer(p, requesterId) {
   const isOwner = !!(requesterId && p.userId && String(p.userId) === requesterId);
-  const { userId: _ownerId, ...safe } = p;
+  const { userId: _ownerId, likedBy, ...rest } = p;
+  // The list of who liked a place stays on the server; the viewer only learns
+  // whether they did.
+  const safe = { ...rest, likedByMe: !!(requesterId && (likedBy || []).some(id => String(id) === requesterId)) };
   if (isOwner) return { ...safe, mine: true };
   return {
     ...safe,
@@ -134,7 +137,7 @@ router.get('/:id', getLimiter, optionalAuth, async (req, res) => {
       return res.status(404).json({ error: 'Pin not found.' });
     }
     const pin = await GlobePin.findById(req.params.id)
-      .select('lat lng city country technique note photoUrl likeCount createdAt username userId')
+      .select('lat lng city country technique note photoUrl likeCount likedBy createdAt username userId')
       .lean();
     if (!pin) return res.status(404).json({ error: 'Pin not found.' });
 
@@ -359,17 +362,38 @@ router.delete('/:id', auth, async (req, res) => {
 });
 
 // ── POST /globe/pins/:id/like ─────────────────────────────────────────────────
+// Signed in: one like per person, a second tap takes it back. Without an
+// account (the website's guests) a tap still just adds one, as before.
 router.post('/:id/like', likeLimiter, optionalAuth, async (req, res) => {
   try {
-    const pin = await GlobePin.findByIdAndUpdate(
-      req.params.id,
-      { $inc: { likeCount: 1 } },
-      { new: true }
+    if (!/^[0-9a-fA-F]{24}$/.test(req.params.id)) {
+      return res.status(404).json({ error: 'Pin not found.' });
+    }
+    const uid = req.user?._id;
+    if (!uid) {
+      const pin = await GlobePin.findByIdAndUpdate(req.params.id, { $inc: { likeCount: 1 } }, { returnDocument: 'after' });
+      if (!pin) return res.status(404).json({ error: 'Pin not found.' });
+      return res.json({ likeCount: pin.likeCount, likedByMe: false });
+    }
+    // Two conditional updates keep it right when taps race each other
+    let likedByMe = true;
+    let pin = await GlobePin.findOneAndUpdate(
+      { _id: req.params.id, likedBy: { $ne: uid } },
+      { $addToSet: { likedBy: uid }, $inc: { likeCount: 1 } },
+      { returnDocument: 'after' }
     );
+    if (!pin) {
+      likedByMe = false;
+      pin = await GlobePin.findOneAndUpdate(
+        { _id: req.params.id, likedBy: uid },
+        { $pull: { likedBy: uid }, $inc: { likeCount: -1 } },
+        { returnDocument: 'after' }
+      );
+    }
     if (!pin) {
       return res.status(404).json({ error: 'Pin not found.' });
     }
-    res.json({ likeCount: pin.likeCount });
+    res.json({ likeCount: Math.max(0, pin.likeCount), likedByMe });
   } catch (err) {
     console.error('POST /globe/pins/:id/like error:', err);
     res.status(500).json({ error: 'Failed to like pin.' });

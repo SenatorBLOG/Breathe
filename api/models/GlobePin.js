@@ -13,6 +13,8 @@ const GlobePinSchema = new mongoose.Schema({
   sessionLink: { type: String, default: '' },
   photoUrl:    { type: String, default: '', maxlength: 1500000 },
   likeCount:   { type: Number, default: 0 },
+  // Who liked it, so a signed-in user likes a place once and can take it back
+  likedBy:     { type: [mongoose.Schema.Types.ObjectId], default: [] },
   createdAt:   { type: Date, default: Date.now },
 });
 GlobePinSchema.index({ lat: 1, lng: 1 });

@@ -127,6 +127,31 @@ describe('GET /api/globe — location privacy', () => {
   });
 });
 
+describe('POST /api/globe/:id/like', () => {
+  it('a signed-in user likes a place once; a second tap takes it back', async () => {
+    const id = (await request(app).get('/api/globe')).body[0]._id;
+    const like = () => request(app).post(`/api/globe/${id}/like`).set('Authorization', `Bearer ${tokenB}`);
+
+    const first = await like();
+    expect(first.status).toBe(200);
+    expect(first.body).toEqual({ likeCount: 1, likedByMe: true });
+
+    const mine = await request(app).get('/api/globe').set('Authorization', `Bearer ${tokenB}`);
+    expect(mine.body[0].likedByMe).toBe(true);
+    expect(mine.body[0].likedBy).toBeUndefined();
+    const others = await request(app).get('/api/globe').set('Authorization', `Bearer ${tokenA}`);
+    expect(others.body[0].likedByMe).toBe(false);
+
+    const second = await like();
+    expect(second.body).toEqual({ likeCount: 0, likedByMe: false });
+  });
+
+  it('a bad id is 404, not a server error', async () => {
+    const res = await request(app).post('/api/globe/not-an-id/like').set('Authorization', `Bearer ${tokenB}`);
+    expect(res.status).toBe(404);
+  });
+});
+
 describe('DELETE /api/globe/:id', () => {
   it('forbids deleting someone else’s pin, allows the owner', async () => {
     const list = await request(app)
