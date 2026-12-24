@@ -7,9 +7,9 @@ import Footer from '../components/Footer';
 import PageSEO from '../components/PageSEO';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { Shield, Database, Eye, Trash2, Lock, Globe, Mail, UserCheck } from 'lucide-react';
-import { adsenseReady } from '../config/ads';
+import { adsenseActive } from '../config/ads';
 
-const LAST_UPDATED = 'December 20, 2026';
+const LAST_UPDATED = 'December 23, 2026';
 
 interface Section {
   icon: React.ReactNode;
@@ -85,7 +85,7 @@ export default function PrivacyPolicyPage() {
             <Li>Sending optional push notifications for streak reminders (only if you enable them).</Li>
             <Li>Improving app performance and fixing bugs using anonymised usage analytics.</Li>
           </ul>
-          <p>We <strong style={{ color: ts.textPrimary }}>never</strong> sell your data or share it with third parties for their own purposes.{adsenseReady ? ' We show third-party ads through Google AdSense (see Third-Party Services), but we do not share your account, session, or health data with advertisers.' : ' We do not use your data for advertising.'}</p>
+          <p>We <strong style={{ color: ts.textPrimary }}>never</strong> sell your data or share it with third parties for their own purposes.{adsenseActive ? ' We show third-party ads through Google AdSense (see Third-Party Services), but we do not share your account, session, or health data with advertisers.' : ' We do not use your data for advertising.'}</p>
         </>
       ),
     },
@@ -115,7 +115,7 @@ export default function PrivacyPolicyPage() {
             <Li><strong style={{ color: ts.textPrimary }}>MongoDB Atlas</strong> — our database host. Data is stored in encrypted clusters with strict access controls.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>Google Gemini</strong> — processes the messages you send to the AI coach and the notes you add to a session, to reply and to build your emotional journal.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>Google Analytics</strong> — website only, and only if you accept cookies.</Li>
-            {adsenseReady && (
+            {adsenseActive && (
               <Li><strong style={{ color: ts.textPrimary }}>Google AdSense</strong> — shows ads on the website. Google and its partners may use cookies to serve ads, including personalised ads based on your prior visits to this and other sites. You can review or opt out of personalised advertising at <strong style={{ color: ts.textPrimary }}>adssettings.google.com</strong>.</Li>
             )}
             <Li><strong style={{ color: ts.textPrimary }}>Fitbit and Google Fit</strong> — only if you connect them, to receive your sleep and heart data.</Li>
@@ -123,7 +123,7 @@ export default function PrivacyPolicyPage() {
             <Li><strong style={{ color: ts.textPrimary }}>Resend</strong> — delivers our emails to you.</Li>
             <Li><strong style={{ color: ts.textPrimary }}>Web Speech API</strong> — provides voice guidance on the website through your browser.</Li>
           </ul>
-          {adsenseReady
+          {adsenseActive
             ? <p>Apart from the Google AdSense advertising described above, no data is shared with data brokers or social media platforms.</p>
             : <p>No data is shared with advertising networks, data brokers, or social media platforms.</p>}
         </>

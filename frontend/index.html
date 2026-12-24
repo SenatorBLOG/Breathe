@@ -233,11 +233,16 @@
     </script>
 
     <!-- ═══════════════════════════════════════════════════
-         GOOGLE ADSENSE
-         Replace ca-pub-XXXXXXXXXXXXXXXXX with your publisher ID
-         from adsense.google.com after approval
+         GOOGLE ADSENSE — publisher ca-pub-8564721083015237
+         The meta tag verifies site ownership (CSP-independent). The loader
+         script enables AdSense review + ad serving; ad <ins> units are rendered
+         by components/AdSlot.tsx once an ad-unit slot ID is set in
+         src/config/ads.ts. Google's ad domains are allow-listed in the CSP in
+         vercel.json. Enable the EU consent message in AdSense → Privacy &
+         messaging for GDPR.
     ═══════════════════════════════════════════════════ -->
-    <!-- <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXXX" crossorigin="anonymous"></script> -->
+    <meta name="google-adsense-account" content="ca-pub-8564721083015237" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8564721083015237" crossorigin="anonymous"></script>
 
     <!-- ═══════════════════════════════════════════════════
          GOOGLE ANALYTICS 4 — consent-gated (GDPR / ePrivacy)

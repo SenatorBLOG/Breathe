@@ -1,26 +1,26 @@
 // src/config/ads.ts
-// Ad configuration. Real Google AdSense serving stays DORMANT until both
-// ADSENSE_CLIENT and ADSENSE_SLOT below are filled in. Until then (and whenever
-// a slot is marked `house`), the AdSlot component shows the first-party
-// "built by" house card instead — no third-party scripts or cookies load.
+// Ad configuration.
+//   - ADSENSE_CLIENT is set: the AdSense loader (in index.html <head>) is live,
+//     the privacy policy's advertising disclosure is active (adsenseActive), and
+//     the site can be verified/reviewed by Google. Account/site must still be
+//     APPROVED before anything serves.
+//   - ADSENSE_SLOT is set too: AdSlot renders real <ins> ad units (adsenseReady).
 //
-// To go live with AdSense:
-//   1. In AdSense (adsense.google.com) add the site breatheonline.app and copy
-//      your publisher ID -> ADSENSE_CLIENT (looks like "ca-pub-0000000000000000").
-//   2. After the site is approved, create ONE Display (responsive) ad unit and
-//      copy its slot ID -> ADSENSE_SLOT (a 10-digit number as a string).
-//   3. Redeploy the frontend. Ads then serve and the privacy policy's
-//      advertising disclosure activates automatically (keyed on ADSENSE_CLIENT).
-//
-// Nothing else needs editing — the loader and <ins> markup are already wired.
+// Remaining step to serve ads: after the AdSense account + site are approved,
+// create ONE Display (responsive) ad unit and paste its slot ID into
+// ADSENSE_SLOT below, then redeploy. The loader, CSP allow-list (vercel.json)
+// and <ins> markup are already wired.
 
 /** AdSense publisher ID, e.g. "ca-pub-XXXXXXXXXXXXXXXX". Empty = AdSense off. */
-export const ADSENSE_CLIENT: string = '';
+export const ADSENSE_CLIENT: string = 'ca-pub-8564721083015237';
 
-/** A Display (responsive) ad unit's slot ID, e.g. "1234567890". Empty = AdSense off. */
+/** A Display (responsive) ad unit's slot ID, e.g. "1234567890". Empty = no <ins> ads yet. */
 export const ADSENSE_SLOT: string = '';
 
-/** Whether any real AdSense ad can serve right now. */
+/** AdSense loader is live (script in <head>) — drives the privacy ad-cookie disclosure. */
+export const adsenseActive = ADSENSE_CLIENT !== '';
+
+/** A real AdSense <ins> ad unit can render (client + slot both set). */
 export const adsenseReady = ADSENSE_CLIENT !== '' && ADSENSE_SLOT !== '';
 
 /**

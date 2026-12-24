@@ -13,17 +13,6 @@ declare global {
   interface Window { adsbygoogle?: Record<string, unknown>[]; }
 }
 
-let scriptInjected = false;
-function ensureAdSenseScript() {
-  if (scriptInjected || typeof document === 'undefined' || !ADSENSE_CLIENT) return;
-  scriptInjected = true;
-  const s = document.createElement('script');
-  s.async = true;
-  s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
-  s.crossOrigin = 'anonymous';
-  document.head.appendChild(s);
-}
-
 interface AdSlotProps {
   /** Legacy label from the old placeholders; kept for call-site compatibility. */
   label?: string;
@@ -41,11 +30,11 @@ export default function AdSlot({ className = '', tall = false, house = false }: 
 
   useEffect(() => {
     if (!showRealAd) return;
-    ensureAdSenseScript();
+    // The AdSense loader lives in index.html; just request a fill for this unit.
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
-      /* AdSense not ready yet — the unit fills once the script loads. */
+      /* loader not ready yet — the unit fills once adsbygoogle.js loads. */
     }
   }, [showRealAd]);
 
