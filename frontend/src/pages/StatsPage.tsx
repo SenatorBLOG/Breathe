@@ -40,20 +40,7 @@ interface NLPInsights {
 }
 
 // ─── Ad slot ──────────────────────────────────────────────────────────────────
-function AdSlot({ label = 'Advertisement', className = '' }: { label?: string; className?: string }) {
-  const ts = useThemeStyles();
-  return (
-    <div className={`flex items-center justify-center border border-dashed rounded-xl ${className}`}
-      style={{
-        borderColor: ts.border,
-        backgroundColor: `${ts.cardBg}40`,
-      }}>
-      <span className="t-label select-none" style={{ color: ts.textDim }}>
-        {label}
-      </span>
-    </div>
-  );
-}
+import AdSlot from '../components/AdSlot';
 
 // ─── Chart wrapper card ───────────────────────────────────────────────────────
 function ChartCard({ title, sub, children, className = '' }: {

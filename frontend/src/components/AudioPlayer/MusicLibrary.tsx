@@ -34,22 +34,7 @@ const GENRE_ICONS: Record<Genre, React.ReactNode> = {
 };
 
 // ─── Ad placeholder ───────────────────────────────────────────────────────────
-function AdSlot({ label = "Advertisement", className = "" }: { label?: string; className?: string }) {
-  const ts = useThemeStyles();
-  return (
-    <div
-      className={`flex items-center justify-center border border-dashed rounded-xl ${className}`}
-      style={{
-        borderColor: ts.border,
-        backgroundColor: `${ts.cardBg}40`,
-      }}
-    >
-      <span className="t-label tracking-widest uppercase select-none" style={{ color: ts.textDim }}>
-        {label}
-      </span>
-    </div>
-  );
-}
+import AdSlot from '../AdSlot';
 
 // ─── Sidebar nav item ─────────────────────────────────────────────────────────
 function SideItem({

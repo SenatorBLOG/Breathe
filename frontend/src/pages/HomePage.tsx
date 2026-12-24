@@ -138,22 +138,7 @@ function ContentCard({
 }
 
 // ─── Ad placeholder ──────────────────────────────────────────────────────────
-function AdSlot({ label = 'Advertisement', tall = false }: { label?: string; tall?: boolean }) {
-  const ts = useThemeStyles();
-  return (
-    <div
-      className={`flex items-center justify-center border border-dashed rounded-xl ${tall ? 'h-40 sm:h-48' : 'h-20 sm:h-24'}`}
-      style={{
-        borderColor: ts.border,
-        backgroundColor: `${ts.cardBg}40`,
-      }}
-    >
-      <span className="t-label select-none" style={{ color: ts.textDim }}>
-        {label}
-      </span>
-    </div>
-  );
-}
+import AdSlot from '../components/AdSlot';
 
 // ─── Technique presets ────────────────────────────────────────────────────────
 interface PhaseDurations { inhale: number; hold: number; exhale: number; pause: number; }
@@ -391,7 +376,7 @@ export default function HomePage() {
                 <QuoteBlock text={t('home.quotes.anne')} author={t('home.quotes.anneAuthor')} />
               </div>
 
-              <AdSlot label="Ad · 300×250 medium rectangle" tall />
+              <AdSlot label="Ad · 300×250 medium rectangle" tall house />
             </div>
 
             {/* Right sidebar */}
