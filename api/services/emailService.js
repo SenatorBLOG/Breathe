@@ -67,4 +67,19 @@ async function sendGoogleAccountNotice(email, name, language) {
   });
 }
 
-module.exports = { sendWelcome, sendReminder, sendWeekly, sendPasswordReset, sendGoogleAccountNotice };
+const escapeHtml = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// A new message from the support form, to the team inbox; "reply" goes to the user
+async function sendSupportNotice(to, ticket) {
+  await send({
+    from:     FROM,
+    to,
+    replyTo:  ticket.email,
+    subject:  `[Breathe support] ${ticket.category} from ${ticket.name}`,
+    html:     `<p><b>${escapeHtml(ticket.name)}</b> &lt;${escapeHtml(ticket.email)}&gt; · ${escapeHtml(ticket.category)}</p>`
+            + `<p style="white-space:pre-wrap">${escapeHtml(ticket.message)}</p>`,
+    text:     `${ticket.name} <${ticket.email}> · ${ticket.category}\n\n${ticket.message}`,
+  });
+}
+
+module.exports = { sendSupportNotice, sendWelcome, sendReminder, sendWeekly, sendPasswordReset, sendGoogleAccountNotice };
