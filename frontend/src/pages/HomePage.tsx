@@ -208,8 +208,8 @@ export default function HomePage() {
   return (
     <div className="relative w-full min-h-screen font-montserrat overflow-x-hidden">
       <PageSEO
-        title="Breathe — Guided Breathing & Meditation App"
-        description="Free guided breathing exercises for sleep, stress, and focus. Try Box Breathing, 4-7-8, Wim Hof and more. No download needed — works in your browser."
+        title="Meditate Online Free — Guided Breathing & Meditation | Breathe"
+        description="Meditate online, free — guided breathing and meditation right in your browser. Calm, sleep, focus and anxiety relief with box breathing, 4-7-8 and more. No app, no sign-up."
         canonical="/"
       />
       <ThemeBackground />
@@ -368,6 +368,11 @@ export default function HomePage() {
                   className="mt-4 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
                   style={{ color: ts.accent, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg }}>
                   📚 {t('home.browseLibrary', 'Browse the full guide library — 30+ free guides')} →
+                </Link>
+                <Link to="/meditation"
+                  className="mt-2 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
+                  style={{ color: ts.accent, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg }}>
+                  🧘 {t('home.meditateOnline', 'New to meditation? Meditate online — free, no app')} →
                 </Link>
               </div>
 

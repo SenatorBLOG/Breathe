@@ -89,8 +89,8 @@ export default function LearnPage() {
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
       <PageSEO
-        title="Learn — Breathing Guides, Techniques & Science"
-        description="Every Breathe guide in one place: breathing techniques step by step, what to use for anxiety, sleep and public speaking, and the science behind why breathwork works."
+        title="Learn — Breathing & Meditation Guides, Techniques & Science"
+        description="Every Breathe guide in one place: breathing and meditation techniques step by step, what to use for anxiety, sleep and public speaking, and the science behind why breathwork works."
         canonical="/learn"
       />
       <ThemeBackground />
@@ -128,11 +128,17 @@ export default function LearnPage() {
               (anxiety, focus, running, kids), and the science underneath. No account needed for any
               of it.
             </p>
-            <Link to="/breathing"
-              className="flex items-center gap-2 px-8 py-3.5 rounded-full text-white font-medium w-fit transition-all hover:scale-105"
-              style={{ background: ts.btnGradient, boxShadow: ts.btnShadow }}>
-              🌬 Skip the reading — just breathe
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/breathing"
+                className="flex items-center gap-2 px-8 py-3.5 rounded-full text-white font-medium w-fit transition-all hover:scale-105"
+                style={{ background: ts.btnGradient, boxShadow: ts.btnShadow }}>
+                🌬 Skip the reading — just breathe
+              </Link>
+              <Link to="/meditation"
+                className="t-caption hover:underline w-fit" style={{ color: ts.accent }}>
+                New to meditation? Start with meditating online →
+              </Link>
+            </div>
           </div>
 
           {/* Sections */}

@@ -41,8 +41,8 @@ const howTo = (name, description, steps) => ({
  */
 export const ROUTE_META = {
   '/learn': {
-    title: 'Learn — Breathing Guides, Techniques & Science',
-    description: 'Every Breathe guide in one place: breathing techniques step by step, what to use for anxiety, sleep and public speaking, and the science behind why breathwork works.',
+    title: 'Learn — Breathing & Meditation Guides, Techniques & Science',
+    description: 'Every Breathe guide in one place: breathing and meditation techniques step by step, what to use for anxiety, sleep and public speaking, and the science behind why breathwork works.',
     h1: 'Learn to breathe on purpose',
     intro: 'Thirty-four free guides: the core breathing techniques with step-by-step instructions, what to reach for in a specific moment — anxiety, focus, public speaking, running, kids, sleep, blood pressure — comparisons to help you choose, and the science of why slow breathing changes how you feel. No account needed for any of it.',
     links: [
@@ -95,11 +95,35 @@ export const ROUTE_META = {
       breadcrumbs(crumb('Home', '/'), crumb('News', '/news')),
     ],
   },
+  '/meditation': {
+    title: 'Meditate Online Free — Guided Breathing Meditation, No App',
+    description: 'Meditate online for free, right in your browser. A visual orb paces your breath for calm, sleep, focus or anxiety — guided breathing meditation with no app, no download and no sign-up.',
+    h1: 'Meditate online, free — no app',
+    intro: 'Press start and follow a glowing orb as it paces your breath. Breath-focused meditation is the simplest way in: rest your attention on the breath, and when the mind wanders, come back. It runs entirely in your browser — no app store, no account, no subscription. Start in about thirty seconds.',
+    links: [
+      ['Start a guided session', '/breathing'],
+      ['Coherent breathing', '/breathing/coherent'],
+      ['How to breathe during meditation', '/breathing/during-meditation'],
+      ['Meditation for anxiety', '/breathing/anxiety'],
+      ['4-7-8 for sleep', '/breathing/4-7-8'],
+      ['Browse all guides', '/learn'],
+    ],
+    jsonLd: [
+      howTo('How to meditate online', 'A beginner-friendly breath-focused meditation you can do free in your browser.', [
+        'Press start and sit upright but relaxed, shoulders down and jaw loose.',
+        'Breathe in as the visual orb grows and out as it shrinks — let it set the pace.',
+        'Rest your attention on the feeling of breathing.',
+        'When your mind wanders, gently bring it back to the orb — every return is one rep.',
+        'Continue for two to ten minutes.',
+      ]),
+      breadcrumbs(crumb('Home', '/'), crumb('Meditation', '/meditation')),
+    ],
+  },
   '/breathing': {
-    title: 'Guided Breathing Exercises — Box, 4-7-8, Wim Hof & More',
-    description: 'Free guided breathing sessions for sleep, stress relief, and focus. Try Box Breathing, 4-7-8, Wim Hof Method and more. No download needed — works in your browser.',
-    h1: 'Free guided breathing exercises',
-    intro: 'Pick a technique and a visual orb paces your breath — inhale as it grows, exhale as it shrinks — so you can stop counting and just follow along. Box breathing, 4-7-8, coherent breathing, Wim Hof and more, each with a guided session that runs right in your browser. No account, no download.',
+    title: 'Guided Breathing & Meditation Online — Box, 4-7-8, Wim Hof',
+    description: 'Free guided breathing and meditation sessions you can do online — box breathing, 4-7-8, coherent, Wim Hof and more. No download, works in your browser.',
+    h1: 'Free guided breathing & meditation',
+    intro: 'Pick a technique and a visual orb paces your breath — inhale as it grows, exhale as it shrinks — so you can stop counting and just follow along. Box breathing, 4-7-8, coherent breathing, Wim Hof and more, each a guided breathing meditation that runs right in your browser. No account, no download.',
     links: [
       ['Box Breathing', '/breathing/box-breathing'],
       ['4-7-8 for sleep', '/breathing/4-7-8'],

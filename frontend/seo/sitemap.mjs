@@ -37,7 +37,7 @@ const EXTRA_ROUTES = [
 
 // priority/changefreq for the content routes defined in ROUTE_META.
 function contentMeta(route) {
-  if (route === '/breathing' || route === '/learn') return { priority: '0.90', changefreq: 'weekly' };
+  if (route === '/breathing' || route === '/learn' || route === '/meditation') return { priority: '0.90', changefreq: 'weekly' };
   if (route === '/news') return { priority: '0.80', changefreq: 'daily' };
   if (route === '/faq') return { priority: '0.70', changefreq: 'monthly' };
   // Guide pages: /breathing/*, /sleep/*, /science/*

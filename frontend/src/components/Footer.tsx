@@ -74,6 +74,7 @@ export default function Footer() {
             {[
               { to: "/",    label: t("nav.home") },
               { to: "/breathing",    label: t("nav.meditate") },
+              { to: "/meditation",   label: t("nav.onlineMeditation", "Online meditation") },
               { to: "/music-library",label: t("nav.sounds") },
               { to: "/community",    label: t("nav.community") },
               { to: "/sessions",     label: t("nav.sessions") },
@@ -195,6 +196,7 @@ export default function Footer() {
             {[
               { to: "/",    label: t("nav.home") },
               { to: "/breathing",    label: t("nav.meditate") },
+              { to: "/meditation",   label: t("nav.onlineMeditation", "Online meditation") },
               { to: "/music-library",label: t("nav.sounds") },
               { to: "/community",    label: t("nav.community") },
               { to: "/learn",        label: t("nav.learn") },
