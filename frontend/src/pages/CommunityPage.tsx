@@ -174,22 +174,7 @@ function ConfirmDialog({ title, body, confirmLabel, danger, onConfirm, onCancel 
 }
 
 // ─── Ad slot ──────────────────────────────────────────────────────────────────
-function AdSlot({ className = '' }: { className?: string }) {
-  const ts = useThemeStyles();
-  return (
-    <div
-      className={`flex items-center justify-center border border-dashed rounded-xl ${className}`}
-      style={{
-        borderColor: ts.border,
-        backgroundColor: `${ts.cardBg}40`,
-      }}
-    >
-      <span className="t-label select-none" style={{ color: ts.textDim }}>
-        Advertisement
-      </span>
-    </div>
-  );
-}
+import AdSlot from '../components/AdSlot';
 
 // ─── Login nudge ──────────────────────────────────────────────────────────────
 function LoginNudge({ onClose }: { onClose: () => void }) {

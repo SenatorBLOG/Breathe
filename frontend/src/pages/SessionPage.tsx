@@ -181,17 +181,7 @@ function JournalEntryCard({ session }: { session: Session }) {
 }
 
 // ─── Ad slot ──────────────────────────────────────────────────────────────────
-function AdSlot({ label = "Advertisement", className = "" }: { label?: string; className?: string }) {
-  const ts = useThemeStyles();
-  return (
-    <div
-      className={`flex items-center justify-center border border-dashed rounded-xl ${className}`}
-      style={{ borderColor: ts.border, backgroundColor: `${ts.cardBg}40` }}
-    >
-      <span className="t-label select-none" style={{ color: ts.textDim }}>{label}</span>
-    </div>
-  );
-}
+import AdSlot from '../components/AdSlot';
 
 // ─── Stat summary card ────────────────────────────────────────────────────────
 function SummaryCard({ icon, label, value, sub }: { icon: React.ReactNode; label: string; value: string; sub?: string }) {

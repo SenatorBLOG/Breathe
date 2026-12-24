@@ -10,21 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import PageSEO from '../components/PageSEO';
 
-// ─── Ad slot ──────────────────────────────────────────────────────────────────
-function AdSlot({ className = '' }: { className?: string }) {
-  const ts = useThemeStyles();
-  return (
-    <div className={`flex items-center justify-center border border-dashed rounded-xl ${className}`}
-      style={{
-        borderColor: ts.border,
-        backgroundColor: `${ts.cardBg}40`,
-      }}>
-      <span className="t-label tracking-widest uppercase select-none" style={{ color: ts.textDim }}>
-        Advertisement
-      </span>
-    </div>
-  );
-}
+import AdSlot from '../components/AdSlot';
 
 // ─── Quick link card ──────────────────────────────────────────────────────────
 function QuickCard({ icon, title, desc, to, label }: {

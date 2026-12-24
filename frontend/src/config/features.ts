@@ -31,3 +31,14 @@ export const NEWS_FEED_ENABLED = true;
  * Flip to false to hide the announcement everywhere without removing the code.
  */
 export const BETA_SIGNUP_ENABLED = true;
+
+/**
+ * Ad slots (the shared <AdSlot> component).
+ *   - true: slots render. They show real Google AdSense ads once ADSENSE_CLIENT
+ *     and ADSENSE_SLOT are set in config/ads.ts; until then they show a
+ *     first-party "built by" house card (no third-party scripts/cookies).
+ *   - false: every ad slot renders nothing (clean, no empty boxes) — best while
+ *     the site is primarily a job-hunt portfolio.
+ * See config/ads.ts for AdSense setup.
+ */
+export const ADS_ENABLED = true;
