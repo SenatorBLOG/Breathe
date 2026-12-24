@@ -7,6 +7,7 @@ const { body, validationResult } = require('express-validator');
 const rateLimit = require('express-rate-limit');
 const authenticate = require('../middleware/auth');
 const { OAuth2Client } = require('google-auth-library');
+const { premiumFlag, publicUser } = require('../services/premium');
 
 // Pre-generated cost-12 bcrypt hash of a throwaway string. Used to keep the
 // "user not found" branch's response timing equal to the "password wrong"
@@ -88,7 +89,7 @@ router.post('/register', registerLimiter, [
     await user.save();
 
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
-    res.status(201).json({ message: 'User registered', token, user: { id: user._id, email: user.email, name: user.name } });
+    res.status(201).json({ message: 'User registered', token, user: { id: user._id, email: user.email, name: user.name, premium: premiumFlag(user) } });
 
     // Send welcome email — fire-and-forget, never fails registration
     sendWelcome(user.email, user.name).catch(err =>
@@ -128,7 +129,7 @@ router.post('/login', loginLimiter, [
     }
 
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ message: 'Login successful', token, user: { id: user._id, email: user.email, name: user.name } });
+    res.json({ message: 'Login successful', token, user: { id: user._id, email: user.email, name: user.name, premium: premiumFlag(user) } });
   } catch (err) {
     console.error('Login error:', err.message);
     res.status(500).json({ error: 'Login failed' });
@@ -256,7 +257,7 @@ router.post('/reset-password', resetLimiter, [
     user.passwordResetExpires = undefined;
     await user.save();
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ message: 'Password changed. You can sign in now.', token, user: { id: user._id, email: user.email, name: user.name } });
+    res.json({ message: 'Password changed. You can sign in now.', token, user: { id: user._id, email: user.email, name: user.name, premium: premiumFlag(user) } });
   } catch (err) {
     console.error('Reset password error:', err.message);
     res.status(500).json({ error: 'Could not change the password' });
@@ -329,7 +330,7 @@ router.post('/google', async (req, res) => {
     }
 
     const token = jwt.sign({ userId: user._id }, JWT_SECRET, { expiresIn: '7d' });
-    res.json({ token, user: { id: user._id, email: user.email, name: user.name, picture: user.picture } });
+    res.json({ token, user: { id: user._id, email: user.email, name: user.name, picture: user.picture, premium: premiumFlag(user) } });
   } catch (err) {
     console.error('Google auth error:', err.message);
     res.status(401).json({ error: 'Authentication failed' });
@@ -341,7 +342,7 @@ router.get('/me', authenticate, async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select('-password').lean();
     if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
+    res.json(publicUser(user));
   } catch (err) {
     console.error('GET /me error:', err.message);
     res.status(500).json({ error: 'Failed to fetch profile' });
@@ -370,7 +371,7 @@ router.patch('/me', authenticate, async (req, res) => {
       { $set: updates },
       { new: true, select: '-password', runValidators: true }
     ).lean();
-    res.json(user);
+    res.json(publicUser(user));
   } catch (err) {
     console.error('PATCH /me error:', err.message);
     res.status(500).json({ error: 'Failed to update profile' });

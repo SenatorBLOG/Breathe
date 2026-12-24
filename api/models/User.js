@@ -66,9 +66,23 @@ const userSchema = new mongoose.Schema(
 
     // Theme preference
     theme: { type: String, enum: ['night', 'day', 'nature'], default: 'night' },
+
+    // Premium: a one-time Google Play purchase. Only `active` ever leaves the
+    // server (as `premium: true|false`); the token and order id stay here.
+    premium: {
+      active:        { type: Boolean, default: false },
+      since:         { type: Date },
+      source:        { type: String },
+      productId:     { type: String },
+      purchaseToken: { type: String },
+      orderId:       { type: String },
+    },
   },
   { timestamps: true }
 );
+
+// One purchase belongs to one account
+userSchema.index({ 'premium.purchaseToken': 1 }, { unique: true, sparse: true });
 
 // Hash password before saving
 userSchema.pre('save', async function () {

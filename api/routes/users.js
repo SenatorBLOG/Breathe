@@ -1,6 +1,7 @@
 const express        = require('express');
 const router         = express.Router();
 const User           = require('../models/User');
+const { publicUser } = require('../services/premium');
 const Session        = require('../models/Session');
 const Post           = require('../models/Post');
 const Comment        = require('../models/Comment');
@@ -53,7 +54,7 @@ router.get('/me', auth, async (req, res) => {
   try {
     const user = await User.findById(req.user._id).select('-password');
     if (!user) return res.status(404).json({ error: 'User not found.' });
-    res.json(user);
+    res.json(publicUser(user));
   } catch (err) {
     console.error('GET /users/me error:', err.message);
     res.status(500).json({ error: 'Failed to fetch user profile.' });
@@ -84,7 +85,7 @@ router.patch('/me', auth, async (req, res) => {
     ).select('-password');
 
     if (!user) return res.status(404).json({ error: 'User not found.' });
-    res.json(user);
+    res.json(publicUser(user));
   } catch (err) {
     console.error('PATCH /users/me error:', err.message);
     res.status(500).json({ error: 'Failed to update user profile.' });
