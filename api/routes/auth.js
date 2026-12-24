@@ -263,6 +263,32 @@ router.post('/reset-password', resetLimiter, [
   }
 });
 
+// ─── POST /api/auth/change-password ──────────────────────────────────────────
+// Signed-in user changes the password from the profile; the current one is required.
+router.post('/change-password', authenticate, resetLimiter, [
+  body('newPassword').isString().isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
+], async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) return res.status(400).json({ error: 'weak_password', message: errors.array()[0].msg });
+  try {
+    const user = await User.findById(req.user._id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (!user.password) {
+      return res.status(400).json({ error: 'google_account', message: 'This account signs in with Google and has no password.' });
+    }
+    const current = typeof req.body.currentPassword === 'string' ? req.body.currentPassword : '';
+    if (!current || !(await user.comparePassword(current))) {
+      return res.status(400).json({ error: 'wrong_password', message: 'The current password is wrong.' });
+    }
+    user.password = req.body.newPassword;
+    await user.save();
+    res.json({ message: 'Password changed.' });
+  } catch (err) {
+    console.error('Change password error:', err.message);
+    res.status(500).json({ error: 'Could not change the password' });
+  }
+});
+
 // ─── POST /api/auth/google ────────────────────────────────────────────────────
 router.post('/google', async (req, res) => {
   const { idToken, access_token } = req.body;

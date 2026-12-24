@@ -225,3 +225,40 @@ describe('password reset by email', () => {
     expect((await request(app).post('/api/auth/reset-password').send({ token: resetToken, password: 'brand-new-pass-2' })).status).toBe(400);
   });
 });
+
+describe('change password from the profile', () => {
+  let me;
+  beforeAll(async () => {
+    const res = await request(app).post('/api/auth/register')
+      .send({ email: 'changer@example.com', password: 'first-pass-1', name: 'C' });
+    me = (r) => r.set('Authorization', `Bearer ${res.body.token}`);
+  });
+
+  it('needs sign-in', async () => {
+    expect((await request(app).post('/api/auth/change-password').send({ currentPassword: 'x', newPassword: 'yyyyyyyy' })).status).toBe(401);
+  });
+
+  it('refuses a wrong current password and a short new one', async () => {
+    const wrong = await me(request(app).post('/api/auth/change-password')).send({ currentPassword: 'nope-nope', newPassword: 'second-pass-2' });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.error).toBe('wrong_password');
+    const short = await me(request(app).post('/api/auth/change-password')).send({ currentPassword: 'first-pass-1', newPassword: 'short' });
+    expect(short.body.error).toBe('weak_password');
+  });
+
+  it('changes it: old password stops working, new one signs in', async () => {
+    const ok = await me(request(app).post('/api/auth/change-password')).send({ currentPassword: 'first-pass-1', newPassword: 'second-pass-2' });
+    expect(ok.status).toBe(200);
+    expect((await request(app).post('/api/auth/login').send({ email: 'changer@example.com', password: 'first-pass-1' })).status).toBe(400);
+    expect((await request(app).post('/api/auth/login').send({ email: 'changer@example.com', password: 'second-pass-2' })).status).toBe(200);
+  });
+
+  it('a Google account is told it has no password', async () => {
+    const jwt = require('jsonwebtoken');
+    const g = await User.create({ email: 'g2@example.com', name: 'G', authType: 'google', googleId: 'g-2' });
+    const gt = jwt.sign({ userId: g._id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+    const res = await request(app).post('/api/auth/change-password').set('Authorization', `Bearer ${gt}`)
+      .send({ currentPassword: 'anything', newPassword: 'whatever-123' });
+    expect(res.body.error).toBe('google_account');
+  });
+});
