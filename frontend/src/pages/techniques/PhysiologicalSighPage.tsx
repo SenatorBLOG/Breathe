@@ -10,6 +10,25 @@ import { useThemeStyles } from '../../hooks/useThemeStyles';
 // CTA lands with a long-exhale belly pattern, the closest guided rhythm.
 const LONG_EXHALE_PRESET = { inhale: 4, hold: 0, exhale: 8, pause: 1 };
 
+const MISTAKES = [
+  {
+    title: 'Making the second inhale too big',
+    desc: 'The second breath is a short sip to top off your lungs, not a second full inhale. If both feel the same size, the top-up is doing nothing.',
+  },
+  {
+    title: 'Rushing the exhale',
+    desc: 'The calming happens on the way out. Let the exhale be long, slow and unforced — longer than the two inhales combined.',
+  },
+  {
+    title: 'Stacking too many in a row',
+    desc: 'One to three sighs is plenty for a reset. A dozen fast sighs drops your CO₂ too far and can leave you light-headed.',
+  },
+  {
+    title: 'Forcing or straining',
+    desc: 'If your shoulders climb toward your ears, you are over-breathing. Keep it soft — this is a release, not an effort.',
+  },
+];
+
 const FAQS = [
   {
     q: 'What is the physiological sigh?',
@@ -21,7 +40,19 @@ const FAQS = [
   },
   {
     q: 'How many should I do?',
-    a: 'Even one physiological sigh lowers arousal noticeably. For a bigger reset, do 1–3 in a row. Research on "cyclic sighing" found that five minutes a day improved mood and lowered anxiety more than equal-length meditation.',
+    a: 'Even one physiological sigh lowers arousal noticeably. For a bigger reset, do one to three in a row. For a daily practice, slow the pattern down into the five-minute "cyclic sighing" version rather than piling on fast sighs.',
+  },
+  {
+    q: 'Can I do too many?',
+    a: 'Yes, in the sense that a dozen rapid sighs can make you light-headed as your CO₂ drops too far, too fast. One to three is the sweet spot for an in-the-moment reset. For longer sessions, keep the pattern slow and gentle rather than quick and forceful.',
+  },
+  {
+    q: 'Does it work during a panic attack?',
+    a: 'It is one of the most useful tools in the moment, because it needs no counting and works on the exhale, where calming happens. It will not cure a panic disorder on its own — if panic attacks are frequent or severe, please see a professional — but a few slow sighs can take the peak off an episode.',
+  },
+  {
+    q: 'Should I breathe in through my nose and out through my mouth?',
+    a: 'Yes. Both inhales go through the nose, which paces and warms the air, and the long exhale goes out through the mouth so you can release it slowly and completely. If your nose is blocked, inhaling through the mouth still works — the long exhale is the part that matters most.',
   },
   {
     q: 'When should I use it?',
@@ -83,6 +114,28 @@ export default function PhysiologicalSighPage() {
 
           {divider}
 
+          {/* What it is */}
+          <div className="flex flex-col gap-4">
+            <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
+              What the physiological sigh is
+            </h2>
+            <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
+              The physiological sigh is a specific breathing pattern: two inhales through the nose
+              stacked one on top of the other — a full breath, then a second short sip to top up —
+              followed by one long, slow exhale through the mouth. It isn't a meditation or a
+              multi-minute routine. It's a single mechanical reset you can run in about ten seconds,
+              eyes open, in the middle of anything.
+            </p>
+            <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
+              You already do it without thinking. Your body produces a spontaneous sigh roughly every
+              five minutes, and a deeper one when you've been crying or are drifting off to sleep.
+              Doing it deliberately simply puts that built-in reset under your control, exactly when
+              you need it.
+            </p>
+          </div>
+
+          {divider}
+
           {/* Why it works */}
           <div className="flex flex-col gap-4">
             <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
@@ -132,6 +185,46 @@ export default function PhysiologicalSighPage() {
 
           {divider}
 
+          {/* Common mistakes */}
+          <div className="flex flex-col gap-4">
+            <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
+              Common mistakes
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {MISTAKES.map(({ title, desc }) => (
+                <div key={title} className="flex flex-col gap-1 p-4 rounded-2xl"
+                  style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
+                  <p className="t-caption font-medium" style={{ color: ts.textPrimary }}>{title}</p>
+                  <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>{desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {divider}
+
+          {/* Cyclic sighing */}
+          <div className="flex flex-col gap-4">
+            <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
+              Cyclic sighing: the five-minute daily version
+            </h2>
+            <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
+              A single sigh is a reset for the moment. Repeating the pattern gently for about five
+              minutes is a practice in its own right, known as <strong>cyclic sighing</strong>. In a
+              2023 Stanford study (Balban and colleagues, published in <em>Cell Reports Medicine</em>),
+              five minutes a day of cyclic sighing for one month improved mood and lowered resting
+              breathing rate more than the same amount of mindfulness meditation.
+            </p>
+            <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
+              To do it, run the double-inhale, long-exhale pattern slowly and continuously for five
+              minutes — unhurried, never forced. If you want one daily breathing habit with a lot of
+              payoff per minute, this is a strong, evidence-backed candidate. The guided orb can pace
+              the long exhale for you.
+            </p>
+          </div>
+
+          {divider}
+
           {/* When to use */}
           <div className="flex flex-col gap-4">
             <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
@@ -154,6 +247,27 @@ export default function PhysiologicalSighPage() {
                 </div>
               ))}
             </div>
+          </div>
+
+          {divider}
+
+          {/* Where it comes from */}
+          <div className="flex flex-col gap-4">
+            <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
+              Where it comes from
+            </h2>
+            <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
+              The sigh isn't a wellness invention — it's a reflex wired into the brainstem.
+              Researchers have traced spontaneous sighing to a small group of neurons that
+              periodically trigger a deeper breath to re-inflate alveoli that flatten during ordinary
+              breathing. Without that reflex, those air sacs would slowly collapse.
+            </p>
+            <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
+              Using the sigh deliberately as a fast calming tool was popularised by neuroscientist
+              Andrew Huberman's lab at Stanford and tested in the cyclic-sighing study above. So you
+              aren't learning a new trick so much as taking manual control of something your body
+              already does to keep itself regulated.
+            </p>
           </div>
 
           {/* CTA */}
