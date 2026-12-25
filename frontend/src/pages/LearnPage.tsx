@@ -17,6 +17,15 @@ interface Guide { title: string; desc: string; href: string; icon: string }
 
 const SECTIONS: { heading: string; blurb: string; items: Guide[] }[] = [
   {
+    heading: 'Meditation',
+    blurb: 'New to meditating? Start here — breath-focused practice you do free in your browser.',
+    items: [
+      { icon: '🧘', title: 'Meditate Online (Start Here)', desc: 'Press start and follow a visual orb — guided breathing meditation, no app, no sign-up.', href: '/meditation' },
+      { icon: '🌱', title: 'Meditation for Beginners', desc: 'What it really is, the one myth to drop, and your first 2-minute session.', href: '/meditation/beginners' },
+      { icon: '😌', title: 'Meditation for Anxiety', desc: 'Why a long exhale calms a racing mind in minutes — and what to do if breath focus feels worse.', href: '/meditation/anxiety' },
+    ],
+  },
+  {
     heading: 'Breathing techniques',
     blurb: 'The core patterns — each one with step-by-step instructions and a guided session.',
     items: [

@@ -102,10 +102,10 @@ export const ROUTE_META = {
     intro: 'Press start and follow a glowing orb as it paces your breath. Breath-focused meditation is the simplest way in: rest your attention on the breath, and when the mind wanders, come back. It runs entirely in your browser — no app store, no account, no subscription. Start in about thirty seconds.',
     links: [
       ['Start a guided session', '/breathing'],
+      ['Meditation for beginners', '/meditation/beginners'],
+      ['Meditation for anxiety', '/meditation/anxiety'],
       ['Coherent breathing', '/breathing/coherent'],
       ['How to breathe during meditation', '/breathing/during-meditation'],
-      ['Meditation for anxiety', '/breathing/anxiety'],
-      ['4-7-8 for sleep', '/breathing/4-7-8'],
       ['Browse all guides', '/learn'],
     ],
     jsonLd: [
@@ -117,6 +117,54 @@ export const ROUTE_META = {
         'Continue for two to ten minutes.',
       ]),
       breadcrumbs(crumb('Home', '/'), crumb('Meditation', '/meditation')),
+    ],
+  },
+  '/meditation/beginners': {
+    title: 'Meditation for Beginners — How to Start, Free & Online',
+    description: 'A beginner\u2019s guide to meditation you can start right now, free in your browser. What it really is, the one myth to drop first, your first week, and a 2-minute session paced by a visual orb.',
+    h1: 'Meditation for beginners',
+    intro: 'You do not need incense, an hour, or an empty mind. Meditation for beginners is just this: rest your attention on one thing, notice when it drifts, and bring it back. Start with two minutes — a visual orb paces your breath so there is nothing to get wrong. The goal is not to stop thinking; noticing you have drifted and returning is the whole practice.',
+    links: [
+      ['Meditate online (overview)', '/meditation'],
+      ['How to breathe during meditation', '/breathing/during-meditation'],
+      ['Coherent breathing', '/breathing/coherent'],
+      ['Meditation for anxiety', '/meditation/anxiety'],
+      ['Box breathing', '/breathing/box-breathing'],
+      ['Browse all guides', '/learn'],
+    ],
+    jsonLd: [
+      howTo('How to start meditating as a beginner', 'A simple first meditation you can do free in your browser.', [
+        'Press start and sit upright but relaxed, shoulders down and jaw loose.',
+        'Breathe in as the visual orb grows and out as it shrinks — let it set the pace.',
+        'Rest your attention on the feeling of the breath at the nose or belly.',
+        'When you notice your mind has wandered, gently return to the breath.',
+        'At two minutes, stop and notice how you feel before standing up.',
+      ]),
+      breadcrumbs(crumb('Home', '/'), crumb('Meditation', '/meditation'), crumb('For Beginners', '/meditation/beginners')),
+    ],
+  },
+  '/meditation/anxiety': {
+    title: 'Meditation for Anxiety — Calm a Racing Mind, Free Online',
+    description: 'Breath-focused meditation for anxiety you can do free in your browser. Why a long exhale calms the nervous system in minutes, a short guided session, and what to do if focusing on your breath feels worse.',
+    h1: 'Meditation for anxiety',
+    intro: 'When anxiety spikes you cannot think your way calm — but you can breathe your way there. A slow, breath-focused meditation with a longer exhale than inhale activates the body\u2019s rest response and lowers adrenaline, often within a minute or two, while giving your spinning attention somewhere to rest. Press start and follow the orb; the long exhale does the work.',
+    links: [
+      ['Meditate online (overview)', '/meditation'],
+      ['Breathing exercises for anxiety', '/breathing/anxiety'],
+      ['The physiological sigh', '/breathing/physiological-sigh'],
+      ['Fight-or-flight explained', '/science/fight-or-flight'],
+      ['Meditation for beginners', '/meditation/beginners'],
+      ['Browse all guides', '/learn'],
+    ],
+    jsonLd: [
+      howTo('A two-minute anxiety meditation', 'A breath-focused meditation to calm anxiety, free in your browser.', [
+        'Press start. Sit or lie down, feet grounded, shoulders dropped.',
+        'Breathe in for 4 as the orb grows and out for 6 as it shrinks — the long exhale is the point.',
+        'Rest your attention on the exhale, or on ambient sound if breath focus feels uncomfortable.',
+        'When a worried thought pulls you away, name it "thinking" and return.',
+        'Continue for about two minutes, or until the edge comes off.',
+      ]),
+      breadcrumbs(crumb('Home', '/'), crumb('Meditation', '/meditation'), crumb('For Anxiety', '/meditation/anxiety')),
     ],
   },
   '/breathing': {

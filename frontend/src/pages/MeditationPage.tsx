@@ -72,11 +72,11 @@ export default function MeditationPage() {
         { q: 'How long should I meditate?', a: 'Two minutes is enough to feel calmer; five to ten minutes makes a fuller session. Consistency matters far more than length — a short daily sit beats an occasional long one.' },
       ]}
       related={[
+        { label: 'Meditation for beginners', href: '/meditation/beginners' },
+        { label: 'Meditation for anxiety', href: '/meditation/anxiety' },
         { label: 'Coherent breathing', href: '/breathing/coherent' },
         { label: 'How to breathe during meditation', href: '/breathing/during-meditation' },
-        { label: 'Meditation for anxiety', href: '/breathing/anxiety' },
         { label: 'Box breathing', href: '/breathing/box-breathing' },
-        { label: '4-7-8 for sleep', href: '/breathing/4-7-8' },
         { label: 'Browse all guides', href: '/learn' },
       ]}
     />
