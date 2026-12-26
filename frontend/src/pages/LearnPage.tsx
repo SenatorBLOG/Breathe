@@ -25,6 +25,9 @@ const SECTIONS: { heading: string; blurb: string; items: Guide[] }[] = [
       { icon: '😌', title: 'Meditation for Anxiety', desc: 'Why a long exhale calms a racing mind in minutes — and what to do if breath focus feels worse.', href: '/meditation/anxiety' },
       { icon: '🌙', title: 'Meditation for Sleep', desc: 'Wind the mind down lying in bed, and let a long exhale carry you off.', href: '/meditation/sleep' },
       { icon: '⏱️', title: 'Quick 2-Minute Meditation', desc: 'A deliberate reset you can take anywhere — between meetings or mid-overwhelm.', href: '/meditation/quick' },
+      { icon: '🎯', title: 'Meditation for Focus', desc: 'Attention training in a few minutes — the notice-and-return that deep work and study demand.', href: '/meditation/focus' },
+      { icon: '🌅', title: 'Morning Meditation', desc: 'A short, deliberate pause to meet the day on purpose, before the phone and the rush.', href: '/meditation/morning' },
+      { icon: '💆', title: 'Meditation for Stress', desc: 'Step out of the pressure and let a long exhale unwind a body braced all day.', href: '/meditation/stress' },
     ],
   },
   {

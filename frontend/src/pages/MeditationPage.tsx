@@ -76,8 +76,10 @@ export default function MeditationPage() {
         { label: 'Meditation for anxiety', href: '/meditation/anxiety' },
         { label: 'Meditation for sleep', href: '/meditation/sleep' },
         { label: 'Quick 2-minute meditation', href: '/meditation/quick' },
+        { label: 'Meditation for focus', href: '/meditation/focus' },
+        { label: 'Morning meditation', href: '/meditation/morning' },
+        { label: 'Meditation for stress', href: '/meditation/stress' },
         { label: 'Coherent breathing', href: '/breathing/coherent' },
-        { label: 'How to breathe during meditation', href: '/breathing/during-meditation' },
         { label: 'Browse all guides', href: '/learn' },
       ]}
     />
