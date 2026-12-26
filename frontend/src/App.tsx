@@ -29,6 +29,8 @@ const LearnPage            = lazy(() => import('./pages/LearnPage'));
 const MeditationPage       = lazy(() => import('./pages/MeditationPage'));
 const BeginnersMeditationPage = lazy(() => import('./pages/meditation/BeginnersMeditationPage'));
 const MeditationAnxietyPage   = lazy(() => import('./pages/meditation/MeditationAnxietyPage'));
+const SleepMeditationPage     = lazy(() => import('./pages/meditation/SleepMeditationPage'));
+const QuickMeditationPage     = lazy(() => import('./pages/meditation/QuickMeditationPage'));
 const SupportPage          = lazy(() => import('./pages/SupportPage'));
 const BoxBreathingPage     = lazy(() => import('./pages/techniques/BoxBreathingPage'));
 const Breathing478Page     = lazy(() => import('./pages/techniques/Breathing478Page'));
@@ -130,6 +132,8 @@ function AnimatedRoutes() {
         <Route path="/meditation"    element={<PageWrapper><MeditationPage /></PageWrapper>} />
         <Route path="/meditation/beginners" element={<PageWrapper><BeginnersMeditationPage /></PageWrapper>} />
         <Route path="/meditation/anxiety"   element={<PageWrapper><MeditationAnxietyPage /></PageWrapper>} />
+        <Route path="/meditation/sleep"     element={<PageWrapper><SleepMeditationPage /></PageWrapper>} />
+        <Route path="/meditation/quick"     element={<PageWrapper><QuickMeditationPage /></PageWrapper>} />
         <Route path="/meditate"      element={<Navigate to="/meditation" replace />} />
         <Route path="/guides"        element={<Navigate to="/learn" replace />} />
         <Route path="/explore"       element={<Navigate to="/learn" replace />} />

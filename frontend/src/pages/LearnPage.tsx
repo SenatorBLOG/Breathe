@@ -23,6 +23,8 @@ const SECTIONS: { heading: string; blurb: string; items: Guide[] }[] = [
       { icon: '🧘', title: 'Meditate Online (Start Here)', desc: 'Press start and follow a visual orb — guided breathing meditation, no app, no sign-up.', href: '/meditation' },
       { icon: '🌱', title: 'Meditation for Beginners', desc: 'What it really is, the one myth to drop, and your first 2-minute session.', href: '/meditation/beginners' },
       { icon: '😌', title: 'Meditation for Anxiety', desc: 'Why a long exhale calms a racing mind in minutes — and what to do if breath focus feels worse.', href: '/meditation/anxiety' },
+      { icon: '🌙', title: 'Meditation for Sleep', desc: 'Wind the mind down lying in bed, and let a long exhale carry you off.', href: '/meditation/sleep' },
+      { icon: '⏱️', title: 'Quick 2-Minute Meditation', desc: 'A deliberate reset you can take anywhere — between meetings or mid-overwhelm.', href: '/meditation/quick' },
     ],
   },
   {

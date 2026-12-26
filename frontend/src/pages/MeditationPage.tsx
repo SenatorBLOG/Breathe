@@ -74,9 +74,10 @@ export default function MeditationPage() {
       related={[
         { label: 'Meditation for beginners', href: '/meditation/beginners' },
         { label: 'Meditation for anxiety', href: '/meditation/anxiety' },
+        { label: 'Meditation for sleep', href: '/meditation/sleep' },
+        { label: 'Quick 2-minute meditation', href: '/meditation/quick' },
         { label: 'Coherent breathing', href: '/breathing/coherent' },
         { label: 'How to breathe during meditation', href: '/breathing/during-meditation' },
-        { label: 'Box breathing', href: '/breathing/box-breathing' },
         { label: 'Browse all guides', href: '/learn' },
       ]}
     />
