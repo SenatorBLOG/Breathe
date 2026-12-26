@@ -39,6 +39,6 @@ export const HOUSE_AD = {
   builderName: 'Built by Mikhail Senatorov',
   builderTagline: 'Full-stack developer · open to work',
   github: 'https://github.com/SenatorBLOG/Breathe',
-  linkedin: '', // e.g. 'https://www.linkedin.com/in/your-handle'
-  portfolio: '', // e.g. 'https://your-portfolio.dev'
+  linkedin: 'https://www.linkedin.com/in/mikhail-senatorov-79224a241',
+  portfolio: 'https://mikhail-senatorov.vercel.app',
 };
