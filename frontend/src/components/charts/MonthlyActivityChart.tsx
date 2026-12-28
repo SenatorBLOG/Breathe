@@ -157,7 +157,7 @@ const MonthlyActivityChart = () => {
 
       {/* Sub-caption */}
       <div className="flex flex-col gap-2 border-t pt-3" style={{ borderColor: `${ts.border}40` }}>
-        <span className="t-label" style={{ color: ts.textMuted }}>{total} sessions total</span>
+        <span className="t-label" style={{ color: ts.textMuted }}>{total} session{total !== 1 ? 's' : ''} total</span>
         <div className="flex flex-wrap gap-1.5">
           {BUCKETS.filter(b => pieData.some(p => p.name === b.name)).map(b => (
             <span key={b.name} className="t-label px-2 py-0.5 rounded-full border"

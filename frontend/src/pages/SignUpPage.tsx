@@ -105,7 +105,10 @@ function SignUpPageInner() {
         toast.info(msg);
         return;
       }
-      localStorage.setItem('token', res.data.token);
+      // Use the AuthContext so the reactive `user` (and `isAuthenticated`) update
+      // immediately — otherwise the navbar stays "logged out" and the user's name
+      // is missing until a full page reload. Mirrors LoginPage.
+      login(res.data.token, res.data.user);
       localStorage.setItem('userId', res.data.user?._id ?? '');
       if (ref)   localStorage.setItem('breathe_quiz_result', ref);
       if (score) localStorage.setItem('breathe_stress_score', score);

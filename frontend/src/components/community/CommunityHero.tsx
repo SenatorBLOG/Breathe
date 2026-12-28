@@ -46,8 +46,8 @@ export default function CommunityHero({ isLoggedIn, onPost }: {
         <div className="flex flex-col gap-3">
           {stats ? (
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <StatPill icon={<Users size={14} />} value={stats.members} label="practitioners" />
-              <StatPill icon={<BookOpen size={14} />} value={stats.posts} label="stories" />
+              <StatPill icon={<Users size={14} />} value={stats.members} label={stats.members === 1 ? 'practitioner' : 'practitioners'} />
+              <StatPill icon={<BookOpen size={14} />} value={stats.posts} label={stats.posts === 1 ? 'story' : 'stories'} />
               <StatPill icon={<Flame size={14} />} value={stats.activeThisWeek} label="active this week" />
             </div>
           ) : (

@@ -38,7 +38,7 @@ export default function PWAInstallBanner() {
 
   return (
     <div
-      className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 z-40
+      className="fixed bottom-20 left-4 right-4 sm:right-auto sm:left-4 sm:w-80 z-40
         flex items-center gap-3 px-4 py-3 rounded-2xl shadow-lg"
       style={{ background: ts.cardBg, border: `1px solid ${ts.borderHover}` }}
     >

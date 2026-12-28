@@ -464,14 +464,23 @@ export default function ChallengesSection() {
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-3">
-            {challenges.map(c => (
-              <ChallengeCard key={c._id} challenge={c}
-                onJoin={handleJoin} joining={joining === c.slug}
-                alreadyJoined={activeSlugs.has(c.slug)}
-                alreadyCompleted={completedSlugs.has(c.slug)} />
-            ))}
-          </div>
+          {challenges.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-12 text-center">
+              <span className="text-3xl">🧘</span>
+              <p className="t-body" style={{ color: ts.textSecondary }}>
+                {t('challenges.noneAvailable', 'No challenges available right now — check back soon.')}
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {challenges.map(c => (
+                <ChallengeCard key={c._id} challenge={c}
+                  onJoin={handleJoin} joining={joining === c.slug}
+                  alreadyJoined={activeSlugs.has(c.slug)}
+                  alreadyCompleted={completedSlugs.has(c.slug)} />
+              ))}
+            </div>
+          )}
         </div>
       )}
 

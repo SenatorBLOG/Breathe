@@ -144,7 +144,7 @@ export default function NavBar() {
                     ? <img src={user.avatar || user.picture} alt="" className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
                     : <div className="w-5 h-5 rounded-full flex items-center justify-center t-label text-white font-medium flex-shrink-0"
                         style={{ background: ts.btnGradient }}>
-                        {user?.email?.[0]?.toUpperCase() ?? 'U'}
+                        {(user?.name || user?.email)?.[0]?.toUpperCase() ?? 'U'}
                       </div>
                   }
                   <span className="t-caption" style={{ color: ts.textSecondary }}>
@@ -255,7 +255,7 @@ export default function NavBar() {
                         ? <img src={user.avatar || user.picture} alt="" className="w-5 h-5 rounded-full object-cover flex-shrink-0" />
                         : <div className="w-5 h-5 rounded-full flex items-center justify-center t-label text-white font-medium flex-shrink-0"
                             style={{ background: ts.btnGradient }}>
-                            {user?.email?.[0]?.toUpperCase() ?? 'U'}
+                            {(user?.name || user?.email)?.[0]?.toUpperCase() ?? 'U'}
                           </div>
                       }
                       {user?.name ?? t('nav.profile')}

@@ -638,7 +638,7 @@ export default function ProfilePage() {
                 ) : (
                   <div className="w-full h-full flex items-center justify-center text-3xl font-semibold text-white"
                     style={{ background: ts.btnGradient }}>
-                    {(user?.email?.[0] ?? 'U').toUpperCase()}
+                    {((savedNickname || user?.name || user?.email)?.[0] ?? 'U').toUpperCase()}
                   </div>
                 )}
                 <div className="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-full">

@@ -276,7 +276,11 @@ const AnnualProgressChart = () => {
       {/* Sub-caption */}
       <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: `${ts.border}40` }}>
         <span className="t-label" style={{ color: ts.textDim }}>
-          {data.reduce((s, d) => s + d.sessions, 0)} sessions · {Math.round(data.reduce((s, d) => s + d.totalMinutes, 0))}m total
+          {(() => {
+            const totSess = data.reduce((s, d) => s + d.sessions, 0);
+            const totMin  = Math.round(data.reduce((s, d) => s + d.totalMinutes, 0));
+            return `${totSess} session${totSess !== 1 ? 's' : ''} · ${totMin}m total`;
+          })()}
         </span>
         <span className="t-label" style={{ color: ts.accent }}>
           ● this {view === 'By year' ? 'year' : 'month'}

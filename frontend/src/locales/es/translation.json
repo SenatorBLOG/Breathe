@@ -1126,7 +1126,7 @@
       "cta": "Iniciar una sesión completa"
     },
     "viewAllGuides": "Todas las guías →",
-    "browseLibrary": "Explora la biblioteca completa — más de 30 guías gratis"
+    "browseLibrary": "Explora la biblioteca completa — 34 guías gratis"
   },
   "journal": {
     "eyebrow": "Breathe · Diario emocional",
@@ -1176,6 +1176,8 @@
     "goals": {
       "sleep": "Dormir mejor",
       "sleepDesc": "Conciliar el sueño más rápido",
+      "stress": "Menos estrés",
+      "stressDesc": "Aliviar la tensión",
       "anxiety": "Menos ansiedad",
       "anxietyDesc": "Calmar pensamientos acelerados",
       "focus": "Más enfoque",
@@ -1224,6 +1226,7 @@
     "signInToTrack": "Inicia sesión para seguir tus desafíos",
     "signInBadges": "Inicia sesión para ver tus insignias",
     "noActive": "Sin desafíos activos",
+    "noneAvailable": "No hay desafíos disponibles ahora mismo — vuelve pronto.",
     "noBadges": "Aún no hay insignias",
     "pickOne": "Elige uno de los disponibles para empezar",
     "browseAll": "Ver desafíos",
@@ -1318,7 +1321,7 @@
       "streak": "Días consecutivos actuales"
     },
     "noData": "Aún no hay datos",
-    "noDataDesc": "Sé el primero en registrar una sesión esta semana — tu nombre podría aparecer aquí.",
+    "noDataDesc": "Sé el primero en registrar una sesión — tu nombre podría aparecer aquí.",
     "sessionCount_one": "{{count}} sesión",
     "sessionCount_other": "{{count}} sesiones",
     "cta": "Practica más para subir en la clasificación",

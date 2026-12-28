@@ -1092,7 +1092,7 @@
       "cta": "Start a full session"
     },
     "viewAllGuides": "All guides →",
-    "browseLibrary": "Browse the full guide library — 30+ free guides"
+    "browseLibrary": "Browse the full guide library — 34 free guides"
   },
   "journal": {
     "eyebrow": "Breathe · Emotional Journal",
@@ -1142,6 +1142,8 @@
     "goals": {
       "sleep": "Better Sleep",
       "sleepDesc": "Fall asleep faster",
+      "stress": "Less Stress",
+      "stressDesc": "Ease the tension",
       "anxiety": "Less Anxiety",
       "anxietyDesc": "Calm racing thoughts",
       "focus": "More Focus",
@@ -1190,6 +1192,7 @@
     "signInToTrack": "Sign in to track your challenges",
     "signInBadges": "Sign in to see your badges",
     "noActive": "No active challenges",
+    "noneAvailable": "No challenges available right now — check back soon.",
     "noBadges": "No badges yet",
     "pickOne": "Pick one from Available to get started",
     "browseAll": "Browse challenges",
@@ -1284,7 +1287,7 @@
       "streak": "Current consecutive days"
     },
     "noData": "No data yet",
-    "noDataDesc": "Be the first to log a session this week — your name could appear right here.",
+    "noDataDesc": "Be the first to log a session — your name could appear right here.",
     "sessionCount_one": "{{count}} session",
     "sessionCount_other": "{{count}} sessions",
     "cta": "Practice more to climb the ranks",

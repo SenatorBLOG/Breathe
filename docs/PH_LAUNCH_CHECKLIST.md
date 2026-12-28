@@ -8,17 +8,21 @@ Copy/assets kit: see `PRODUCT_HUNT_LAUNCH.md`. This file is the actionable check
 
 ---
 
-## Status snapshot (as of 2026-12-21)
+## Status snapshot (updated 2026-12-27 — PH pre-launch checklist 11/13)
+All 6 **required** PH items done → the launch is ready to publish as-is.
 - [x] PH account + profile set up
 - [x] Product draft created (name, tagline, description, topics, website)
 - [x] 5 gallery images uploaded (1270×760)
-- [x] First maker comment written (honest "12 techniques" version)
+- [x] First maker comment written (honest "12 techniques" version) — **+ AI-coach line added 2026-12-26**
 - [x] Scheduled for Wed 13 Jan 2027, 00:01 PT
-- [x] Brand icon unified in the app (one blue orb → browser tab / PWA / Android / iOS) — **pending deploy**
-- [ ] PH listing logo/thumbnail swapped to the new blue orb *(you)*
-- [ ] GitHub repo social-preview image set *(you)*
-- [ ] Gemini key decision (AI coach on/off for launch)
-- [ ] Teaser posted 1–2 days before
+- [x] Brand icon unified + **deployed**; PH listing logo = new blue orb (done 2026-12-22)
+- [x] GitHub repo social-preview image set (done 2026-12-22)
+- [x] AI coach decision: **ON in prod** (gemini:true on Fly) — featured in the first comment
+- [x] Product categories added on PH: **Meditation apps + Mental Health** (2026-12-26)
+- [ ] **Video or demo** — briefed out to a separate chat; see `PH_DEMO_VIDEO_BRIEF.md`. Upload the MP4 under Edit launch → "Add video or a demo" when ready.
+- [x] **Shoutouts** — added 2026-12-27: Vercel, MongoDB (Atlas), Claude Code, each with a short honest reason. (The flow: Add shoutout → click a category like "General" → the product search appears.)
+- [ ] "Your MCP server" — N/A (Breathe has no MCP server; leave blank, it's optional)
+- [ ] Teaser posted 1–2 days before (LinkedIn)
 
 ---
 

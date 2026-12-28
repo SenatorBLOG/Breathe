@@ -367,7 +367,7 @@ export default function HomePage() {
                 <Link to="/learn"
                   className="mt-4 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
                   style={{ color: ts.accent, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg }}>
-                  📚 {t('home.browseLibrary', 'Browse the full guide library — 30+ free guides')} →
+                  📚 {t('home.browseLibrary', 'Browse the full guide library — 34 free guides')} →
                 </Link>
                 <Link to="/meditation"
                   className="mt-2 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
