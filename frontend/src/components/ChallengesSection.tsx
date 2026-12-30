@@ -9,6 +9,7 @@ import { challengeTitle, challengeSubtitle, badgeLabel, challengeTag, presetText
 import { AuthContext } from './contexts/AuthContext';
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { utcOffsetMinutes } from '../utils/sessionStats';
 import { Sparkles, Share2, Trash2, CheckCircle2, Circle, ArrowRight, Zap } from 'lucide-react';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -164,7 +165,7 @@ function ChallengeCard({
 
       {/* Footer: badge + join count + action */}
       <div className="flex items-center justify-between mt-auto pt-1 border-t"
-        style={{ borderColor: `${ts.border}70` }}>
+        style={{ borderColor: ts.border }}>
         <div className="flex flex-col gap-0.5">
           <span className="t-caption" style={{ color: ts.textDim }}>{challenge.badge.emoji} {badgeLabel(challenge.slug, challenge.badge.label, i18n.language)}</span>
           <span className="t-caption" style={{ color: ts.textDim }}>
@@ -360,7 +361,7 @@ export default function ChallengesSection() {
   const handleCheckin = async (id: string) => {
     setCheckingIn(id);
     try {
-      const { data } = await api.post(`/challenges/${id}/checkin`);
+      const { data } = await api.post(`/challenges/${id}/checkin`, { utcOffsetMinutes: utcOffsetMinutes() });
       if (data.completed) {
         toast.success(`🎉 ${data.userChallenge.badge?.emoji ?? ''} ${t('challenges.badgeEarned', { badge: badgeLabel(data.userChallenge.challenge?.slug, data.userChallenge.badge?.label, i18n.language) })}`);
       } else {
@@ -390,7 +391,7 @@ export default function ChallengesSection() {
   return (
     <div className="flex flex-col gap-4">
       {/* Sub-tab bar */}
-      <div className="flex gap-1 p-1 rounded-xl w-fit" style={{ backgroundColor: `${ts.border}50` }}>
+      <div className="flex gap-1 p-1 rounded-xl w-fit" style={{ backgroundColor: ts.border }}>
         {tabs.map(t => (
           <button key={t.id} onClick={() => setCTab(t.id)}
             className="px-4 py-1.5 rounded-lg t-caption font-medium tracking-wide transition-all"

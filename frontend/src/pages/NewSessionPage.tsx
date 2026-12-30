@@ -17,6 +17,7 @@ import ThemeBackground from '../components/ThemeBackground';
 import Icon from '../components/Icon';
 import { Moon, Target, Wind } from 'lucide-react';
 import PageSEO from '../components/PageSEO';
+import { dayKey, utcOffsetMinutes } from '../utils/sessionStats';
 
 // ── ML recommendation types ───────────────────────────────────────────────────
 interface MLRec {
@@ -230,7 +231,7 @@ export default function NewSessionPage() {
   const mlDef = useMemo(() => getMlDefaults(), []);
 
   const [formData, setFormData] = useState({
-    sessionDate:      new Date().toISOString().split('T')[0],
+    sessionDate:      dayKey(new Date()),
     moodBefore:       5,
     moodAfter:        5,
     focusLevel:       5,
@@ -286,7 +287,9 @@ export default function NewSessionPage() {
     e.preventDefault();
     setLoading(true);
     try {
-      await api.post('/sessions', formData);
+      const now = new Date();
+      const date = formData.sessionDate === dayKey(now) ? now : new Date(`${formData.sessionDate}T12:00`);
+      await api.post('/sessions', { ...formData, sessionDate: date.toISOString(), utcOffsetMinutes: utcOffsetMinutes(date) });
       toast.success(t('sessions.toastSaved'));
       navigate('/sessions');
     } catch (err: any) {

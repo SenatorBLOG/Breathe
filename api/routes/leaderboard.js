@@ -4,19 +4,17 @@ const router      = express.Router();
 const Session     = require('../models/Session');
 const User        = require('../models/User');
 const authenticate = require('../middleware/auth');
+const { offsetOf, localDay, calcStreak } = require('../services/achievementService');
 
-function calcStreak(dateStrings) {
-  if (!dateStrings.length) return 0;
-  const today = new Date().toDateString();
-  if (!dateStrings.includes(today)) return 0;
-  let streak = 1;
-  const cur = new Date();
-  cur.setDate(cur.getDate() - 1);
-  while (dateStrings.includes(cur.toDateString())) {
-    streak++;
-    cur.setDate(cur.getDate() - 1);
-  }
-  return streak;
+const DAY_MS = 86400000;
+
+// Days in a row on the user's own calendar. `sessions` are newest first. A streak that
+// ends yesterday still counts: the user has until tonight to keep it alive.
+function currentStreak(sessions) {
+  const clock = sessions.map(offsetOf).find(o => o !== null) ?? 0;
+  const days = [...new Set(sessions.map(s => localDay(s.sessionDate, offsetOf(s) ?? clock)))];
+  return calcStreak(days, localDay(Date.now(), clock))
+      || calcStreak(days, localDay(Date.now() - DAY_MS, clock));
 }
 
 // Test accounts (the Play reviewers' QA login and similar) use the reserved example.com
@@ -49,30 +47,34 @@ router.get('/', authenticate, async (req, res) => {
         { $project: {
             totalMins: 1,
             sessions: 1,
-            displayName: { $ifNull: ['$user.nickname', { $ifNull: ['$user.name', 'Anonymous'] }] },
+            nickname: '$user.nickname',
+            name: '$user.name',
             avatar: '$user.avatar',
             picture: '$user.picture',
           }
         },
       ]);
 
-      return res.json(results.map((r, i) => ({ rank: i + 1, ...r })));
+      return res.json(results.map(({ nickname, name, ...r }, i) => ({
+        rank: i + 1, ...r, displayName: displayName({ nickname, name }),
+      })));
     }
 
     if (type === 'streak') {
       // Load all sessions, compute streak per user, rank
-      const allSessions = await Session.find({}, 'userId sessionDate').lean();
+      const allSessions = await Session.find({}, 'userId sessionDate utcOffsetMinutes')
+        .sort({ sessionDate: -1 }).lean();
 
       const byUser = new Map();
       allSessions.forEach(s => {
         const key = s.userId.toString();
-        if (!byUser.has(key)) byUser.set(key, new Set());
-        byUser.get(key).add(new Date(s.sessionDate).toDateString());
+        if (!byUser.has(key)) byUser.set(key, []);
+        byUser.get(key).push(s);
       });
 
       const streaks = [];
-      byUser.forEach((dates, userId) => {
-        const streak = calcStreak([...dates]);
+      byUser.forEach((userSessions, userId) => {
+        const streak = currentStreak(userSessions);
         if (streak > 0) streaks.push({ userId, streak });
       });
 

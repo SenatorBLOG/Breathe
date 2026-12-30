@@ -4,18 +4,20 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import api from '../../api';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 import { useTranslation } from 'react-i18next';
+import { averageMinutes, durationBucket } from '../../utils/sessionStats';
 
 // ─── Duration buckets (colors derived from theme inside component) ─────────────
 const BUCKET_META = [
-  { name: 'Short',    label: '≤5 min',    min: 0,  max: 5,   midpoint: 2.5  },
-  { name: 'Medium',   label: '6–15 min',  min: 6,  max: 15,  midpoint: 10   },
-  { name: 'Long',     label: '16–30 min', min: 16, max: 30,  midpoint: 22.5 },
-  { name: 'Extended', label: '30+ min',   min: 31, max: 9999, midpoint: 45  },
+  { name: 'Short',    range: '≤5'    },
+  { name: 'Medium',   range: '5–15'  },
+  { name: 'Long',     range: '15–30' },
+  { name: 'Extended', range: '30+'   },
 ];
 
 // ─── Custom tooltip ───────────────────────────────────────────────────────────
 function CustomTooltip({ active, payload }: any) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
@@ -26,10 +28,10 @@ function CustomTooltip({ active, payload }: any) {
         color: ts.textPrimary,
       }}>
       <p className="font-medium">
-        {d.name} <span style={{ color: ts.textDim }}>({d.label})</span>
+        {t(`charts.length.${d.name}`)} <span style={{ color: ts.textDim }}>({d.range} {t('charts.min')})</span>
       </p>
       <p className="mt-0.5" style={{ color: ts.accent }}>
-        {d.value} session{d.value !== 1 ? 's' : ''}
+        {t('charts.sessionCount', { count: d.value })}
       </p>
     </div>
   );
@@ -58,9 +60,7 @@ const MonthlyActivityChart = () => {
   const pieData = useMemo(() => {
     const counts: Record<string, number> = { Short: 0, Medium: 0, Long: 0, Extended: 0 };
     rawSessions.forEach(s => {
-      const mins = Number(s.sessionLength ?? s.minutes ?? 0);
-      const bucket = BUCKETS.find(b => mins >= b.min && mins <= b.max) ?? BUCKETS[3];
-      counts[bucket.name]++;
+      counts[durationBucket(Number(s.sessionLength) || 0)]++;
     });
     return BUCKETS
       .map(b => ({ ...b, value: counts[b.name] }))
@@ -69,18 +69,14 @@ const MonthlyActivityChart = () => {
 
   const total = pieData.reduce((s, d) => s + d.value, 0);
 
-  const avgMinutes = useMemo(() => {
-    if (!total) return 0;
-    const sum = pieData.reduce((s, d) => s + d.midpoint * d.value, 0);
-    return Math.round((sum / total) * 10) / 10;
-  }, [pieData, total]);
+  const avgMinutes = useMemo(() => averageMinutes(rawSessions), [rawSessions]);
 
   // ─── Loading skeleton ─────────────────────────────────────────────────────
   if (loading) {
     return (
       <div className="flex flex-col gap-3 animate-pulse">
-        <div className="h-4 w-1/3 rounded-lg" style={{ background: `${ts.border}80` }} />
-        <div className="h-40 rounded-xl" style={{ background: `${ts.border}50` }} />
+        <div className="h-4 w-1/3 rounded-lg" style={{ background: ts.border }} />
+        <div className="h-40 rounded-xl" style={{ background: ts.border }} />
       </div>
     );
   }
@@ -128,7 +124,7 @@ const MonthlyActivityChart = () => {
               {avgMinutes}
             </p>
             <p className="t-label uppercase tracking-widest mt-0.5" style={{ color: ts.textMuted }}>
-              avg min
+              {t('charts.avgMin')}
             </p>
           </div>
         </div>
@@ -140,13 +136,10 @@ const MonthlyActivityChart = () => {
             return (
               <div key={d.name} className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: d.color }} />
-                <span className="t-label w-12 flex-shrink-0" style={{ color: ts.textSecondary }}>
-                  {d.name}
+                <span className="t-label flex-1 min-w-0" style={{ color: ts.textSecondary }}>
+                  {t(`charts.length.${d.name}`)}
                 </span>
-                <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: `${ts.border}66` }}>
-                  <div className="h-full rounded-full" style={{ width: `${pct}%`, background: d.color }} />
-                </div>
-                <span className="t-label tabular-nums flex-shrink-0 w-12 text-right" style={{ color: ts.textMuted }}>
+                <span className="t-label tabular-nums flex-shrink-0 whitespace-nowrap text-right" style={{ color: ts.textMuted }}>
                   {d.value}× · {pct}%
                 </span>
               </div>
@@ -156,13 +149,13 @@ const MonthlyActivityChart = () => {
       </div>
 
       {/* Sub-caption */}
-      <div className="flex flex-col gap-2 border-t pt-3" style={{ borderColor: `${ts.border}40` }}>
-        <span className="t-label" style={{ color: ts.textMuted }}>{total} session{total !== 1 ? 's' : ''} total</span>
+      <div className="flex flex-col gap-2 border-t pt-3" style={{ borderColor: ts.border }}>
+        <span className="t-label" style={{ color: ts.textMuted }}>{t('charts.sessionCount', { count: total })}</span>
         <div className="flex flex-wrap gap-1.5">
           {BUCKETS.filter(b => pieData.some(p => p.name === b.name)).map(b => (
             <span key={b.name} className="t-label px-2 py-0.5 rounded-full border"
               style={{ color: b.color, borderColor: `${b.color}33`, background: `${b.color}0D` }}>
-              {b.label}
+              {b.range} {t('charts.min')}
             </span>
           ))}
         </div>

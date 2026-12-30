@@ -19,6 +19,8 @@ const sessionSchema = new mongoose.Schema({
   cycles: { type: Number, default: 0 },
   technique: { type: String, default: '', maxlength: 40 },   // e.g. box, 4-7-8, custom_4_0_6_2
   notes: { type: String, default: '', maxlength: 2000 },
+  // false = the user skipped the rating: mood, focus etc. are placeholders, keep them out of averages
+  feedbackSubmitted: { type: Boolean, default: null },
   nlp: {
     sentiment:          { type: String, enum: ['positive', 'neutral', 'negative'], default: null },
     score:              { type: Number, min: -1, max: 1, default: null },

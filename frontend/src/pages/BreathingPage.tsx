@@ -7,6 +7,7 @@ import { useTheme } from '../contexts/ThemeContext';
 import { useBreathingGuidance } from '../hooks/useBreathingGuidance';
 import { type GuidanceMode, type VoiceGender } from '../components/GuidancePicker';
 import AmbientSoundPlayer from '../components/AmbientSoundPlayer';
+import { currentStreak, utcOffsetMinutes } from '../utils/sessionStats';
 import { scheduleStreakReminder, requestPushPermission, getPushPermission } from '../utils/pushNotifications';
 import { CoachOrb, Phase } from '../components/AICoach/CoachOrb';
 import { VideoBackground } from '../components/VideoBackground';
@@ -19,6 +20,16 @@ import ThemeBackground from '../components/ThemeBackground';
 import PageSEO from '../components/PageSEO';
 
 const FEEDBACK_AFTER_CYCLES = 3;
+
+// A finished session before (or without) the user's rating. The scores are placeholders.
+const unratedSession = (sessionLength: number, cycles: number, clientId: string) => ({
+  sessionDate: new Date().toISOString(),
+  moodBefore: 5, moodAfter: 5, focusLevel: 5, stressLevel: 5,
+  breathingDepth: 5, calmnessScore: 5, distractionCount: 0,
+  timeOfDay: new Date().toLocaleTimeString([], { hour12: false }),
+  noiseLevel: "Quiet", sessionLength, cycles,
+  notes: "", clientId, feedbackSubmitted: false,
+});
 
 interface Session {
   _id: string; sessionDate: string; moodBefore: number; moodAfter: number;
@@ -289,6 +300,11 @@ export default function BreathingPage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [pendingPayload, setPendingPayload] = useState<any | null>(null);
+  // The save-on-leave effect below runs once, so it must read the latest values from refs.
+  const cyclesRef = useRef(0);
+  cyclesRef.current = cycles;
+  const pendingPayloadRef = useRef<any | null>(null);
+  pendingPayloadRef.current = pendingPayload;
   const savedClientIdsRef = useRef(new Set<string>());
   const [phase, setPhase] = useState<Phase | null>(null);
   const startTimeRef = useRef<number | null>(null);
@@ -327,23 +343,11 @@ export default function BreathingPage() {
     return () => window.removeEventListener("resize", r);
   }, []);
 
-  const calculateStreak = (sessions: Session[]) => {
-    if (!sessions.length) return 0;
-    const today = new Date().toDateString();
-    if (!sessions.some(s => new Date(s.sessionDate).toDateString() === today)) return 0;
-    const dates = [...new Set(sessions.map(s => new Date(s.sessionDate).toDateString()))].sort(
-      (a, b) => new Date(b).getTime() - new Date(a).getTime()
-    );
-    let streak = 1, cur = new Date(); cur.setDate(cur.getDate() - 1);
-    while (dates.includes(cur.toDateString())) { streak++; cur.setDate(cur.getDate() - 1); }
-    return streak;
-  };
-
   const fetchStats = async () => {
     try {
       if (!localStorage.getItem('token')) return;
       const { data } = await api.get<Session[]>("/sessions");
-      setTotalStats({ totalSessions: data.length, totalMinutes: Math.round(data.reduce((s, x) => s + x.sessionLength, 0)), streak: calculateStreak(data) });
+      setTotalStats({ totalSessions: data.length, totalMinutes: Math.round(data.reduce((s, x) => s + x.sessionLength, 0)), streak: currentStreak(data) });
     } catch {}
   };
   useEffect(() => { fetchStats(); }, []);
@@ -386,7 +390,7 @@ export default function BreathingPage() {
       if (cid && savedClientIdsRef.current.has(cid)) return;
       if (cid) savedClientIdsRef.current.add(cid);
       // The server runs in UTC: send the device offset so Early Bird / Night Owl and streaks use local time.
-      const { data } = await api.post("/sessions", { ...payload, utcOffsetMinutes: -new Date().getTimezoneOffset() });
+      const { data } = await api.post("/sessions", { ...payload, utcOffsetMinutes: utcOffsetMinutes() });
       toast.success(t('breathing.sessionSaved'));
       setCycles(0); setCurrentDuration(0); fetchStats();
       if (payload.notes?.trim() && data?._id) {
@@ -425,14 +429,7 @@ export default function BreathingPage() {
       : pausedElapsedRef.current;
     const sessionLength = Math.round((elapsedSec / 60) * 10) / 10 || 0.1;
     const cid = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const base = {
-      sessionDate: new Date().toISOString(),
-      moodBefore: 5, moodAfter: 5, focusLevel: 5, stressLevel: 5,
-      breathingDepth: 5, calmnessScore: 5, distractionCount: 0,
-      timeOfDay: new Date().toLocaleTimeString([], { hour12: false }),
-      noiseLevel: "Quiet", sessionLength, cycles,
-      notes: "", clientId: cid,
-    };
+    const base = unratedSession(sessionLength, cycles, cid);
 
     setIsActive(false);
     startTimeRef.current = null;
@@ -440,32 +437,27 @@ export default function BreathingPage() {
 
     if (cycles >= FEEDBACK_AFTER_CYCLES) {
       savedClientIdsRef.current.delete(cid);
-      setPendingPayload({ ...base, feedbackSubmitted: false });
+      setPendingPayload(base);
       setFeedbackOpen(true);
     } else {
-      saveSession({ ...base, feedbackSubmitted: true });
+      saveSession(base);
     }
   }, [cycles, isActive]);
 
   // Safety net: if the user navigates away mid-session, auto-save so progress isn't silently lost.
   useEffect(() => {
     return () => {
+      // Left while the feedback window was open: the session is finished, keep it.
+      if (pendingPayloadRef.current) { saveSession(pendingPayloadRef.current); return; }
       if (startTimeRef.current || pausedElapsedRef.current > 0) {
         // Cannot setState during unmount cleanup — fire saveSession directly with a synchronous snapshot
         const elapsedSec = startTimeRef.current
           ? (Date.now() - startTimeRef.current) / 1000
           : pausedElapsedRef.current;
         const sessionLength = Math.round((elapsedSec / 60) * 10) / 10 || 0.1;
-        if (cycles >= 1) {
+        if (cyclesRef.current >= 1) {
           const cid = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-          saveSession({
-            sessionDate: new Date().toISOString(),
-            moodBefore: 5, moodAfter: 5, focusLevel: 5, stressLevel: 5,
-            breathingDepth: 5, calmnessScore: 5, distractionCount: 0,
-            timeOfDay: new Date().toLocaleTimeString([], { hour12: false }),
-            noiseLevel: "Quiet", sessionLength, cycles,
-            notes: "", clientId: cid, feedbackSubmitted: true,
-          });
+          saveSession(unratedSession(sessionLength, cyclesRef.current, cid));
         }
       }
     };
@@ -859,26 +851,22 @@ export default function BreathingPage() {
 
       <div className="relative z-10"><Footer /></div>
 
-      <SessionFeedbackModal
-        open={feedbackOpen}
+      {/* Mounted per session, so one session's answers and notes never leak into the next. */}
+      {feedbackOpen && <SessionFeedbackModal
+        open
         onClose={async () => {
           setFeedbackOpen(false);
-          if (pendingPayload) {
-            const cid = pendingPayload.clientId;
-            if (cid && !savedClientIdsRef.current.has(cid)) {
-              savedClientIdsRef.current.add(cid);
-              await saveSession({ ...pendingPayload, feedbackSubmitted: false });
-            }
-            setPendingPayload(null);
-          }
+          // Skipping the rating still saves the session (saveSession ignores repeats by clientId).
+          if (pendingPayload) await saveSession(pendingPayload);
+          setPendingPayload(null);
         }}
-        initialData={{ moodBefore: 5, moodAfter: 5, focusLevel: 5, stressLevel: 5, breathingDepth: 5, calmnessScore: 5, distractionCount: 0, noiseLevel: "Quiet", notes: "" }}
+        initialData={{ moodBefore: 3, moodAfter: 3, focusLevel: 3, stressLevel: 3, breathingDepth: 3, calmnessScore: 3, distractionCount: 0, noiseLevel: "Quiet", notes: "" }}
         onSubmit={async (feedback: any) => {
           if (!pendingPayload) return;
           await saveSession({ ...pendingPayload, ...feedback, feedbackSubmitted: true });
           setPendingPayload(null); setFeedbackOpen(false);
         }}
-      />
+      />}
     </div>
   );
 }

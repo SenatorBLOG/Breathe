@@ -7,6 +7,7 @@ import {
 import api from '../../api';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 import { useTranslation } from 'react-i18next';
+import { monthNames } from '../../utils/dateNames';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface RawSession {
@@ -29,6 +30,7 @@ interface ChartPoint {
 // ─── Tooltip ──────────────────────────────────────────────────────────────────
 function CustomTooltip({ active, payload }: any) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   if (!active || !payload?.length) return null;
   const p: ChartPoint = payload[0].payload;
   return (
@@ -40,9 +42,9 @@ function CustomTooltip({ active, payload }: any) {
         boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
       }}>
       <p className="font-medium mb-1" style={{ color: ts.textPrimary }}>{p.name}</p>
-      <p style={{ color: ts.accent }}>{p.totalMinutes} min</p>
+      <p style={{ color: ts.accent }}>{p.totalMinutes} {t('charts.min')}</p>
       <p className="mt-0.5" style={{ color: ts.textDim }}>
-        {p.sessions} session{p.sessions !== 1 ? 's' : ''} · {p.cycles} cycles
+        {t('charts.sessionCount', { count: p.sessions })} · {t('charts.cycleCount', { count: p.cycles })}
       </p>
     </div>
   );
@@ -51,8 +53,9 @@ function CustomTooltip({ active, payload }: any) {
 // ─── View toggle ──────────────────────────────────────────────────────────────
 function ViewToggle({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   return (
-    <div className="flex gap-1">
+    <div className="flex flex-wrap gap-1">
       {['12 months', 'By year'].map(v => (
         <button
           key={v}
@@ -64,7 +67,7 @@ function ViewToggle({ value, onChange }: { value: string; onChange: (v: string) 
             color: value === v ? ts.textPrimary : ts.textMuted,
           }}
         >
-          {v}
+          {t(v === 'By year' ? 'charts.byYear' : 'charts.last12')}
         </button>
       ))}
     </div>
@@ -74,7 +77,7 @@ function ViewToggle({ value, onChange }: { value: string; onChange: (v: string) 
 // ─── Main ─────────────────────────────────────────────────────────────────────
 const AnnualProgressChart = () => {
   const ts = useThemeStyles();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [rawSessions, setRawSessions] = useState<RawSession[]>([]);
   const [loading, setLoading]         = useState(true);
   const [view, setView]               = useState('12 months');
@@ -89,7 +92,7 @@ const AnnualProgressChart = () => {
   }, []);
 
   const last12 = useMemo((): ChartPoint[] => {
-    const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const MONTHS = monthNames(i18n.language);
     const now = new Date();
     const buckets: Record<string, ChartPoint> = {};
 
@@ -114,7 +117,7 @@ const AnnualProgressChart = () => {
     });
 
     return Object.values(buckets).map(m => ({ ...m, totalMinutes: Math.round(m.totalMinutes) }));
-  }, [rawSessions]);
+  }, [rawSessions, i18n.language]);
 
   const byYear = useMemo((): ChartPoint[] => {
     const map: Record<number, ChartPoint> = {};
@@ -144,8 +147,8 @@ const AnnualProgressChart = () => {
   if (loading) {
     return (
       <div className="flex flex-col gap-2 animate-pulse">
-        <div className="h-4 w-1/3 rounded-lg" style={{ background: `${ts.border}80` }} />
-        <div className="h-52 rounded-xl" style={{ background: `${ts.border}50` }} />
+        <div className="h-4 w-1/3 rounded-lg" style={{ background: ts.border }} />
+        <div className="h-52 rounded-xl" style={{ background: ts.border }} />
       </div>
     );
   }
@@ -165,7 +168,7 @@ const AnnualProgressChart = () => {
   return (
     <div className="flex flex-col gap-3">
       {/* Header row */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-1 rounded-full inline-block" style={{ background: ts.accent }} />
@@ -182,9 +185,9 @@ const AnnualProgressChart = () => {
       {/* Chart */}
       <div style={{ height: 200 }}>
         <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data} margin={{ top: 12, right: 28, left: -10, bottom: 0 }} barCategoryGap="35%">
+          <ComposedChart data={data} margin={{ top: 12, right: 8, left: 0, bottom: 0 }} barCategoryGap="35%">
 
-            <CartesianGrid vertical={false} strokeDasharray="2 6" stroke={`${ts.border}66`} />
+            <CartesianGrid vertical={false} strokeDasharray="2 6" stroke={ts.border} />
 
             <XAxis
               dataKey="name"
@@ -201,8 +204,8 @@ const AnnualProgressChart = () => {
               tickLine={false}
               domain={[0, yBarMax]}
               tick={{ fill: ts.textMuted, fontSize: 11, fontFamily: 'Montserrat' }}
-              tickFormatter={v => v === 0 ? '' : `${Math.round(v)}m`}
-              width={36}
+              tickFormatter={v => v === 0 ? '' : `${Math.round(v)}${t('charts.m')}`}
+              width={44}
             />
 
             <YAxis
@@ -274,16 +277,16 @@ const AnnualProgressChart = () => {
       </div>
 
       {/* Sub-caption */}
-      <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: `${ts.border}40` }}>
+      <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: ts.border }}>
         <span className="t-label" style={{ color: ts.textDim }}>
           {(() => {
             const totSess = data.reduce((s, d) => s + d.sessions, 0);
             const totMin  = Math.round(data.reduce((s, d) => s + d.totalMinutes, 0));
-            return `${totSess} session${totSess !== 1 ? 's' : ''} · ${totMin}m total`;
+            return `${t('charts.sessionCount', { count: totSess })} · ${totMin} ${t('charts.min')}`;
           })()}
         </span>
         <span className="t-label" style={{ color: ts.accent }}>
-          ● this {view === 'By year' ? 'year' : 'month'}
+          ● {t(view === 'By year' ? 'charts.thisYear' : 'charts.thisMonth')}
         </span>
       </div>
     </div>

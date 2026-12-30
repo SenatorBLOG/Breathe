@@ -8,6 +8,7 @@ interface StatCardProps {
   label: string;
   className?: string;
   children?: React.ReactNode;
+  bodyClassName?: string; // height of the chart slot
   accent?: string; // Опциональный цвет свечения
 }
 
@@ -17,6 +18,7 @@ const StatCard = ({
   label, 
   className = '', 
   children, 
+  bodyClassName = 'h-[100px]',
   accent 
 }: StatCardProps) => {
   const ts = useThemeStyles();
@@ -75,7 +77,7 @@ const StatCard = ({
 
       {/* Слот для графика (Sparkline) */}
       {children && (
-        <div className="h-[100px] mt-auto relative z-10">
+        <div className={`${bodyClassName} mt-auto relative z-10`}>
           {children}
         </div>
       )}

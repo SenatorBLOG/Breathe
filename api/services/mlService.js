@@ -109,9 +109,9 @@ async function saveSessionWithRecommendation(sessionData) {
  * @param {string} userChoice - Выбор пользователя
  * @param {number} rating - Оценка 1-5
  */
-async function updateSessionWithChoice(sessionId, userChoice, rating) {
-  const session = await Session.findByIdAndUpdate(
-    sessionId,
+async function updateSessionWithChoice(sessionId, userId, userChoice, rating) {
+  const session = await Session.findOneAndUpdate(
+    { _id: sessionId, userId }, // only the owner's session
     {
       userChoice,
       rating,
@@ -119,6 +119,7 @@ async function updateSessionWithChoice(sessionId, userChoice, rating) {
     },
     { new: true }
   );
+  if (!session) return null;
   
   // Отправляем в ML API для сбора данных
   try {

@@ -3,19 +3,21 @@ import React, { useEffect, useMemo, useState } from 'react';
 import api from '../../api';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 import { useTranslation } from 'react-i18next';
+import { isRated } from '../../utils/sessionStats';
 
 interface Session {
   moodBefore?: number;
   moodAfter?: number;
   mood?: number;
-  sessionDate?: string;
+  sessionDate: string;
+  feedbackSubmitted?: boolean | null;
 }
 
 // ─── Mini mood bar ─────────────────────────────────────────────────────────────
 function MoodBar({ pct, color, bg }: { pct: number; color: string; bg: string }) {
   const ts = useThemeStyles();
   return (
-    <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: `${ts.border}66` }}>
+    <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: ts.border }}>
       <div className="h-full rounded-full transition-all duration-700"
         style={{ width: `${pct}%`, background: bg,
           boxShadow: pct > 20 ? `0 0 6px ${color}55` : 'none' }} />
@@ -30,7 +32,7 @@ function StatRow({ label, pct, count, color, bg }: {
   const ts = useThemeStyles();
   return (
     <div className="flex items-center gap-2">
-      <span className="t-label w-14 flex-shrink-0 uppercase tracking-wide" style={{ color }}>{label}</span>
+      <span className="t-label w-20 flex-shrink-0 uppercase tracking-normal" style={{ color }}>{label}</span>
       <MoodBar pct={pct} color={color} bg={bg} />
       <span className="t-label tabular-nums w-7 text-right flex-shrink-0" style={{ color }}>{pct}%</span>
       <span className="t-label w-5 flex-shrink-0" style={{ color: ts.textDim }}>({count})</span>
@@ -88,7 +90,7 @@ const MoodTrackingGrid = () => {
   }, []);
 
   const moodValues = useMemo(() =>
-    sessions.map(s => s.moodAfter ?? s.mood ?? s.moodBefore ?? null)
+    sessions.filter(isRated).map(s => s.moodAfter ?? s.mood ?? s.moodBefore ?? null)
       .filter((m): m is number => m !== null && m >= 1 && m <= 10),
   [sessions]);
 
@@ -143,7 +145,7 @@ const MoodTrackingGrid = () => {
           {/* Score distribution 1–10 mini bars */}
           <div className="flex items-end gap-0.5 h-10">
             {distribution.map(({ score, pct, count }) => (
-              <div key={score} className="flex-1 flex flex-col items-center gap-0.5" title={`${score}/10: ${count}×`}>
+              <div key={score} className="flex-1 h-full flex flex-col items-center justify-end gap-0.5" title={`${score}/10: ${count}×`}>
                 <div className="w-full rounded-t-sm transition-all duration-500"
                   style={{
                     height: `${Math.max(pct, 4)}%`,
@@ -174,7 +176,7 @@ const MoodTrackingGrid = () => {
                 <div key={score} className="flex flex-col items-center gap-0.5">
                   <div className="w-4 h-4 rounded-full flex items-center justify-center text-[7px]"
                     style={{
-                      background: has ? color : `${ts.border}50`,
+                      background: has ? color : ts.border,
                       color: has ? '#000' : ts.textDim,
                       fontWeight: 700,
                       boxShadow: has ? `0 0 6px ${color}66` : 'none',

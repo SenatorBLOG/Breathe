@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X, Sparkles, Brain, Target, Waves, Zap, Moon, Wind, Heart, AlertCircle, Leaf, VolumeX, Volume1, Volume2 } from "lucide-react";
 import { useThemeStyles } from "../hooks/useThemeStyles";
+import { toTenPoint } from "../utils/sessionStats";
 
 interface FeedbackData {
   moodBefore: number; moodAfter: number; focusLevel: number;
@@ -205,8 +206,13 @@ export function SessionFeedbackModal({ open, onClose, initialData, onSubmit }: P
 
   const handleSubmit = () => {
     const finalNotes = [form.notes, feelings.length ? `Feelings: ${feelings.join(", ")}` : ""].filter(Boolean).join(" | ");
-    onSubmit({ ...form, notes: finalNotes });
-    setStep(0); setFeelings([]);
+    onSubmit({
+      ...form,
+      moodBefore: toTenPoint(form.moodBefore), moodAfter: toTenPoint(form.moodAfter),
+      focusLevel: toTenPoint(form.focusLevel), stressLevel: toTenPoint(form.stressLevel),
+      breathingDepth: toTenPoint(form.breathingDepth), calmnessScore: toTenPoint(form.calmnessScore),
+      notes: finalNotes,
+    });
   };
 
   if (!open) return null;

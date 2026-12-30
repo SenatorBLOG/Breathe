@@ -109,6 +109,7 @@ function calcStreak(days, today) {
   return streak;
 }
 
+module.exports.offsetOf = offsetOf;
 module.exports.localHour = localHour;
 module.exports.localDay = localDay;
 module.exports.calcStreak = calcStreak;

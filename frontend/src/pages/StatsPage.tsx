@@ -23,6 +23,7 @@ import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
 } from 'recharts';
 import PageSEO from '../components/PageSEO';
+import { averageFocus, averageMoodShift, currentStreak } from '../utils/sessionStats';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Session {
@@ -142,23 +143,9 @@ export function StatsSection() {
   // Derived numbers
   const totalMins     = Math.round(sessions.reduce((s, x) => s + x.sessionLength, 0));
   const totalCycles   = Math.round(sessions.reduce((s, x) => s + x.cycles, 0));
-  const avgFocus      = sessions.length ? (sessions.reduce((s, x) => s + x.focusLevel, 0) / sessions.length).toFixed(1) : '—';
-  const avgMoodDelta  = sessions.length
-    ? (sessions.reduce((s, x) => s + (x.moodAfter - x.moodBefore), 0) / sessions.length)
-    : null;
-
-  const calculateStreak = () => {
-    if (!sessions.length) return 0;
-    const today = new Date().toDateString();
-    if (!sessions.some(s => new Date(s.sessionDate).toDateString() === today)) return 0;
-    const dates = [...new Set(sessions.map(s => new Date(s.sessionDate).toDateString()))].sort(
-      (a, b) => new Date(b).getTime() - new Date(a).getTime()
-    );
-    let streak = 1, cur = new Date(); cur.setDate(cur.getDate() - 1);
-    while (dates.includes(cur.toDateString())) { streak++; cur.setDate(cur.getDate() - 1); }
-    return streak;
-  };
-  const streak = calculateStreak();
+  const avgFocus      = averageFocus(sessions)?.toFixed(1) ?? '—';
+  const avgMoodDelta  = averageMoodShift(sessions);
+  const streak        = currentStreak(sessions);
 
   // Dynamic insight based on data
   const insights = [
@@ -216,8 +203,8 @@ export function StatsSection() {
 
           {/* Milestone badges row */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <MilestoneBadge icon={<Flame size={16} />}    label={t("stats.dayStreak")}     value={`${streak}d`}         glow="rgba(255,154,92,0.08)" />
-            <MilestoneBadge icon={<Timer size={16} />}    label={t("stats.totalMinutes")}  value={`${totalMins}m`}      glow="rgba(74,158,255,0.08)" />
+            <MilestoneBadge icon={<Flame size={16} />}    label={t("stats.dayStreak")}     value={`${streak}${t('charts.d')}`}         glow="rgba(255,154,92,0.08)" />
+            <MilestoneBadge icon={<Timer size={16} />}    label={t("stats.totalMinutes")}  value={`${totalMins}${t('charts.m')}`}      glow="rgba(74,158,255,0.08)" />
             <MilestoneBadge icon={<Wind size={16} />}     label={t("stats.cyclesBeathed")} value={String(totalCycles)} glow="rgba(122,196,255,0.08)" />
             <MilestoneBadge icon={<TrendingUp size={16} />} label={t("stats.avgFocus")}    value={String(avgFocus)}     glow="rgba(74,232,160,0.08)" />
           </div>

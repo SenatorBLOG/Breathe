@@ -7,6 +7,8 @@ import {
 import api from '../../api';
 import { useThemeStyles } from "../../hooks/useThemeStyles";
 import { useTranslation } from 'react-i18next';
+import { minutesPerDay } from '../../utils/sessionStats';
+import { monthNames, weekdayNames } from '../../utils/dateNames';
 
 interface Session {
   sessionDate: string;
@@ -17,16 +19,17 @@ interface Session {
 // ─── Custom tooltip ───────────────────────────────────────────────────────────
 function CustomTooltip({ active, payload, label }: any) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   if (!active || !payload?.length) return null;
   return (
     <div className="px-3 py-2 rounded-xl t-caption border backdrop-blur-md"
       style={{ 
-        backgroundColor: `${ts.cardBg}F2`, // 95% opacity
+        backgroundColor: ts.cardBg,
         borderColor: ts.border, 
         color: ts.accent 
       }}>
       <p style={{ color: ts.textSecondary }} className="mb-0.5">{label}</p>
-      <p className="font-bold">{payload[0].value} min</p>
+      <p className="font-bold">{payload[0].value} {t('charts.min')}</p>
     </div>
   );
 }
@@ -34,8 +37,9 @@ function CustomTooltip({ active, payload, label }: any) {
 // ─── Period pill tabs ─────────────────────────────────────────────────────────
 function PeriodTabs({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   return (
-    <div className="flex gap-1">
+    <div className="flex flex-wrap gap-1">
       {['Weekly', 'Monthly', 'Yearly'].map(p => {
         const isActive = value === p;
         return (
@@ -45,11 +49,11 @@ function PeriodTabs({ value, onChange }: { value: string; onChange: (v: string) 
             className="px-3 py-1 rounded-lg t-label uppercase tracking-widest border transition-all duration-300"
             style={{
               backgroundColor: isActive ? `${ts.accent}15` : 'transparent',
-              borderColor: isActive ? `${ts.accent}60` : `${ts.border}40`,
+              borderColor: isActive ? `${ts.accent}60` : ts.border,
               color: isActive ? ts.accent : ts.textSecondary,
             }}
           >
-            {p}
+            {t(`charts.periods.${p}`)}
           </button>
         );
       })}
@@ -60,7 +64,7 @@ function PeriodTabs({ value, onChange }: { value: string; onChange: (v: string) 
 // ─── Main component ───────────────────────────────────────────────────────────
 const ActivityChart = () => {
   const ts = useThemeStyles();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [data, setData] = useState<any[]>([]);
   const [period, setPeriod] = useState('Weekly');
   const [loading, setLoading] = useState(true);
@@ -78,24 +82,11 @@ const ActivityChart = () => {
 
         // Логика обработки данных остается прежней...
         if (period === 'Weekly') {
-          const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-          const ordered: string[] = [];
-          const weekData: Record<string, number> = {};
-          for (let i = 6; i >= 0; i--) {
-            const d = new Date(); d.setDate(d.getDate() - i);
-            const key = days[d.getDay()];
-            ordered.push(key);
-            weekData[key] = 0;
-          }
-          sessions.forEach(s => {
-            const d = new Date(s.sessionDate);
-            const diff = Math.floor((now.getTime() - d.getTime()) / 86400000);
-            if (diff >= 0 && diff <= 6) weekData[days[d.getDay()]] += s.sessionLength;
-          });
-          setData(ordered.map(name => ({
-            name,
-            value: Math.round(weekData[name]),
-            active: name === days[now.getDay()],
+          const days = weekdayNames(i18n.language);
+          setData(minutesPerDay(sessions, 7, now).map(({ date, minutes }, i) => ({
+            name: days[date.getDay()],
+            value: Math.round(minutes),
+            active: i === 6,
           })));
         } 
         else if (period === 'Monthly') {
@@ -116,17 +107,16 @@ const ActivityChart = () => {
           })));
         }
         else if (period === 'Yearly') {
-          const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-          const yearData: Record<string, number> = Object.fromEntries(months.map(m => [m, 0]));
+          const yearData: number[] = Array(12).fill(0);
           sessions.forEach(s => {
             const d = new Date(s.sessionDate);
             if (d.getFullYear() === now.getFullYear())
-              yearData[months[d.getMonth()]] += s.sessionLength;
+              yearData[d.getMonth()] += s.sessionLength;
           });
-          setData(months.map(name => ({
+          setData(monthNames(i18n.language).map((name, i) => ({
             name,
-            value: Math.round(yearData[name]),
-            active: name === months[now.getMonth()],
+            value: Math.round(yearData[i]),
+            active: i === now.getMonth(),
           })));
         }
       })
@@ -134,7 +124,7 @@ const ActivityChart = () => {
       .finally(() => { if (mounted) setLoading(false); });
 
     return () => { mounted = false; };
-  }, [period]);
+  }, [period, i18n.language]);
 
   const maxValue = Math.max(...data.map(d => d.value), 10);
   const step = Math.ceil(maxValue / 4);
@@ -142,8 +132,8 @@ const ActivityChart = () => {
   if (loading) {
     return (
       <div className="flex flex-col gap-2 animate-pulse">
-        <div className="h-4 w-1/4 rounded-lg" style={{ background: `${ts.border}40` }} />
-        <div className="h-44 rounded-xl" style={{ background: `${ts.border}20` }} />
+        <div className="h-4 w-1/4 rounded-lg" style={{ background: ts.border }} />
+        <div className="h-44 rounded-xl" style={{ background: ts.border }} />
       </div>
     );
   }
@@ -162,9 +152,9 @@ const ActivityChart = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between">
-        <p style={{ color: ts.textSecondary }} className="t-label uppercase tracking-wider font-medium">
-          min / {period === 'Weekly' ? 'day' : period === 'Monthly' ? 'day' : 'month'}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p style={{ color: ts.textSecondary }} className="t-label whitespace-nowrap uppercase tracking-wider font-medium">
+          {t(period === 'Yearly' ? 'charts.minPerMonth' : 'charts.minPerDay')}
         </p>
         <PeriodTabs value={period} onChange={setPeriod} />
       </div>
@@ -184,7 +174,7 @@ const ActivityChart = () => {
             <CartesianGrid 
               strokeDasharray="3 3" 
               vertical={false} 
-              stroke={`${ts.border}30`} 
+              stroke={ts.border} 
             />
             <XAxis
               dataKey="name"

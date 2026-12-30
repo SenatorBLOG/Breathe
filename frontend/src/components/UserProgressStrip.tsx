@@ -1,9 +1,11 @@
 // src/components/UserProgressStrip.tsx
 import React, { useEffect, useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { AuthContext } from './contexts/AuthContext';
+import { currentStreak, formatMinutes, hasSessionOn } from '../utils/sessionStats';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Session {
@@ -13,39 +15,13 @@ interface Session {
 
 // ── Milestones in minutes ─────────────────────────────────────────────────────
 const MILESTONES = [60, 300, 600, 1500, 3000, 6000, 12000, 30000]; // 1h 5h 10h 25h 50h 100h 200h 500h
-const MILESTONE_LABELS: Record<number, string> = {
-  60: '1h', 300: '5h', 600: '10h', 1500: '25h',
-  3000: '50h', 6000: '100h', 12000: '200h', 30000: '500h',
-};
 
 function getNextMilestone(mins: number) {
   const next = MILESTONES.find(m => m > mins) ?? MILESTONES[MILESTONES.length - 1];
   const prev = MILESTONES[MILESTONES.indexOf(next) - 1] ?? 0;
   const pct  = Math.min(100, ((mins - prev) / (next - prev)) * 100);
   const left = next - mins;
-  return { next, prev, pct, left, label: MILESTONE_LABELS[next] };
-}
-
-function calculateStreak(sessions: Session[]): number {
-  if (!sessions.length) return 0;
-  const today = new Date().toDateString();
-  const hasToday = sessions.some(s => new Date(s.sessionDate).toDateString() === today);
-  if (!hasToday) return 0;
-  const dates = [...new Set(sessions.map(s => new Date(s.sessionDate).toDateString()))].sort(
-    (a, b) => new Date(b).getTime() - new Date(a).getTime()
-  );
-  let streak = 1;
-  const cur = new Date();
-  cur.setDate(cur.getDate() - 1);
-  while (dates.includes(cur.toDateString())) { streak++; cur.setDate(cur.getDate() - 1); }
-  return streak;
-}
-
-function formatMins(mins: number): string {
-  if (mins < 60) return `${mins}m`;
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  return { next, pct, left };
 }
 
 // ── Animated counter ──────────────────────────────────────────────────────────
@@ -110,6 +86,7 @@ function StreakRing({ streak }: { streak: number }) {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function UserProgressStrip() {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   const { isAuthenticated } = useContext(AuthContext);
   const [sessions, setSessions] = useState<Session[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -120,8 +97,7 @@ export default function UserProgressStrip() {
     api.get<Session[]>('/sessions')
       .then(r => {
         setSessions(r.data);
-        const today = new Date().toDateString();
-        setHasToday(r.data.some(s => new Date(s.sessionDate).toDateString() === today));
+        setHasToday(hasSessionOn(r.data));
       })
       .catch(() => {
         // Sessions unavailable — show zero stats rather than crashing.
@@ -157,10 +133,10 @@ export default function UserProgressStrip() {
           }}>
             <span style={{ fontSize: 20 }}>🔥</span>
             <span style={{ fontSize: 13, color: ts.textMuted }}>
-              Sign in to track your streak, total practice time, and milestones
+              {t('progressStrip.signInPrompt')}
             </span>
             <span style={{ fontSize: 13, color: ts.accent, fontWeight: 600, marginLeft: 'auto', whiteSpace: 'nowrap' }}>
-              Sign in →
+              {t('progressStrip.signIn')} →
             </span>
           </div>
         </Link>
@@ -189,9 +165,10 @@ export default function UserProgressStrip() {
     );
   }
 
-  const streak    = calculateStreak(sessions);
+  const streak    = currentStreak(sessions);
   const totalMins = Math.round(sessions.reduce((s, x) => s + x.sessionLength, 0));
   const milestone = getNextMilestone(totalMins);
+  const formatMins = (mins: number) => formatMinutes(mins, t('charts.h'), t('charts.m'));
 
   // Colors
   const streakColor    = streak >= 7 ? '#FF9A5C' : streak >= 3 ? '#FFD97D' : '#4A9EFF';
@@ -219,11 +196,11 @@ export default function UserProgressStrip() {
             }} />
             <span style={{ fontSize: 13, color: ts.accentLight }}>
               {streak > 0
-                ? `🔥 Keep your ${streak}-day streak alive — meditate today`
-                : 'Start a session today to begin your streak'}
+                ? `🔥 ${t('progressStrip.keepAlive', { count: streak })}`
+                : t('progressStrip.startStreak')}
             </span>
             <span style={{ marginLeft: 'auto', fontSize: 12, color: ts.accent, fontWeight: 600, whiteSpace: 'nowrap' }}>
-              Breathe now →
+              {t('progressStrip.breatheNow')} →
             </span>
           </div>
           <style>{`@keyframes ping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.5)}}`}</style>
@@ -231,7 +208,7 @@ export default function UserProgressStrip() {
       )}
 
       {/* 3-card grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
 
         {/* ── Card 1: Streak ── */}
         <div style={{
@@ -246,13 +223,13 @@ export default function UserProgressStrip() {
           <StreakRing streak={streak} />
           <div>
             <div style={{ fontSize: 11, color: ts.textMuted, marginBottom: 3, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              Day streak
+              {t('progressStrip.dayStreak')}
             </div>
             <div style={{ fontSize: 15, fontWeight: 700, color: ts.textPrimary, lineHeight: 1.2 }}>
-              {streak === 0 ? 'Start today' : streak === 1 ? 'Day one! 💪' : streak >= 7 ? 'On fire! 🔥' : 'Keep going!'}
+              {t(`progressStrip.${streak === 0 ? 'cheerStart' : streak === 1 ? 'cheerFirst' : streak >= 7 ? 'cheerWeek' : 'cheerKeep'}`)}
             </div>
             <div style={{ fontSize: 11, color: ts.textMuted, marginTop: 2 }}>
-              {streak === 0 ? 'No session today' : `${streak} day${streak !== 1 ? 's' : ''} in a row`}
+              {streak === 0 ? t('progressStrip.noSessionToday') : t('progressStrip.daysInRow', { count: streak })}
             </div>
           </div>
         </div>
@@ -268,13 +245,13 @@ export default function UserProgressStrip() {
           backdropFilter: 'blur(12px)',
         }}>
           <div style={{ fontSize: 11, color: ts.textMuted, letterSpacing: '0.06em', textTransform: 'uppercase', marginBottom: 6 }}>
-            Total practice
+            {t('progressStrip.totalPractice')}
           </div>
           <div style={{ fontSize: 28, fontWeight: 800, color: ts.accentLight, lineHeight: 1, marginBottom: 4 }}>
             {formatMins(totalMins)}
           </div>
           <div style={{ fontSize: 11, color: ts.textMuted }}>
-            across {sessions.length} session{sessions.length !== 1 ? 's' : ''}
+            {t('charts.sessionCount', { count: sessions.length })}
           </div>
         </div>
 
@@ -290,10 +267,10 @@ export default function UserProgressStrip() {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
             <div style={{ fontSize: 11, color: ts.textMuted, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              Next milestone
+              {t('progressStrip.nextMilestone')}
             </div>
             <div style={{ fontSize: 11, fontWeight: 700, color: milestoneColor }}>
-              🏆 {milestone.label}
+              🏆 {formatMins(milestone.next)}
             </div>
           </div>
 
@@ -315,10 +292,10 @@ export default function UserProgressStrip() {
 
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             <span style={{ fontSize: 11, color: ts.textMuted }}>
-              {formatMins(totalMins)} done
+              {t('progressStrip.done', { time: formatMins(totalMins) })}
             </span>
             <span style={{ fontSize: 11, color: milestoneColor, fontWeight: 600 }}>
-              {formatMins(milestone.left)} to go
+              {t('progressStrip.toGo', { time: formatMins(Math.max(0, milestone.left)) })}
             </span>
           </div>
         </div>

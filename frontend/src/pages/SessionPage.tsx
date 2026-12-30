@@ -11,9 +11,11 @@ import {
   Brain, Sparkles, X, Calendar, BookOpen, ArrowRight,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import i18next from "i18next";
 import { useThemeStyles } from "../hooks/useThemeStyles";
 import ThemeBackground from "../components/ThemeBackground";
 import PageSEO from "../components/PageSEO";
+import { averageMoodShift, isRated, toDateTimeLocal, utcOffsetMinutes } from "../utils/sessionStats";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface NLPData {
@@ -41,15 +43,16 @@ interface Session {
   sessionLength: number;
   cycles: number;
   notes?: string;
+  feedbackSubmitted?: boolean | null;
   nlp?: NLPData;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString(i18next.language, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 }
 function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString(i18next.language, { hour: "2-digit", minute: "2-digit" });
 }
 function moodEmoji(v: number) {
   if (v <= 2) return "😞"; if (v <= 4) return "😐"; if (v <= 6) return "🙂"; if (v <= 8) return "😊"; return "🌟";
@@ -92,15 +95,15 @@ function JournalEntryCard({ session }: { session: Session }) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-1">
             <p className="t-caption font-medium" style={{ color: ts.textPrimary }}>
-              {date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+              {date.toLocaleDateString(i18next.language, { weekday: 'short', month: 'short', day: 'numeric' })}
               <span className="font-normal ml-1.5" style={{ color: ts.textMuted }}>
-                {date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                {date.toLocaleTimeString(i18next.language, { hour: '2-digit', minute: '2-digit' })}
               </span>
             </p>
             {session.sessionLength > 0 && (
               <span className="t-caption px-2 py-0.5 rounded-full flex-shrink-0"
                 style={{ backgroundColor: `${ts.accent}18`, color: ts.accent }}>
-                {session.sessionLength}m
+                {session.sessionLength}{t('charts.m')}
               </span>
             )}
           </div>
@@ -167,7 +170,7 @@ function JournalEntryCard({ session }: { session: Session }) {
           )}
           {/* Full notes */}
           {session.notes && (
-            <div className="rounded-xl p-3" style={{ backgroundColor: `${ts.border}40` }}>
+            <div className="rounded-xl p-3" style={{ backgroundColor: ts.border }}>
               <p className="t-label mb-1.5" style={{ color: ts.textMuted }}>{t('sessions.card.notes')}</p>
               <p className="t-caption leading-relaxed whitespace-pre-wrap" style={{ color: ts.textSecondary }}>
                 {session.notes}
@@ -203,7 +206,7 @@ function SummaryCard({ icon, label, value, sub }: { icon: React.ReactNode; label
 function MiniBar({ value, max = 10, color }: { value: number; max?: number; color: string }) {
   const ts = useThemeStyles();
   return (
-    <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: `${ts.border}66` }}>
+    <div className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: ts.border }}>
       <div className="h-full rounded-full transition-all" style={{ width: `${(value / max) * 100}%`, background: color }} />
     </div>
   );
@@ -227,6 +230,7 @@ function SessionCard({ session, onDelete }: { session: Session; onDelete: (id: s
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
   const delta = session.moodAfter - session.moodBefore;
+  const rated = isRated(session);
   const deltaCol = delta > 0 ? ts.accent : delta < 0 ? "#FF8A8A" : ts.textDim;
 
   return (
@@ -241,19 +245,19 @@ function SessionCard({ session, onDelete }: { session: Session; onDelete: (id: s
       {/* Header row */}
       <div className="flex items-center gap-3 px-4 py-3 cursor-pointer select-none"
         onClick={() => setExpanded(e => !e)}>
-        <span className="t-heading flex-shrink-0">{moodEmoji(session.moodAfter)}</span>
+        <span className="t-heading flex-shrink-0">{rated ? moodEmoji(session.moodAfter) : "🫧"}</span>
 
         <div className="flex-1 min-w-0">
           <p className="t-caption font-medium truncate" style={{ color: ts.textPrimary }}>{fmtDate(session.sessionDate)}</p>
           <p className="t-caption truncate" style={{ color: ts.textMuted }}>
-            {fmtTime(session.sessionDate)} · {session.sessionLength}m · {session.cycles} cycles · {session.noiseLevel}
+            {fmtTime(session.sessionDate)} · {session.sessionLength}{t('charts.m')} · {t('charts.cycleCount', { count: session.cycles })} · {t(`sessions.noise.${(session.noiseLevel || 'Quiet').toLowerCase()}`, session.noiseLevel)}
           </p>
         </div>
 
-        <span className="t-caption px-2 py-0.5 rounded-full border flex-shrink-0 tabular-nums"
+        {rated && <span className="t-caption px-2 py-0.5 rounded-full border flex-shrink-0 tabular-nums"
           style={{ color: deltaCol, borderColor: `${deltaCol}33`, background: `${deltaCol}0D` }}>
           {session.moodBefore}→{session.moodAfter} {delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "="}
-        </span>
+        </span>}
 
         <span className="flex-shrink-0" style={{ color: ts.textDim }}>
           {expanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -262,13 +266,13 @@ function SessionCard({ session, onDelete }: { session: Session; onDelete: (id: s
 
       {/* Expanded detail */}
       {expanded && (
-        <div className="px-4 pb-4 flex flex-col gap-3 border-t pt-3" style={{ borderColor: `${ts.border}50` }}>
-          <div className="flex flex-col gap-1.5">
+        <div className="px-4 pb-4 flex flex-col gap-3 border-t pt-3" style={{ borderColor: ts.border }}>
+          {rated && <div className="flex flex-col gap-1.5">
             <ScoreRow label={t('sessions.card.focus')}    value={session.focusLevel}     color={ts.accent} />
             <ScoreRow label={t('sessions.card.calmness')} value={session.calmnessScore}  color={ts.accentLight} />
             <ScoreRow label={t('sessions.card.breath')}   value={session.breathingDepth} color={ts.accent} />
             <ScoreRow label={t('sessions.card.stress')}   value={session.stressLevel}    color="#FF8A8A" />
-          </div>
+          </div>}
 
           <div className="flex items-center gap-2">
             <span className="t-caption" style={{ color: ts.textMuted }}>{t('sessions.card.distractions')}</span>
@@ -285,7 +289,7 @@ function SessionCard({ session, onDelete }: { session: Session; onDelete: (id: s
 
           {session.notes && (
             <p className="t-caption italic leading-relaxed border-t pt-2"
-              style={{ color: ts.textMuted, borderColor: `${ts.border}40` }}>
+              style={{ color: ts.textMuted, borderColor: ts.border }}>
               "{session.notes}"
             </p>
           )}
@@ -309,13 +313,14 @@ const FEELING_ICONS: Record<string, string> = {
   distracted:"🌀", peaceful:"☮️", anxious:"😰", refreshed:"🌿",
 };
 
-const emptyForm = {
-  sessionDate: new Date().toISOString().slice(0, 16),
+const newForm = () => ({
+  sessionDate: toDateTimeLocal(),
   moodBefore: 5, moodAfter: 5, focusLevel: 5, stressLevel: 5,
   breathingDepth: 5, calmnessScore: 5, distractionCount: 0,
   timeOfDay: new Date().toLocaleTimeString([], { hour12: false }),
   noiseLevel: "Quiet", sessionLength: 10, cycles: 5, notes: "",
-};
+});
+type SessionForm = ReturnType<typeof newForm>;
 
 function DotSlider({ value, max = 10, onChange, color }: {
   value: number; max?: number; onChange: (v: number) => void; color: string;
@@ -341,15 +346,15 @@ function AddSessionPanel({ onAdd, onClose }: { onAdd: (s: Omit<Session, "_id">) 
   const ts = useThemeStyles();
   const { t } = useTranslation();
   const [step, setStep]         = useState(0);
-  const [form, setForm]         = useState({ ...emptyForm });
+  const [form, setForm]         = useState<SessionForm>(newForm);
   const [feelings, setFeelings] = useState<string[]>([]);
-  const set = <K extends keyof typeof emptyForm>(k: K, v: typeof emptyForm[K]) => setForm(p => ({ ...p, [k]: v }));
+  const set = <K extends keyof SessionForm>(k: K, v: SessionForm[K]) => setForm(p => ({ ...p, [k]: v }));
   const toggleFeeling = (f: string) => setFeelings(p => p.includes(f) ? p.filter(x => x !== f) : [...p, f]);
 
   const handleSave = () => {
     const finalNotes = [form.notes, feelings.length ? `Feelings: ${feelings.join(", ")}` : ""].filter(Boolean).join(" | ");
     onAdd({ ...form, timeOfDay: new Date(form.sessionDate).toLocaleTimeString([], { hour12: false }), notes: finalNotes, sessionDate: new Date(form.sessionDate).toISOString() });
-    setStep(0); setForm({ ...emptyForm }); setFeelings([]);
+    setStep(0); setForm(newForm()); setFeelings([]);
   };
 
   const STEPS = [t('sessions.steps.when'), t('sessions.steps.mood'), t('sessions.steps.feelings'), t('sessions.steps.quality')];
@@ -474,7 +479,7 @@ function AddSessionPanel({ onAdd, onClose }: { onAdd: (s: Omit<Session, "_id">) 
                   <input type="range" min={1} max={10} step={1} value={val}
                     onChange={e => set(moodKey, Number(e.target.value))}
                     className="flex-1 appearance-none h-1.5 rounded-full cursor-pointer"
-                    style={{ background: `linear-gradient(to right, ${color} ${(val-1)/9*100}%, ${ts.border}80 ${(val-1)/9*100}%)`, accentColor: color }} />
+                    style={{ background: `linear-gradient(to right, ${color} ${(val-1)/9*100}%, ${ts.border} ${(val-1)/9*100}%)`, accentColor: color }} />
                   <span className="t-caption tabular-nums w-5 text-right flex-shrink-0" style={{ color }}>{val}</span>
                 </div>
               );
@@ -608,7 +613,7 @@ export function SessionsSection() {
 
   const handleAdd = async (data: Omit<Session, "_id">) => {
     try {
-      const res = await api.post("/sessions", data);
+      const res = await api.post("/sessions", { ...data, utcOffsetMinutes: utcOffsetMinutes(new Date(data.sessionDate)) });
       setSessions(s => [res.data, ...s]);
       setShowAdd(false);
       toast.success(t('sessions.toastSaved'));
@@ -650,9 +655,7 @@ export function SessionsSection() {
 
   const totalMins   = Math.round(sessions.reduce((s, x) => s + x.sessionLength, 0));
   const totalCycles = Math.round(sessions.reduce((s, x) => s + x.cycles, 0));
-  const avgMoodDelta = sessions.length
-    ? (sessions.reduce((s, x) => s + (x.moodAfter - x.moodBefore), 0) / sessions.length).toFixed(1)
-    : "—";
+  const avgMoodDelta = averageMoodShift(sessions)?.toFixed(1) ?? "—";
 
   // ── Journal data (derived from sessions) ────────────────────────────────────
   const journalSessions = useMemo(() =>
@@ -663,12 +666,12 @@ export function SessionsSection() {
   const journalGroups = useMemo(() => {
     const map = new Map<string, Session[]>();
     journalSessions.forEach(s => {
-      const key = new Date(s.sessionDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
+      const key = new Date(s.sessionDate).toLocaleDateString(i18next.language, { year: 'numeric', month: 'long' });
       if (!map.has(key)) map.set(key, []);
       map.get(key)!.push(s);
     });
     return map;
-  }, [journalSessions]);
+  }, [journalSessions, i18next.language]);
 
   const journalStats = useMemo(() => {
     if (!journalSessions.length) return null;
@@ -724,7 +727,7 @@ export function SessionsSection() {
           </div>
 
           {/* Tab switcher */}
-          <div className="flex gap-1 mt-4 p-1 rounded-xl w-fit" style={{ backgroundColor: `${ts.border}60` }}>
+          <div className="flex gap-1 mt-4 p-1 rounded-xl w-fit" style={{ backgroundColor: ts.border }}>
             {(["sessions", "journal"] as const).map(tab => (
               <button
                 key={tab}
@@ -859,7 +862,7 @@ export function SessionsSection() {
             <aside className="hidden lg:flex flex-col gap-4 w-56 flex-shrink-0 pt-4">
               <div className="flex flex-col gap-2">
                 <p className="t-label px-1 mb-1" style={{ color: ts.textDim }}>{t('sessions.overview')}</p>
-                <SummaryCard icon={<Timer size={14} />}      label={t("sessions.totalMinutes")} value={`${totalMins}m`} />
+                <SummaryCard icon={<Timer size={14} />}      label={t("sessions.totalMinutes")} value={`${totalMins}${t('charts.m')}`} />
                 <SummaryCard icon={<Wind size={14} />}       label={t("sessions.totalCycles")}  value={String(totalCycles)} />
                 <SummaryCard icon={<Flame size={14} />}      label={t("sessions.sessions")}     value={String(sessions.length)} />
                 <SummaryCard icon={<TrendingUp size={14} />} label={t('sessions.avgMoodShift')}
@@ -874,13 +877,13 @@ export function SessionsSection() {
                   <label className="t-caption" style={{ color: ts.textMuted }}>{t('sessions.minCycles')}: {minCycles}</label>
                   <input type="range" min={0} max={20} value={minCycles} onChange={e => setMinCycles(Number(e.target.value))}
                     className="w-full appearance-none h-1.5 rounded-full cursor-pointer"
-                    style={{ background: `linear-gradient(to right, ${ts.accent} ${minCycles/20*100}%, ${ts.border}80 ${minCycles/20*100}%)`, accentColor: ts.accent }} />
+                    style={{ background: `linear-gradient(to right, ${ts.accent} ${minCycles/20*100}%, ${ts.border} ${minCycles/20*100}%)`, accentColor: ts.accent }} />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="t-caption" style={{ color: ts.textMuted }}>{t('sessions.minDuration')}: {minDuration}m</label>
+                  <label className="t-caption" style={{ color: ts.textMuted }}>{t('sessions.minDuration')}: {minDuration}{t('charts.m')}</label>
                   <input type="range" min={0} max={60} value={minDuration} onChange={e => setMinDuration(Number(e.target.value))}
                     className="w-full appearance-none h-1.5 rounded-full cursor-pointer"
-                    style={{ background: `linear-gradient(to right, ${ts.accentLight} ${minDuration/60*100}%, ${ts.border}80 ${minDuration/60*100}%)`, accentColor: ts.accentLight }} />
+                    style={{ background: `linear-gradient(to right, ${ts.accentLight} ${minDuration/60*100}%, ${ts.border} ${minDuration/60*100}%)`, accentColor: ts.accentLight }} />
                 </div>
                 {(minCycles > 0 || minDuration > 0) && (
                   <button onClick={() => { setMinCycles(0); setMinDuration(0); }}
@@ -904,7 +907,7 @@ export function SessionsSection() {
               </div>
 
               {/* Challenges shortcut */}
-              <Link to="/profile"
+              <Link to="/profile?tab=challenges"
                 className="flex flex-col gap-2 rounded-2xl border p-4 transition-all hover:opacity-90"
                 style={{ backgroundColor: `${ts.accent}0E`, borderColor: `${ts.accent}30` }}>
                 <div className="flex items-center justify-between">
@@ -932,7 +935,7 @@ export function SessionsSection() {
             <div className="flex-1 min-w-0 flex flex-col gap-4 pt-4">
 
               {/* Challenges banner — mobile only (desktop sees sidebar card) */}
-              <Link to="/profile"
+              <Link to="/profile?tab=challenges"
                 className="lg:hidden flex items-center justify-between px-4 py-3 rounded-2xl transition-all"
                 style={{ backgroundColor: `${ts.accent}0E`, border: `1px solid ${ts.accent}30` }}>
                 <div className="flex items-center gap-2.5">
@@ -966,7 +969,7 @@ export function SessionsSection() {
                   )}
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-1.5">
                   {(["date","duration","cycles","mood"] as SortKey[]).map(k => (
                     <button key={k} onClick={() => toggleSort(k)}
                       className="flex items-center gap-1 px-3 py-2 rounded-xl t-label border transition-all"
@@ -975,7 +978,7 @@ export function SessionsSection() {
                         borderColor: sortKey === k ? ts.borderHover : ts.border,
                         color: sortKey === k ? ts.textPrimary : ts.textMuted,
                       }}>
-                      {k}
+                      {t(`sessions.sort.${k}`)}
                       {sortKey === k && (sortDir === "desc" ? <ChevronDown size={10} /> : <ChevronUp size={10} />)}
                     </button>
                   ))}
@@ -995,13 +998,13 @@ export function SessionsSection() {
                   <div className="grid grid-cols-2 gap-4">
                     {[
                       { label: `${t('sessions.minCycles')}: ${minCycles}`,   val: minCycles,   max: 20, setFn: setMinCycles,   color: ts.accent },
-                      { label: `${t('sessions.minDuration')}: ${minDuration}m`, val: minDuration, max: 60, setFn: setMinDuration, color: ts.accentLight },
+                      { label: `${t('sessions.minDuration')}: ${minDuration}${t('charts.m')}`, val: minDuration, max: 60, setFn: setMinDuration, color: ts.accentLight },
                     ].map(({ label, val, max, setFn, color }) => (
                       <div key={label} className="flex flex-col gap-1.5">
                         <label className="t-caption" style={{ color: ts.textMuted }}>{label}</label>
                         <input type="range" min={0} max={max} value={val} onChange={e => setFn(Number(e.target.value))}
                           className="w-full appearance-none h-1.5 rounded-full cursor-pointer"
-                          style={{ background: `linear-gradient(to right, ${color} ${val/max*100}%, ${ts.border}80 ${val/max*100}%)`, accentColor: color }} />
+                          style={{ background: `linear-gradient(to right, ${color} ${val/max*100}%, ${ts.border} ${val/max*100}%)`, accentColor: color }} />
                       </div>
                     ))}
                   </div>

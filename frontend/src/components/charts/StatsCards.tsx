@@ -1,5 +1,7 @@
 // src/components/charts/StatsCards.tsx
 import React, { useEffect, useMemo, useState } from 'react';
+import { weekdayNames } from '../../utils/dateNames';
+import { formatMinutes } from '../../utils/sessionStats';
 import { useTranslation } from 'react-i18next';
 import api from '../../api';
 import StatCard from './StatCard';
@@ -16,23 +18,18 @@ const buildDaysArray = (n: number) => {
   }
   return arr;
 };
-const formatDuration = (minutes: number) => {
-  if (!minutes) return '0 min';
-  if (minutes < 60) return `${minutes}m`;
-  return `${Math.floor(minutes / 60)}h ${minutes % 60}m`;
-};
 const safePct = (curr: number, prev: number) => {
   if (prev === 0 && curr === 0) return 0;
   if (prev === 0) return 100;
   return ((curr - prev) / Math.abs(prev)) * 100;
 };
-const WEEKDAY = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
 interface RawSession {
   sessionDate?: string; date?: string; createdAt?: string;
   sessionLength?: number; minutes?: number; time?: number;
   moodAfter?: number; moodBefore?: number; mood?: number;
   cycles?: number;
+  feedbackSubmitted?: boolean | null;
 }
 
 const parseDate = (s: RawSession) => {
@@ -47,10 +44,11 @@ const parseMins = (s: RawSession) => {
   else if (v > 720) v /= 60;
   return Math.round(v * 10) / 10;
 };
-const parseMood = (s: RawSession) => s.moodAfter ?? s.moodBefore ?? s.mood ?? null;
+const parseMood = (s: RawSession) => s.feedbackSubmitted === false ? null : s.moodAfter ?? s.moodBefore ?? s.mood ?? null;
 
 // ─── Delta badge ──────────────────────────────────────────────────────────────
 function Delta({ pct }: { pct: number }) {
+  const { t } = useTranslation();
   const positive = pct >= 0;
   // Используем семантические цвета, но адаптируем их под прозрачность темы
   const color = positive ? '#4AE8A0' : '#FF8A8A';
@@ -63,7 +61,7 @@ function Delta({ pct }: { pct: number }) {
         background: `${color}10`,
       }}
     >
-      {positive ? '+' : ''}{Math.round(pct)}% vs 7d
+      {positive ? '+' : ''}{Math.round(pct)}% {t('statsCards.vsPrev')}
     </span>
   );
 }
@@ -98,7 +96,9 @@ function Spark({ data, color, type = 'line' }: { data: {name:string;value:number
 // ─── Main Component ───────────────────────────────────────────────────────────
 const StatsCards = () => {
   const ts = useThemeStyles();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const WEEKDAY = weekdayNames(i18n.language);
+  const WEEKDAY_LETTER = weekdayNames(i18n.language, 'narrow');
   const [sessions, setSessions] = useState<RawSession[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -156,7 +156,7 @@ const StatsCards = () => {
     });
     const avgs = totals.map((t, i) => counts[i] > 0 ? Math.round((t / counts[i]) * 10) / 10 : 0);
     const best = avgs.indexOf(Math.max(...avgs));
-    return { idx: best, name: WEEKDAY[best], avg: avgs[best], averages: avgs };
+    return { idx: best, avg: avgs[best], averages: avgs };
   }, [last28, dayMap]);
 
   const moodStats = useMemo(() => {
@@ -172,17 +172,17 @@ const StatsCards = () => {
   const heatmap = useMemo(() => {
     const maxM = Math.max(1, ...last28.map(d => dayMap[d.key]?.minutes ?? 0));
     return last28.map(d => ({
-      key: d.key, label: d.dateObj.toLocaleDateString('ru', { month:'short', day:'numeric' }),
+      key: d.key, label: d.dateObj.toLocaleDateString(i18n.language, { month:'short', day:'numeric' }),
       intensity: (dayMap[d.key]?.minutes ?? 0) / maxM,
       minutes: dayMap[d.key]?.minutes ?? 0
     }));
-  }, [last28, dayMap]);
+  }, [last28, dayMap, i18n.language]);
 
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-44 rounded-2xl" style={{ background: `${ts.border}30` }} />
+          <div key={i} className="h-44 rounded-2xl" style={{ background: ts.border }} />
         ))}
       </div>
     );
@@ -212,7 +212,7 @@ const StatsCards = () => {
 
       {/* 3 — Avg session */}
       <StatCard
-        value={formatDuration(avgSess7)}
+        value={formatMinutes(avgSess7, t('charts.h'), t('charts.m'))}
         subValue={<Delta pct={avgPct} />}
         label={t('statsCards.avgTime7d')}
         accent={`${ts.accent}15`}
@@ -222,9 +222,10 @@ const StatsCards = () => {
 
       {/* 4 — Best day */}
       <StatCard
-        value={bestWeekday.avg > 0 ? bestWeekday.name : '—'}
+        value={bestWeekday.avg > 0 ? WEEKDAY[bestWeekday.idx] : '—'}
         label={t('statsCards.bestDay', { avg: bestWeekday.avg })}
         accent={`${ts.accentLight}10`}
+        bodyClassName=""
       >
         <div className="flex flex-col justify-center gap-1.5 pt-1">
           {bestWeekday.averages.map((avg, i) => {
@@ -232,11 +233,11 @@ const StatsCards = () => {
             const maxA = Math.max(...bestWeekday.averages, 0.1);
             return (
               <div key={i} className="flex items-center gap-2">
-                <span className="t-label w-6 flex-shrink-0 font-medium" 
+                <span className="t-label w-9 flex-shrink-0 font-medium" 
                   style={{ color: isBest ? ts.accentLight : ts.textMuted }}>
                   {WEEKDAY[i]}
                 </span>
-                <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: `${ts.border}40` }}>
+                <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: ts.border }}>
                   <div className="h-full rounded-full transition-all duration-500"
                     style={{
                       width: `${Math.min((avg / maxA) * 100, 100)}%`,
@@ -247,7 +248,7 @@ const StatsCards = () => {
                 </div>
                 <span className="t-label w-8 text-right tabular-nums font-medium" 
                   style={{ color: isBest ? ts.accentLight : ts.textDim }}>
-                  {avg > 0 ? `${Math.round(avg)}m` : '—'}
+                  {avg > 0 ? `${Math.round(avg)}${t('charts.m')}` : '—'}
                 </span>
               </div>
             );
@@ -263,20 +264,20 @@ const StatsCards = () => {
       >
         <div className="flex flex-col justify-center gap-2 pt-2">
           {[
-            { label: 'Good', pct: moodStats.positivePct, color: '#4AE8A0', grad: `linear-gradient(90deg, ${ts.accent}, #4AE8A0)` },
-            { label: 'Ok',   pct: moodStats.neutralPct,  color: ts.textMuted, grad: ts.textMuted },
-            { label: 'Hard', pct: moodStats.negativePct, color: '#FF8A8A', grad: '#FF8A8A' },
+            { label: t('statsCards.moodGood'), pct: moodStats.positivePct, color: '#4AE8A0', grad: `linear-gradient(90deg, ${ts.accent}, #4AE8A0)` },
+            { label: t('statsCards.moodOk'), pct: moodStats.neutralPct,  color: ts.textMuted, grad: ts.textMuted },
+            { label: t('statsCards.moodHard'), pct: moodStats.negativePct, color: '#FF8A8A', grad: '#FF8A8A' },
           ].map(({ label, pct, color, grad }) => (
             <div key={label} className="flex items-center gap-2">
-              <span className="t-label w-10 flex-shrink-0 font-medium" style={{ color: ts.textMuted }}>{label}</span>
-              <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: `${ts.border}40` }}>
+              <span className="t-label w-16 flex-shrink-0 font-medium" style={{ color: ts.textMuted }}>{label}</span>
+              <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: ts.border }}>
                 <div className="h-full rounded-full transition-all duration-700" 
                   style={{ width: `${pct}%`, background: grad, opacity: pct > 0 ? 1 : 0 }} />
               </div>
               <span className="t-label tabular-nums font-bold w-7 text-right" style={{ color: pct > 50 ? ts.accentLight : ts.textSecondary }}>{pct}%</span>
             </div>
           ))}
-          <div className="flex justify-between pt-1.5 border-t mt-1" style={{ borderColor: `${ts.border}30` }}>
+          <div className="flex justify-between pt-1.5 border-t mt-1" style={{ borderColor: ts.border }}>
             <span className="t-label" style={{ color: ts.textDim }}>{t('statsCards.totalEntries')}</span>
             <span className="t-label font-bold tabular-nums" style={{ color: ts.accentLight }}>{moodStats.total}</span>
           </div>
@@ -298,13 +299,13 @@ const StatsCards = () => {
                 return (
                   <div
                     key={col}
-                    title={`${cell.label}: ${cell.minutes}m`}
+                    title={`${cell.label}: ${Math.round(cell.minutes)} ${t('charts.min')}`}
                     className="flex-1 h-4 rounded-[3px] transition-all hover:scale-110"
                     style={{
                       background: cell.intensity > 0
                         ? ts.accent
-                        : `${ts.border}30`,
-                      opacity: cell.intensity > 0 ? 0.2 + (cell.intensity * 0.8) : 0.3,
+                        : ts.border,
+                      opacity: cell.intensity > 0 ? 0.35 + (cell.intensity * 0.65) : 0.7,
                       boxShadow: cell.intensity > 0.7 ? `0 0 8px ${ts.accent}40` : 'none',
                     }}
                   />
@@ -313,8 +314,9 @@ const StatsCards = () => {
             </div>
           ))}
           <div className="flex gap-1 w-full mt-1">
-            {['S','M','T','W','T','F','S'].map((d, i) => (
-              <div key={i} className="flex-1 text-center text-[8px] font-bold" style={{ color: ts.textDim }}>{d}</div>
+            {/* The grid starts 27 days ago, so its first column is not always Sunday. */}
+            {last28.slice(0, 7).map(d => (
+              <div key={d.key} className="flex-1 text-center text-[8px] font-bold" style={{ color: ts.textDim }}>{WEEKDAY_LETTER[d.dateObj.getDay()]}</div>
             ))}
           </div>
         </div>

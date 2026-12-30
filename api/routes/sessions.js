@@ -5,7 +5,7 @@ const Session  = require('../models/Session');
 const User     = require('../models/User');
 const authenticate = require('../middleware/auth');
 const mlService = require('../services/mlService');
-const { checkAchievements } = require('../services/achievementService');
+const { checkAchievements, offsetOf, localDay } = require('../services/achievementService');
 
 // ─── Helper — works with both old (req.userId) and new (req.user._id) middleware
 function getUserId(req) {
@@ -32,7 +32,7 @@ router.post('/', authenticate, async (req, res) => {
     const {
       sessionDate, moodBefore, moodAfter, focusLevel, stressLevel,
       breathingDepth, calmnessScore, distractionCount, timeOfDay,
-      noiseLevel, sessionLength, cycles, notes, technique, utcOffsetMinutes,
+      noiseLevel, sessionLength, cycles, notes, technique, utcOffsetMinutes, feedbackSubmitted,
     } = req.body;
 
     const session = new Session({
@@ -44,6 +44,7 @@ router.post('/', authenticate, async (req, res) => {
       distractionCount, timeOfDay,
       noiseLevel,       sessionLength,
       cycles,           notes,
+      feedbackSubmitted: typeof feedbackSubmitted === 'boolean' ? feedbackSubmitted : null,
       utcOffsetMinutes: Number.isInteger(utcOffsetMinutes) && Math.abs(utcOffsetMinutes) <= 840 ? utcOffsetMinutes : null,
       technique: typeof technique === 'string' && /^[a-z0-9_-]{1,40}$/i.test(technique) ? technique : '',
     });
@@ -71,8 +72,11 @@ router.post('/', authenticate, async (req, res) => {
         if (!uc) return;
         const challenge = uc.challengeId;
         if (!challenge || session.sessionLength < challenge.minMinutes) return;
-        const today = new Date().toDateString();
-        const alreadyDone = uc.completedDays.some(d => new Date(d).toDateString() === today);
+        // Days are the user's own; a session logged for a past date does not tick today.
+        const offset = offsetOf(session) ?? 0;
+        const today = localDay(Date.now(), offset);
+        if (localDay(session.sessionDate, offset) !== today) return;
+        const alreadyDone = uc.completedDays.some(d => localDay(d, offset) === today);
         if (alreadyDone) return;
         uc.completedDays.push(new Date());
         if (uc.completedDays.length >= challenge.duration) {
@@ -187,9 +191,11 @@ router.patch('/:id/choice', authenticate, async (req, res) => {
     
     const session = await mlService.updateSessionWithChoice(
       req.params.id,
+      getUserId(req),
       userChoice,
       rating
     );
+    if (!session) return res.status(404).json({ error: 'Session not found' });
     
     res.json(session);
   } catch (err) {

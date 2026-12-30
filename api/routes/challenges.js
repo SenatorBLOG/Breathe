@@ -7,6 +7,7 @@ const UserChallenge = require('../models/UserChallenge');
 const User          = require('../models/User');
 const Session       = require('../models/Session');
 const { modelUrl, generateText, parseJsonAnswer } = require('../utils/gemini');
+const { offsetOf, localDay } = require('../services/achievementService');
 
 const GEMINI_API_URL = modelUrl('gemini-2.5-flash');
 const CHALLENGE_SLUGS = ['box-7', 'morning-7', 'sleep-7', 'box-21', 'anxiety-21', 'energy-21'];
@@ -95,11 +96,13 @@ router.get('/recommend', authenticate, async (req, res) => {
     const sessions = await Session.find({ userId })
       .sort({ sessionDate: -1 })
       .limit(7)
-      .select('moodBefore moodAfter sessionLength')
+      .select('moodBefore moodAfter sessionLength feedbackSubmitted')
       .lean();
 
+    // Skipped ratings and empty moods are placeholders, not a "no change" answer.
+    const rated = sessions.filter(x => x.feedbackSubmitted !== false && x.moodBefore != null && x.moodAfter != null);
     const moodTrend = sessions.length
-      ? `avg mood delta ${(sessions.reduce((s, x) => s + (x.moodAfter - x.moodBefore), 0) / sessions.length).toFixed(1)}, ${sessions.length} sessions`
+      ? `${rated.length ? `avg mood delta ${(rated.reduce((s, x) => s + (x.moodAfter - x.moodBefore), 0) / rated.length).toFixed(1)}, ` : ''}${sessions.length} sessions`
       : 'no sessions yet';
 
     const apiKey = process.env.GEMINI_API_KEY;
@@ -176,8 +179,10 @@ router.post('/:id/checkin', authenticate, async (req, res) => {
     }).populate('challengeId');
     if (!uc) return res.status(404).json({ error: 'Active challenge not found' });
 
-    const today = new Date().toDateString();
-    const alreadyDone = uc.completedDays.some(d => new Date(d).toDateString() === today);
+    // "Today" is the user's day, not the server's (UTC). Older app versions send no offset.
+    const offset = offsetOf(req.body) ?? 0;
+    const today = localDay(Date.now(), offset);
+    const alreadyDone = uc.completedDays.some(d => localDay(d, offset) === today);
     if (alreadyDone) return res.status(409).json({ error: 'Already checked in today' });
 
     uc.completedDays.push(new Date());

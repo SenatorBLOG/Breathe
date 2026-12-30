@@ -124,8 +124,8 @@ const HRVCorrelation = ({ hrv, sessions, loadingHealth }: Props) => {
   if (loadingHealth) {
     return (
       <div className="flex flex-col gap-2 animate-pulse">
-        <div className="h-4 w-1/3 rounded-lg" style={{ background: `${ts.border}80` }} />
-        <div className="h-52 rounded-xl" style={{ background: `${ts.border}50` }} />
+        <div className="h-4 w-1/3 rounded-lg" style={{ background: ts.border }} />
+        <div className="h-52 rounded-xl" style={{ background: ts.border }} />
       </div>
     );
   }
@@ -212,7 +212,7 @@ const HRVCorrelation = ({ hrv, sessions, loadingHealth }: Props) => {
               </linearGradient>
             </defs>
 
-            <CartesianGrid vertical={false} strokeDasharray="2 6" stroke={`${ts.border}66`} />
+            <CartesianGrid vertical={false} strokeDasharray="2 6" stroke={ts.border} />
 
             <XAxis
               dataKey="label"
@@ -288,7 +288,7 @@ const HRVCorrelation = ({ hrv, sessions, loadingHealth }: Props) => {
       </div>
 
       {/* Footer caption */}
-      <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: `${ts.border}40` }}>
+      <div className="flex items-center justify-between border-t pt-2" style={{ borderColor: ts.border }}>
         <span className="t-label" style={{ color: ts.textDim }}>
           Last 30 days · {trend.meditationDaysCount} meditation day{trend.meditationDaysCount !== 1 ? 's' : ''} with HRV data
         </span>
