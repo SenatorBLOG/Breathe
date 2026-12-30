@@ -6,3 +6,4 @@ npm-debug.log*
 .git
 .gitignore
 README.md
+BreatheDB_keys.txt
