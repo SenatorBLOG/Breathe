@@ -19,7 +19,7 @@
 | 🫁 **Breathing engine** | Animated orb guiding 6 science-backed techniques (Box, 4-7-8, Wim Hof, Coherent, Belly, Alternate Nostril) with audio fades and guidance modes |
 | 🤖 **AI Coach** | Gemini-powered coach that recommends a technique from how you feel — with client-side **crisis-language detection** (EN/RU/ES) that routes to helplines instead of the LLM |
 | 🗺 **Meditation Globe** | Pin where you meditate on a world map — with privacy-preserving coordinate coarsening (~1.1 km) for everyone except the pin's owner |
-| 📊 **Progress analytics** | Streaks, mood before/after, calm score, charts; optional ML recommendations from a Python microservice |
+| 📊 **Progress analytics** | Streaks, mood before/after, calm score, charts |
 | 👥 **Community** | Posts, comments, likes, reports, user blocking |
 | 🌍 **i18n** | Full EN / RU / ES localization, including Unicode-aware safety patterns |
 | 🔐 **Privacy & GDPR** | Data export (Art. 20), cascade account deletion (Art. 17), cookie consent, coordinate privacy |
@@ -34,7 +34,7 @@ flowchart LR
     U[Browser / PWA] -->|HTTPS| V[Vercel\nReact 18 + Vite SPA]
     V -->|REST /api| F[Fly.io\nExpress + Node 20]
     F --> M[(MongoDB Atlas)]
-    F --> G[Gemini API\nAI Coach]
+    F --> G[Gemini API\ncoach, stories, note analysis]
     F --> R2[Resend\ntransactional email]
     F --> ML[Render\nPython FastAPI ML]
     V --> J[Jamendo API\nambient audio]
@@ -42,20 +42,47 @@ flowchart LR
 
 - **Frontend** — React 18, TypeScript, Vite, Tailwind, framer-motion, i18next, Leaflet. Route-level code splitting + manual vendor chunks (initial JS ≈ 124 KB gzip).
 - **API** — Express on Fly.io: JWT auth, per-route rate limits, helmet, express-validator, timing-equalized login, enumeration-resistant registration.
-- **ML service** — Python FastAPI on Render; scikit-learn model recommending techniques from session history.
+- **ML service** — Python FastAPI + scikit-learn on Render, an early prototype (see [AI & Machine Learning](#-ai--machine-learning)).
 - **Data** — MongoDB Atlas via Mongoose.
 
 Key design decisions are documented as [ADRs in `docs/adr/`](docs/adr/).
 
 ---
 
+## 🤖 AI & Machine Learning
+
+### LLM features (Gemini)
+
+| Feature | How it works |
+|---|---|
+| **AI Coach** | Multi-turn chat (last 6 turns) in EN / RU / ES. It recommends one of 6 techniques, which the API detects in the answer and returns as structured data next to the text |
+| **Challenge picks** | Combines the user's goal with the mood trend of their last 7 sessions. The model chooses from a fixed list; a made-up answer falls back to a safe default |
+| **Session-note analysis** *(Premium)* | Turns a free-text note into JSON: sentiment, score, themes, intensity and a suggested technique. Feeds the mood journal |
+| **Sleep stories** *(Premium)* | Generates a bedtime story from a theme, in three lengths and three languages |
+
+What makes it safe to run in production:
+
+- **Crisis screening before the LLM** — messages are checked on the device in three languages; a hit opens helplines and nothing is sent to the model ([ADR-0005](docs/adr/0005-client-side-crisis-detection.md))
+- **Model output is not trusted** — scores are clamped, sentiment and challenge picks are checked against allowed values
+- **Failures are handled** — timeouts, retries on Gemini's 503 "high demand", answers split into several parts, no upstream error details shown to users
+- **Costs are capped** — daily message limits per user or IP, input length limits
+- **Tested** — the coach, challenge picks and note analysis run against a mocked Gemini in CI
+
+### Technique classifier (scikit-learn, prototype)
+
+A separate FastAPI service predicts one of four goals (breathing, sleep, focus, relaxation) from a short text, stress level and time of day: TF-IDF + scaled and one-hot features → logistic regression. The API falls back to simple rules when the service is unavailable.
+
+**Status:** the service is deployed, but the model is a baseline trained on a handful of hand-written examples, so its predictions are not reliable yet and the main app flow does not depend on it. Next: a real labelled dataset, a proper evaluation, and a working retraining loop.
+
+---
+
 ## 🧪 Testing & CI
 
 ```bash
-# API — 27 integration tests (Jest + supertest + in-memory MongoDB)
+# API — 119 integration tests (Jest + supertest + in-memory MongoDB)
 cd api && npm test
 
-# Frontend — 36 unit tests (Vitest)
+# Frontend — 56 unit tests (Vitest)
 cd frontend && npm test
 ```
 
