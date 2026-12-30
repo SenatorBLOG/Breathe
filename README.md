@@ -42,7 +42,7 @@ flowchart LR
 
 - **Frontend** — React 18, TypeScript, Vite, Tailwind, framer-motion, i18next, Leaflet. Route-level code splitting + manual vendor chunks (initial JS ≈ 124 KB gzip).
 - **API** — Express on Fly.io: JWT auth, per-route rate limits, helmet, express-validator, timing-equalized login, enumeration-resistant registration.
-- **ML service** — Python FastAPI + scikit-learn on Render, an early prototype (see [AI & Machine Learning](#-ai--machine-learning)).
+- **ML service** — Python FastAPI + scikit-learn text classifier on Render (see [AI & Machine Learning](#-ai--machine-learning)).
 - **Data** — MongoDB Atlas via Mongoose.
 
 Key design decisions are documented as [ADRs in `docs/adr/`](docs/adr/).
@@ -68,11 +68,17 @@ What makes it safe to run in production:
 - **Costs are capped** — daily message limits per user or IP, input length limits
 - **Tested** — the coach, challenge picks and note analysis run against a mocked Gemini in CI
 
-### Technique classifier (scikit-learn, prototype)
+### Technique classifier (scikit-learn)
 
-A separate FastAPI service predicts one of four goals (breathing, sleep, focus, relaxation) from a short text, stress level and time of day: TF-IDF + scaled and one-hot features → logistic regression. The API falls back to simple rules when the service is unavailable.
+A separate FastAPI service reads a short phrase in English, Russian or Spanish ("can't sleep, racing thoughts") and picks one of four goals: breathing, sleep, focus or relaxation.
 
-**Status:** the service is deployed, but the model is a baseline trained on a handful of hand-written examples, so its predictions are not reliable yet and the main app flow does not depend on it. Next: a real labelled dataset, a proper evaluation, and a working retraining loop.
+- **Data** — 280 training and 88 test phrases, written for this project and kept apart ([`ml/data`](ml/data))
+- **Choosing the model** — four approaches compared by repeated cross-validation on the training set only. Character n-grams + logistic regression won (macro F1 0.70, word-based models about 0.56)
+- **Result on the held-out test set** — **70.5% accuracy, macro F1 0.70**; the first version scored 25%, the same as guessing. By language: EN 67.5%, RU 66.7%, ES 79.2% ([`metrics.json`](ml/metrics.json))
+- **Retraining** — adds what people wrote and chose. A new model goes live only if it does at least as well on the test set
+- **Fallback** — simple rules on stress level and time of day when there is no text or the service is down
+
+**Limits:** the phrases are synthetic, not real user messages, and the test set is small, so expect lower accuracy on real text. "Focus" is the weakest class (F1 0.55). The recommendation screen is not linked from the main app flow yet.
 
 ---
 

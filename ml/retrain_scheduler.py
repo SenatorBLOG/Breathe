@@ -24,7 +24,6 @@ logger = logging.getLogger(__name__)
 # Конфигурация
 DB_PATH = "user_sessions.db"
 MIN_SAMPLES = 50          # Минимум новых сэмплов для переобучения
-MIN_ACCURACY = 0.75       # Минимальная точность модели
 MAX_DAYS_WITHOUT_RETRAIN = 7  # Максимум дней без переобучения
 
 class RetrainScheduler:
@@ -37,22 +36,22 @@ class RetrainScheduler:
         cursor = self.conn.cursor()
         
         # Всего сэмплов
-        cursor.execute("SELECT COUNT(*) FROM sessions WHERE label IS NOT NULL")
+        cursor.execute("SELECT COUNT(*) FROM sessions WHERE user_choice IS NOT NULL")
         total_samples = cursor.fetchone()[0]
         
         # Новых сэмплов с момента последнего обучения
         cursor.execute("""
             SELECT COUNT(*) FROM sessions 
-            WHERE label IS NOT NULL 
+            WHERE user_choice IS NOT NULL 
             AND (used_for_training = FALSE OR used_for_training IS NULL)
         """)
         new_samples = cursor.fetchone()[0]
         
         # Распределение по классам
         cursor.execute("""
-            SELECT label, COUNT(*) FROM sessions 
-            WHERE label IS NOT NULL 
-            GROUP BY label
+            SELECT user_choice, COUNT(*) FROM sessions 
+            WHERE user_choice IS NOT NULL 
+            GROUP BY user_choice
         """)
         class_distribution = dict(cursor.fetchall())
         
@@ -103,35 +102,12 @@ class RetrainScheduler:
         logger.info("Starting retrain...")
         
         try:
-            # Импортируем функцию обучения
-            from train_incremental import train_full, load_data_from_db
-            
-            # Загружаем данные
-            df = load_data_from_db(self.db_path)
-            
-            # Обучаем
-            model = train_full(df)
-            
-            # Отмечаем сэмплы как использованные
-            cursor = self.conn.cursor()
-            cursor.execute("""
-                UPDATE sessions SET used_for_training = TRUE 
-                WHERE label IS NOT NULL AND used_for_training = FALSE
-            """)
-            
-            # Обновляем метаданные
-            version = f"v{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-            cursor.execute("""
-                UPDATE model_metadata 
-                SET last_train_time = ?, model_version = ?, samples_count = ?
-                WHERE id = 1
-            """, (datetime.now().isoformat(), version, len(df)))
-            
-            self.conn.commit()
-            
-            logger.info(f"Retrain completed. Model version: {version}")
-            return {"success": True, "version": version, "samples": len(df)}
-            
+            from train_incremental import retrain
+
+            result = retrain(self.db_path)
+            logger.info(f"Retrain finished: {result}")
+            return {"success": True, "version": result.get("version", "unchanged"), "samples": result["user_samples"]}
+
         except Exception as e:
             logger.error(f"Retrain failed: {e}")
             return {"success": False, "error": str(e)}

@@ -1,16 +1,16 @@
 # ml_api.py
 # Запускается командой: uvicorn ml_api:app --reload --port 8000
 
-from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi import FastAPI, Header, HTTPException, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from typing import Optional, List
-from datetime import datetime
+from pathlib import Path
+import hmac
 import joblib
-import pandas as pd
+import re
 import sqlite3
 import os
-import json
 import threading
 
 app = FastAPI(title="Meditation Recommender ML API")
@@ -27,9 +27,10 @@ app.add_middleware(
 # -------------------------
 # Конфигурация
 # -------------------------
-MODEL_PATH = "meditation_model_incremental.joblib"
-FALLBACK_MODEL_PATH = "meditation_model.joblib"
-DB_PATH = "user_sessions.db"
+HERE = Path(__file__).parent
+MODEL_PATH = Path(os.environ.get("ML_RETRAINED_MODEL_PATH", HERE / "meditation_model_retrained.joblib"))
+FALLBACK_MODEL_PATH = HERE / "meditation_model.joblib"
+DB_PATH = os.environ.get("ML_DB_PATH", str(HERE / "user_sessions.db"))
 
 # -------------------------
 # Загрузка модели
@@ -43,7 +44,7 @@ def load_model():
     with model_lock:
         if os.path.exists(MODEL_PATH):
             model = joblib.load(MODEL_PATH)
-            print(f"Loaded incremental model from {MODEL_PATH}")
+            print(f"Loaded retrained model from {MODEL_PATH}")
         elif os.path.exists(FALLBACK_MODEL_PATH):
             model = joblib.load(FALLBACK_MODEL_PATH)
             print(f"Loaded fallback model from {FALLBACK_MODEL_PATH}")
@@ -130,7 +131,7 @@ class PredictResponse(BaseModel):
     input: dict
     recommendation: str
     probabilities: dict
-    session_id: Optional[int] = None
+    source: str  # "model" или "rules"
 
 class SessionRequest(BaseModel):
     user_id: str
@@ -159,38 +160,48 @@ class StatsResponse(BaseModel):
     last_train_time: Optional[str]
 
 # -------------------------
+# Рекомендация без текста
+# -------------------------
+def has_words(text: str) -> bool:
+    """False, если человек ничего не написал. Сайт тогда присылает "stress level 5"."""
+    return bool(text.strip()) and not re.fullmatch(r"\s*stress level \d+\s*", text, re.IGNORECASE)
+
+def rule_probabilities(stress_level: float, time_of_day: str) -> dict:
+    """Стресс и время суток не входят в модель: размеченных данных с ними пока нет."""
+    if time_of_day == "night":
+        pick = "sleep"
+    elif stress_level >= 7:
+        pick = "breathing"
+    else:
+        pick = {"morning": "focus", "afternoon": "breathing"}.get(time_of_day, "relaxation")
+    return {label: 0.55 if label == pick else 0.15 for label in ("breathing", "focus", "relaxation", "sleep")}
+
+# -------------------------
 # Эндпоинты
 # -------------------------
 
 @app.post("/predict", response_model=PredictResponse)
 def predict(req: PredictRequest):
-    """Делает предсказание и сохраняет сессию."""
-    global model
-    
+    """Рекомендация по тексту, а без текста по правилам."""
     # Проверяем время суток
     valid_times = ["morning", "afternoon", "evening", "night"]
     time_of_day = req.time_of_day if req.time_of_day in valid_times else "evening"
-    
-    row = {
-        "text": req.text,
-        "stress_level": req.stress_level if req.stress_level is not None else 5.0,
-        "time_of_day": time_of_day
-    }
-    X = pd.DataFrame([row])
-    
-    with model_lock:
-        pred = model.predict(X)[0]
-        
-        probs = {}
-        if hasattr(model, "predict_proba"):
-            proba = model.predict_proba(X)[0]
-            classes = model.named_steps["clf"].classes_ if "clf" in model.named_steps else model.classes_
-            probs = {c: float(p) for c, p in zip(classes, proba)}
-    
+    stress_level = req.stress_level if req.stress_level is not None else 5.0
+
+    if has_words(req.text):
+        with model_lock:
+            proba = model.predict_proba([req.text])[0]
+            probs = {str(c): float(p) for c, p in zip(model.classes_, proba)}
+        source = "model"
+    else:
+        probs = rule_probabilities(stress_level, time_of_day)
+        source = "rules"
+
     return {
-        "input": row,
-        "recommendation": pred,
-        "probabilities": probs
+        "input": {"text": req.text, "stress_level": stress_level, "time_of_day": time_of_day},
+        "recommendation": max(probs, key=probs.get),
+        "probabilities": probs,
+        "source": source,
     }
 
 @app.post("/session")
@@ -285,40 +296,22 @@ def get_stats():
     }
 
 @app.post("/retrain")
-def trigger_retrain(background_tasks: BackgroundTasks):
-    """Запускает переобучение в фоне."""
+def trigger_retrain(background_tasks: BackgroundTasks, x_ml_token: str = Header("")):
+    """Запускает переобучение в фоне. Без ML_ADMIN_TOKEN на сервере выключено."""
+    token = os.environ.get("ML_ADMIN_TOKEN", "")
+    if not token or not hmac.compare_digest(x_ml_token.encode(), token.encode()):
+        raise HTTPException(status_code=403, detail="Forbidden")
     background_tasks.add_task(run_retrain_task)
     return {"status": "started", "message": "Retraining started in background"}
 
 def run_retrain_task():
     """Фоновая задача переобучения."""
+    from train_incremental import retrain
     try:
-        from train_incremental import train_full, load_data_from_db
-        
-        df = load_data_from_db(DB_PATH)
-        new_model = train_full(df, MODEL_PATH)
-        
-        # Перезагружаем модель
-        load_model()
-        
-        # Отмечаем сэмплы как использованные
-        conn = sqlite3.connect(DB_PATH)
-        cursor = conn.cursor()
-        cursor.execute("UPDATE sessions SET used_for_training = TRUE WHERE used_for_training = FALSE")
-        
-        # Обновляем метаданные
-        version = f"v{datetime.now().strftime('%Y%m%d_%H%M%S')}"
-        cursor.execute("""
-            UPDATE model_metadata 
-            SET last_train_time = ?, model_version = ?, samples_count = ?
-            WHERE id = 1
-        """, (datetime.now().isoformat(), version, len(df)))
-        
-        conn.commit()
-        conn.close()
-        
-        print(f"Retrain completed. New version: {version}")
-        
+        result = retrain(DB_PATH, MODEL_PATH)
+        print("Retrain:", result)
+        if result["promoted"]:
+            load_model()
     except Exception as e:
         print(f"Retrain failed: {e}")
 
@@ -334,6 +327,5 @@ def health():
     return {
         "status": "ok",
         "model_loaded": model is not None,
-        "model_version": result[0] if result else "unknown",
-        "db_path": DB_PATH
+        "model_version": result[0] if result else "unknown"
     }

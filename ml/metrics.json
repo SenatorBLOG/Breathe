@@ -1,0 +1,20 @@
+{
+  "train_size": 280,
+  "test_size": 88,
+  "cv_f1_macro": {
+    "always the same answer": 0.1,
+    "words + naive Bayes": 0.566,
+    "words + logistic regression": 0.56,
+    "characters + logistic regression": 0.695,
+    "words and characters + logistic regression": 0.654
+  },
+  "test": {
+    "accuracy": 0.705,
+    "f1_macro": 0.7,
+    "accuracy_by_language": {
+      "en": 0.675,
+      "es": 0.792,
+      "ru": 0.667
+    }
+  }
+}

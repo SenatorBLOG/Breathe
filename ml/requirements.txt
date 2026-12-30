@@ -1,5 +1,6 @@
 fastapi
 uvicorn
-scikit-learn
+# Pinned: a saved model must be loaded by the same scikit-learn that wrote it
+scikit-learn==1.7.2
 pandas
 joblib

@@ -1,0 +1,281 @@
+text,lang,label
+I'm having a panic attack right now,en,breathing
+My heart is racing and I can't calm down,en,breathing
+I feel anxious and my chest is tight,en,breathing
+Short of breath from stress,en,breathing
+I'm very nervous before my presentation,en,breathing
+My hands are shaking before the interview,en,breathing
+Sudden wave of anxiety at work,en,breathing
+I feel like I can't get enough air,en,breathing
+Overwhelmed and close to panicking,en,breathing
+So stressed that I'm breathing fast,en,breathing
+"Feeling anxious and stressed, need to calm down",en,breathing
+I have stage fright and go on in ten minutes,en,breathing
+Terrified of flying and we are about to take off,en,breathing
+I just had an argument and my heart is pounding,en,breathing
+Anxiety is hitting me hard today,en,breathing
+I'm hyperventilating,en,breathing
+My stomach is in knots from worry,en,breathing
+"Scared and jittery, need something quick",en,breathing
+I had bad news and I'm in shock,en,breathing
+Stress level is through the roof,en,breathing
+I get nervous in crowds and need to steady myself,en,breathing
+Too much coffee and now I feel panicky,en,breathing
+I'm freaking out about the exam results,en,breathing
+Chest tightness from anxiety,en,breathing
+I feel dread and my pulse is high,en,breathing
+I'm about to cry from stress,en,breathing
+"Angry and shaking, I need to cool off fast",en,breathing
+Waiting at the dentist and I'm really scared,en,breathing
+Everything feels urgent and I can't catch my breath,en,breathing
+Help me through this anxious moment,en,breathing
+I can't sleep at night,en,sleep
+Tired but can't fall asleep,en,sleep
+Insomnia again,en,sleep
+My mind is racing in bed,en,sleep
+I keep waking up at 3 am,en,sleep
+Need help falling asleep,en,sleep
+I want to sleep better tonight,en,sleep
+Lying awake for hours,en,sleep
+"Feeling tired, want to fall asleep and rest",en,sleep
+I'm exhausted but still awake,en,sleep
+"Bedtime, help me drift off",en,sleep
+Jet lag is ruining my nights,en,sleep
+I woke up from a nightmare and can't get back to sleep,en,sleep
+I toss and turn every night,en,sleep
+Getting ready for bed,en,sleep
+I need deep rest tonight,en,sleep
+Thoughts keep me up at night,en,sleep
+I slept only four hours,en,sleep
+I go to bed late and can't switch off,en,sleep
+I want a bedtime routine,en,sleep
+My sleep schedule is broken,en,sleep
+"Can't nod off, it is already 2 am",en,sleep
+I worry about tomorrow when I lie down,en,sleep
+"Light sleeper, I wake up at every noise",en,sleep
+"Restless night, need to doze off",en,sleep
+I want to fall asleep faster,en,sleep
+Something calm before sleep,en,sleep
+I dread going to bed because I never sleep,en,sleep
+Night shift is over and I need to sleep in the daytime,en,sleep
+Please help me get some sleep,en,sleep
+I need to focus on studying,en,focus
+Can't concentrate on my work,en,focus
+I'm distracted all the time,en,focus
+Need to concentrate and clear my mind,en,focus
+I have an exam and need to study,en,focus
+My mind keeps wandering while I read,en,focus
+Want to boost energy and feel more alert,en,focus
+I feel sluggish this morning,en,focus
+"Brain fog, can't think clearly",en,focus
+I need energy for the afternoon,en,focus
+Procrastinating and can't get started,en,focus
+Preparing for a deep work session,en,focus
+I have to finish a report and lose attention,en,focus
+"Wake me up, I feel sleepy at my desk",en,focus
+I need clarity before an important decision,en,focus
+Long coding session ahead,en,focus
+I keep checking my phone instead of working,en,focus
+Low energy after lunch,en,focus
+I want to be sharp for the meeting,en,focus
+Help me get in the zone,en,focus
+I need motivation to start the day,en,focus
+Hard to pay attention in class,en,focus
+I want to be productive today,en,focus
+Reset my attention between tasks,en,focus
+I feel lazy and unfocused,en,focus
+"Too many tabs open in my head, I need to concentrate",en,focus
+Morning boost before work,en,focus
+I want to stay alert while learning,en,focus
+Writing my thesis and I can't stay on task,en,focus
+Get my brain going,en,focus
+I want to relax after a long day,en,relaxation
+My shoulders are tense,en,relaxation
+Need to unwind after work,en,relaxation
+My muscles are tight and sore,en,relaxation
+I want to let go of tension,en,relaxation
+Just need some quiet time,en,relaxation
+I have a headache after too much screen time,en,relaxation
+I want to slow down,en,relaxation
+"Feeling worn out from the week, I want to chill",en,relaxation
+"Weekend evening, I want something soothing",en,relaxation
+My back is stiff from sitting,en,relaxation
+"Mild stress after work, want to decompress",en,relaxation
+I want to feel peaceful,en,relaxation
+"Irritated by the kids, need a break",en,relaxation
+I need a moment for myself,en,relaxation
+Want to meditate and feel better,en,relaxation
+My jaw is clenched all day,en,relaxation
+I'd like to enjoy a calm evening,en,relaxation
+Release tension in my neck,en,relaxation
+Feeling a bit down and want some comfort,en,relaxation
+I want to take it easy,en,relaxation
+Resting on the sofa after a busy day,en,relaxation
+I need a gentle break from everything,en,relaxation
+Loosen up my body after training,en,relaxation
+"Grumpy and tense, I want to soften",en,relaxation
+I had a hard week and want to recover,en,relaxation
+"I'd love a slow, gentle session",en,relaxation
+Help me switch off from work,en,relaxation
+I want to be kinder to myself today,en,relaxation
+I feel tense but nothing urgent,en,relaxation
+У меня паническая атака,ru,breathing
+"Сердце колотится, не могу успокоиться",ru,breathing
+Мне тревожно и давит в груди,ru,breathing
+Не хватает воздуха от стресса,ru,breathing
+Очень волнуюсь перед выступлением,ru,breathing
+Руки дрожат перед собеседованием,ru,breathing
+Накрыла тревога на работе,ru,breathing
+Я на грани паники,ru,breathing
+"Сильный стресс, дышу часто",ru,breathing
+"Боюсь лететь, сейчас взлетаем",ru,breathing
+"Поругался с начальником, меня трясёт",ru,breathing
+"Мне страшно, нужно быстро прийти в себя",ru,breathing
+"Нервничаю перед экзаменом, пульс зашкаливает",ru,breathing
+Ком в горле от волнения,ru,breathing
+Приступ тревоги прямо сейчас,ru,breathing
+Я в панике из-за результатов анализов,ru,breathing
+Очень нервничаю в толпе,ru,breathing
+Задыхаюсь от волнения,ru,breathing
+"Получил плохие новости, не могу отдышаться",ru,breathing
+Помоги справиться с тревогой сейчас,ru,breathing
+Не могу уснуть,ru,sleep
+Опять бессонница,ru,sleep
+Мысли не дают спать,ru,sleep
+Просыпаюсь в три часа ночи,ru,sleep
+Хочу быстрее засыпать,ru,sleep
+Лежу в кровати уже два часа без сна,ru,sleep
+"Устал, но сон не идёт",ru,sleep
+Плохо сплю последнюю неделю,ru,sleep
+Помоги заснуть,ru,sleep
+"Ложусь спать, нужно что-то спокойное",ru,sleep
+Сбился режим сна,ru,sleep
+"Приснился кошмар, не могу снова заснуть",ru,sleep
+Ворочаюсь всю ночь,ru,sleep
+Спал всего четыре часа,ru,sleep
+Хочу выспаться,ru,sleep
+Ночью в голове крутятся дела,ru,sleep
+Поздно ложусь и не могу отключиться,ru,sleep
+"Чутко сплю, просыпаюсь от шума",ru,sleep
+Готовлюсь ко сну,ru,sleep
+Хочу глубокий сон сегодня ночью,ru,sleep
+Не могу сосредоточиться на работе,ru,focus
+Нужно готовиться к экзамену,ru,focus
+Постоянно отвлекаюсь,ru,focus
+Нужна концентрация для учёбы,ru,focus
+Хочу взбодриться с утра,ru,focus
+Нет энергии после обеда,ru,focus
+"Туман в голове, плохо соображаю",ru,focus
+Отвлекаюсь на телефон вместо работы,ru,focus
+"Нужно дописать диплом, не могу собраться",ru,focus
+Хочу быть продуктивным сегодня,ru,focus
+"Прокрастинирую, не могу начать",ru,focus
+Впереди долгая работа над кодом,ru,focus
+Трудно удерживать внимание на лекции,ru,focus
+"Клонит в сон за рабочим столом, нужно взбодриться",ru,focus
+Нужна ясность перед важным решением,ru,focus
+Хочу зарядиться энергией,ru,focus
+Настроиться на работу,ru,focus
+Рассеянное внимание весь день,ru,focus
+Перечитываю один абзац пять раз,ru,focus
+Нужно включить мозг перед встречей,ru,focus
+Хочу расслабиться после работы,ru,relaxation
+Плечи напряжены,ru,relaxation
+"Устал за неделю, хочу отдохнуть",ru,relaxation
+Мышцы забиты после тренировки,ru,relaxation
+Хочу снять напряжение,ru,relaxation
+Нужна передышка от всего,ru,relaxation
+Болит голова от экрана,ru,relaxation
+Хочу спокойный вечер,ru,relaxation
+Спина затекла от сидения,ru,relaxation
+Хочу побыть в тишине,ru,relaxation
+"Раздражён, хочу смягчиться",ru,relaxation
+Нужно выдохнуть после тяжёлого дня,ru,relaxation
+Хочу помедитировать и почувствовать себя лучше,ru,relaxation
+Напряжение в шее,ru,relaxation
+"Немного грустно, хочется уюта",ru,relaxation
+Хочу замедлиться,ru,relaxation
+Хочу переключиться с работы на отдых,ru,relaxation
+Хочу мягкую спокойную практику,ru,relaxation
+Нужна минутка для себя,ru,relaxation
+"Сижу на диване, хочу просто отдохнуть",ru,relaxation
+Tengo un ataque de pánico,es,breathing
+El corazón me late muy rápido,es,breathing
+Siento ansiedad y presión en el pecho,es,breathing
+Me falta el aire por el estrés,es,breathing
+Estoy muy nervioso antes de la presentación,es,breathing
+Me tiemblan las manos antes de la entrevista,es,breathing
+Me dio ansiedad en el trabajo,es,breathing
+Estoy a punto de entrar en pánico,es,breathing
+"Mucho estrés, respiro muy rápido",es,breathing
+Tengo miedo a volar y vamos a despegar,es,breathing
+Discutí con mi jefe y estoy temblando,es,breathing
+"Tengo miedo, necesito calmarme ya",es,breathing
+"Nervios antes del examen, tengo el pulso alto",es,breathing
+Un nudo en la garganta por los nervios,es,breathing
+Crisis de ansiedad ahora mismo,es,breathing
+Recibí malas noticias y no puedo respirar bien,es,breathing
+Me agobio entre tanta gente,es,breathing
+Siento angustia y no puedo parar,es,breathing
+Estoy hiperventilando,es,breathing
+Ayúdame con esta ansiedad,es,breathing
+No puedo dormir,es,sleep
+Otra vez insomnio,es,sleep
+Los pensamientos no me dejan dormir,es,sleep
+Me despierto a las tres de la madrugada,es,sleep
+Quiero dormirme más rápido,es,sleep
+Llevo dos horas despierto en la cama,es,sleep
+Estoy cansado pero no me duermo,es,sleep
+Duermo mal desde hace una semana,es,sleep
+Ayúdame a conciliar el sueño,es,sleep
+"Me voy a la cama, quiero algo tranquilo",es,sleep
+Tengo el horario de sueño cambiado,es,sleep
+Tuve una pesadilla y no logro volver a dormir,es,sleep
+Doy vueltas toda la noche,es,sleep
+Dormí solo cuatro horas,es,sleep
+Quiero descansar bien esta noche,es,sleep
+Por la noche no dejo de pensar en mañana,es,sleep
+Me acuesto tarde y no desconecto,es,sleep
+Me despierta cualquier ruido,es,sleep
+Preparándome para dormir,es,sleep
+Quiero un sueño profundo,es,sleep
+No puedo concentrarme en el trabajo,es,focus
+Tengo que estudiar para un examen,es,focus
+Me distraigo todo el tiempo,es,focus
+Necesito concentración para estudiar,es,focus
+Quiero más energía por la mañana,es,focus
+Estoy sin energía después de comer,es,focus
+Tengo la mente nublada,es,focus
+Miro el móvil en vez de trabajar,es,focus
+Tengo que terminar la tesis y no avanzo,es,focus
+Quiero ser productivo hoy,es,focus
+Procrastino y no logro empezar,es,focus
+Me espera una larga sesión de código,es,focus
+Me cuesta prestar atención en clase,es,focus
+"Me da sueño en la oficina, necesito activarme",es,focus
+Necesito claridad antes de una decisión importante,es,focus
+Quiero sentirme más despierto y alerta,es,focus
+Ponerme en marcha para trabajar,es,focus
+Leo el mismo párrafo cinco veces,es,focus
+Quiero estar atento en la reunión,es,focus
+Necesito motivación para empezar el día,es,focus
+Quiero relajarme después del trabajo,es,relaxation
+Tengo los hombros tensos,es,relaxation
+Estoy agotado de la semana y quiero descansar,es,relaxation
+Tengo los músculos cargados después de entrenar,es,relaxation
+Quiero soltar la tensión,es,relaxation
+Necesito un respiro de todo,es,relaxation
+Me duele la cabeza por la pantalla,es,relaxation
+Quiero una tarde tranquila,es,relaxation
+Tengo la espalda rígida de estar sentado,es,relaxation
+Quiero un rato de silencio,es,relaxation
+Estoy irritable y quiero suavizarme,es,relaxation
+Necesito desconectar tras un día duro,es,relaxation
+Quiero meditar y sentirme mejor,es,relaxation
+Tensión en el cuello,es,relaxation
+Estoy un poco triste y quiero algo reconfortante,es,relaxation
+Quiero bajar el ritmo,es,relaxation
+Necesito un momento para mí,es,relaxation
+Una práctica suave y lenta,es,relaxation
+En el sofá después de un día largo,es,relaxation
+Quiero aflojar el cuerpo,es,relaxation

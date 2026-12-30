@@ -8,7 +8,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     text TEXT NOT NULL,              -- Описание состояния пользователя
     stress_level REAL,              -- Уровень стресса 1-10
     time_of_day TEXT,               -- morning/afternoon/evening/night
-    label TEXT,                     -- Выбор пользователя: breathing/sleep/focus/relaxation
+    recommended_label TEXT,         -- Что рекомендовала модель
+    user_choice TEXT,               -- Выбор пользователя: breathing/sleep/focus/relaxation
     duration INTEGER,               -- Длительность сессии в секундах
     rating INTEGER,                 -- Оценка 1-5
     timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,

@@ -31,6 +31,20 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  ml:
+    name: ML tests (scikit-learn)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ml
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt pytest httpx
+      - run: python -m pytest -q
+
   frontend:
     name: Frontend tests + build
     runs-on: ubuntu-latest
