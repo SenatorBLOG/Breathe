@@ -1959,5 +1959,10 @@
     "title": "Something went wrong",
     "text": "An unexpected error occurred. Your breathing data is safe. Refresh the page or tap below to return home.",
     "home": "Return home"
+  },
+  "instagram": {
+    "title": "Breathe on Instagram",
+    "desc": "Short breathing exercises you can follow right in the feed.",
+    "open": "Open Instagram"
   }
 }

@@ -12,6 +12,7 @@ import { useThemeStyles } from '../hooks/useThemeStyles';
 import PageSEO from '../components/PageSEO';
 
 import AdSlot from '../components/AdSlot';
+import InstagramCard from '../components/InstagramCard';
 
 // ─── Quick link card ──────────────────────────────────────────────────────────
 function QuickCard({ icon, title, desc, to, label }: {
@@ -318,6 +319,8 @@ export default function SupportPage() {
               label={t('support.quickLinks.communityLabelMobile')}
             />
           </div>
+
+          <InstagramCard className="mt-6" />
         </main>
 
         <div className="max-w-4xl mx-auto w-full px-4 sm:px-6 pb-8">

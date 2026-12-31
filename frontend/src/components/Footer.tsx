@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { FaInstagram, FaGithub, FaEnvelope } from "react-icons/fa";
+import { INSTAGRAM_URL } from "../config/social";
 import { useTranslation } from "react-i18next";
 import { useTheme, THEME_META } from "../contexts/ThemeContext";
 import { useThemeStyles } from "../hooks/useThemeStyles";
@@ -127,7 +128,7 @@ export default function Footer() {
             {/* Social */}
             <div className="flex items-center gap-4 mt-3">
               <a
-                href="https://instagram.com/breatheonline.app/"
+                href={INSTAGRAM_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={t("footer.instagram")}
@@ -185,7 +186,7 @@ export default function Footer() {
             </Link>
 
             <div className="flex gap-4">
-              <a href="https://instagram.com/breatheonline.app/" target="_blank" rel="noopener noreferrer" aria-label={t("footer.instagram")} style={{ color: ts.textMuted }}><FaInstagram size={14} /></a>
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label={t("footer.instagram")} style={{ color: ts.textMuted }}><FaInstagram size={14} /></a>
               <a href="https://github.com/SenatorBLOG/" target="_blank" rel="noopener noreferrer" aria-label={t("footer.github")} style={{ color: ts.textMuted }}><FaGithub size={14} /></a>
               <a href="mailto:support@breatheonline.app" aria-label={t("footer.emailSupport")} style={{ color: ts.textMuted }}><FaEnvelope size={14} /></a>
             </div>

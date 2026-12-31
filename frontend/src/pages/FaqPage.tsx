@@ -75,6 +75,7 @@ function AccordionItem({ item, index }: { item: FAQItem; index: number }) {
 
 // ─── Ad slot ──────────────────────────────────────────────────────────────────
 import AdSlot from '../components/AdSlot';
+import InstagramCard from '../components/InstagramCard';
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function FAQPage() {
@@ -275,6 +276,7 @@ export default function FAQPage() {
                     </Link>
                   </div>
                 </div>
+                <InstagramCard />
               </div>
             </div>
           )}

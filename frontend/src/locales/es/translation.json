@@ -1977,5 +1977,10 @@
     "title": "Algo ha salido mal",
     "text": "Se ha producido un error inesperado. Tus datos están a salvo. Actualiza la página o vuelve al inicio.",
     "home": "Volver al inicio"
+  },
+  "instagram": {
+    "title": "Breathe en Instagram",
+    "desc": "Ejercicios de respiración cortos que puedes seguir en el propio feed.",
+    "open": "Abrir Instagram"
   }
 }
