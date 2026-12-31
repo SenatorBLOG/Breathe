@@ -1,4 +1,5 @@
 // src/components/NewsletterWidget.tsx
+import { serverError } from '../utils/serverError';
 import React, { useState } from 'react';
 import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
@@ -15,13 +16,13 @@ export default function NewsletterWidget() {
     if (!email.includes('@')) return;
     setStatus('loading');
     try {
-      const { data } = await api.post('/newsletter/subscribe', { email });
+      await api.post('/newsletter/subscribe', { email });
       setStatus('success');
-      setMessage(data.message ?? 'Subscribed!');
+      setMessage(t('footer.newsletter.success'));
       setEmail('');
-    } catch (err: any) {
+    } catch (err) {
       setStatus('error');
-      setMessage(err.response?.data?.error ?? 'Something went wrong');
+      setMessage(serverError(err, t('errors.generic')));
       setTimeout(() => setStatus('idle'), 3000);
     }
   };

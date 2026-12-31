@@ -5,10 +5,11 @@ import api from '../api';
 
 export type Theme = 'night' | 'day' | 'nature';
 
-export const THEME_META: Record<Theme, { icon: React.ReactNode; label: string }> = {
-  night:  { icon: <Moon size={16} color="#818CF8" />, label: 'Ocean' },
-  day:    { icon: <Sun size={16} color="#FACC15" />, label: 'Celestial' },
-  nature: { icon: <Leaf size={16} color="#4ADE80" />, label: 'Nature' },
+// Names are in the locale files under theme.<id>.
+export const THEME_META: Record<Theme, { icon: React.ReactNode }> = {
+  night:  { icon: <Moon size={16} color="#818CF8" /> },
+  day:    { icon: <Sun size={16} color="#FACC15" /> },
+  nature: { icon: <Leaf size={16} color="#4ADE80" /> },
 };
 
 const CYCLE: Theme[] = ['night', 'day', 'nature'];

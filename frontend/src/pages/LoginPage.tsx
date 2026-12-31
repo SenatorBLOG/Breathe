@@ -1,4 +1,5 @@
 // src/pages/LoginPage.tsx
+import { serverError } from '../utils/serverError';
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -40,10 +41,10 @@ function LoginPageInner() {
   const [loading, setLoading] = useState(false);
 
   const RESULT_TO_PRESET: Record<string, { inhale: number; hold: number; exhale: number; pause: number; name: string }> = {
-    'stress':      { inhale: 4, hold: 7, exhale: 8, pause: 1, name: '4-7-8 Breathing' },
-    'shallow':     { inhale: 4, hold: 0, exhale: 6, pause: 2, name: 'Belly Breathing' },
-    'natural':     { inhale: 5, hold: 0, exhale: 5, pause: 1, name: 'Coherent Breathing' },
-    'stress-calc': { inhale: 4, hold: 4, exhale: 4, pause: 4, name: 'Box Breathing' },
+    'stress':      { inhale: 4, hold: 7, exhale: 8, pause: 1, name: t('progressPage.technique.4-7-8') },
+    'shallow':     { inhale: 4, hold: 0, exhale: 6, pause: 2, name: t('progressPage.technique.belly') },
+    'natural':     { inhale: 5, hold: 0, exhale: 5, pause: 1, name: t('progressPage.technique.coherent') },
+    'stress-calc': { inhale: 4, hold: 4, exhale: 4, pause: 4, name: t('progressPage.technique.box') },
   };
 
   const redirectAfterAuth = () => {
@@ -90,7 +91,7 @@ function LoginPageInner() {
       api.get('/auth/me').then(r => syncGoalFromProfile(r.data)).catch(() => {});
       redirectAfterAuth();
     } catch (err: any) {
-      const msg = err.response?.data?.error || t('auth.invalidCredentials');
+      const msg = serverError(err, t('errors.generic'));
       setError(msg);
       toast.error(msg);
     } finally {

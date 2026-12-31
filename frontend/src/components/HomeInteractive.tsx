@@ -285,7 +285,7 @@ function StressSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
             </Link>
           </div>
         ) : (
-          <BlurredPlan lines={planLines} ts={ts} />
+          <BlurredPlan lines={planLines} ts={ts} unlockLabel={t('homeQuiz.unlockPlan')} />
         )}
 
         {!isAuthenticated && (

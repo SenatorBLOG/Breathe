@@ -1,4 +1,5 @@
 // src/pages/NewSessionPage.tsx
+import { serverError } from '../utils/serverError';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getMlDefaults } from '../utils/mlDefaults';
@@ -293,7 +294,7 @@ export default function NewSessionPage() {
       toast.success(t('sessions.toastSaved'));
       navigate('/sessions');
     } catch (err: any) {
-      setError(err.response?.data?.error || t('sessions.toastFailedSave'));
+      setError(serverError(err, t('sessions.toastFailedSave')));
     } finally {
       setLoading(false);
     }

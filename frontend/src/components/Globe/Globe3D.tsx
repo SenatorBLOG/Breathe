@@ -8,6 +8,7 @@
  *
  * Same contract as the 2D MapView so GlobePage can swap them freely.
  */
+import i18n from '../../i18n';
 import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import Globe, { GlobeMethods } from 'react-globe.gl';
 import * as THREE from 'three';
@@ -241,7 +242,7 @@ export default function Globe3D({
     <div
       ref={wrapRef}
       style={{ position: 'absolute', inset: 0, cursor: addPinMode ? 'crosshair' : 'grab' }}
-      aria-label="3D meditation globe"
+      aria-label={i18n.t('globe.label3d')}
     >
       {size.w > 0 && (
         <Globe

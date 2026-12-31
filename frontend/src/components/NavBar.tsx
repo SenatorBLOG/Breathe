@@ -165,9 +165,9 @@ export default function NavBar() {
           <button onClick={toggleTheme}
             className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors t-caption"
             style={{ color: ts.textMuted, border: `1px solid ${ts.border}` }}
-            title={t('common.switchTheme', { current: THEME_META[theme].label })}>
+            title={t('common.switchTheme', { current: t(`theme.${theme}`) })}>
             <span className="t-body">{THEME_META[theme].icon}</span>
-            <span className="t-caption">{THEME_META[theme].label}</span>
+            <span className="t-caption">{t(`theme.${theme}`)}</span>
           </button>
 
           {/* Language switcher — desktop only */}
@@ -278,7 +278,7 @@ export default function NavBar() {
                   className="flex items-center gap-2 px-3 py-2 rounded-xl t-body transition-colors"
                   style={{ color: ts.textMuted, border: `1px solid ${ts.border}` }}>
                   <span>{THEME_META[theme].icon}</span>
-                  <span className="t-caption">{THEME_META[theme].label}</span>
+                  <span className="t-caption">{t(`theme.${theme}`)}</span>
                 </button>
                 <div className="flex gap-1">
                   {LANGS.map(l => (

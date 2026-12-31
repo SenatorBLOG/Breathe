@@ -1,4 +1,5 @@
 // src/pages/SupportPage.tsx
+import { serverError } from '../utils/serverError';
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import NavBar from '../components/NavBar';
@@ -88,7 +89,7 @@ export default function SupportPage() {
       await api.post('/support', { name, email, category, message });
       setSent(true);
     } catch (e: any) {
-      setError(e?.response?.data?.error ?? 'Something went wrong. Please try again.');
+      setError(serverError(e, t('errors.generic')));
     } finally {
       setSending(false);
     }

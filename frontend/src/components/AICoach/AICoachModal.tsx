@@ -6,6 +6,7 @@
 //     improvise on suicide/self-harm content.
 //  2) First-use consent disclosing that messages are sent to Google Gemini.
 //  3) Visible wellness-not-medical disclaimer at all times.
+import { serverError } from '../../utils/serverError';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { X, Send, Sparkles, ChevronRight, RotateCcw, ShieldAlert, Info } from 'lucide-react';
@@ -239,8 +240,7 @@ export default function AICoachModal({ onClose }: { onClose: () => void }) {
       if (err?.response?.status === 429) {
         setLimit(err.response.data);
       } else {
-        const errMsg = err?.response?.data?.error
-          ?? t('coach.errorGeneric', "Sorry, I couldn't respond just now. Try again in a moment?");
+        const errMsg = serverError(err, t('coach.errorGeneric', "Sorry, I couldn't respond just now. Try again in a moment?"));
         setMessages(prev => [...prev, {
           id: Date.now() + '_e',
           role: 'coach',

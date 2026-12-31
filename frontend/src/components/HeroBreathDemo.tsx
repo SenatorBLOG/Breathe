@@ -132,7 +132,7 @@ export default function HeroBreathDemo() {
 
       <Link
         to="/breathing"
-        state={{ coachPreset: BELLY_PRESET, coachPresetName: 'Belly Breathing' }}
+        state={{ coachPreset: BELLY_PRESET, coachPresetName: t('progressPage.technique.belly') }}
         className="px-8 py-3 rounded-full t-body font-medium text-white transition-all hover:scale-105"
         style={{ background: ts.btnGradient, boxShadow: ts.btnShadow }}
       >

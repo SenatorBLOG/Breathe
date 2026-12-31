@@ -52,7 +52,9 @@
     "getStarted": "Get Started",
     "signOut": "Sign out",
     "profile": "Profile",
-    "explore": "Explore"
+    "explore": "Explore",
+    "onlineMeditation": "Online meditation",
+    "skip": "Skip to main content"
   },
   "explore": {
     "tabs": {
@@ -196,7 +198,7 @@
     "title": "Community",
     "subtitle": "Share your journey with fellow meditators",
     "seoTitle": "Breathing Community — Share Your Journey",
-    "seoDescription": "Join thousands of people sharing their breathwork journey. Read posts, share experiences, and stay motivated with the Breathe community.",
+    "seoDescription": "Read what people share about their breathwork practice, ask questions, and post your own experience in the Breathe community.",
     "postH1": "Community post",
     "brand": "Breathe · Community",
     "commentCount": "{{count}} comments",
@@ -262,7 +264,26 @@
     "joinConversation": "Join the conversation",
     "goToCommunity": "Go to Community",
     "failedLoadPosts": "Failed to load posts",
-    "postDeleted": "Post deleted"
+    "postDeleted": "Post deleted",
+    "activeThisWeek": "active this week",
+    "shareExperience": "Share your experience",
+    "emptyTitle": "The community is just getting started",
+    "emptyText": "Share a breathing tip, a session reflection, or just say hello. Your post could be the spark that gets the conversation going.",
+    "emptyCta": "Write the first post",
+    "emptyHint": "Be the first to share — it takes 30 seconds",
+    "members_one": "practitioner",
+    "members_other": "practitioners",
+    "stories_one": "story",
+    "stories_other": "stories",
+    "joinTitle": "Join the community",
+    "joinBody": "You need an account to post, comment, and like. It's free and takes 30 seconds.",
+    "maybeLater": "Maybe later",
+    "posting": "Posting…",
+    "publish": "Publish",
+    "backToCommunity": "Back to community",
+    "postNotFound": "This post was not found or has been deleted.",
+    "relatedPosts": "Related posts",
+    "postSeoDescription": "Read this breathwork community post on Breathe."
   },
   "globe": {
     "seoTitle": "Breathe Together — Global Meditation Community Map",
@@ -341,7 +362,20 @@
     },
     "hide": "Hide",
     "spots": "Spots",
-    "clickToPin": "Click anywhere on the map to pin your meditation spot 📍"
+    "clickToPin": "Click anywhere on the map to pin your meditation spot 📍",
+    "to2d": "Switch to 2D map",
+    "to3d": "Switch to 3D globe",
+    "label3d": "3D meditation globe",
+    "countLine": "Spots: {{spots}} · Countries: {{countries}}",
+    "filters": {
+      "all": "All",
+      "box": "Box",
+      "wim-hof": "Wim Hof",
+      "coherent": "Coherent",
+      "belly": "Belly",
+      "alternate": "Alt. Nostril",
+      "other": "Other"
+    }
   },
   "sessions": {
     "title": "My Sessions",
@@ -590,7 +624,110 @@
     "questionCount_one": "{{count}} question",
     "questionCount_other": "{{count}} questions",
     "searchResults_one": "1 result for \"{{term}}\"",
-    "searchResults_other": "{{count}} results for \"{{term}}\""
+    "searchResults_other": "{{count}} results for \"{{term}}\"",
+    "categories": {
+      "basics": {
+        "label": "Getting Started",
+        "items": [
+          {
+            "q": "What is Breathe?",
+            "a": "Breathe is a guided breathing and meditation app. You follow an animated orb that expands and contracts — inhaling when it grows, exhaling when it shrinks. No prior experience needed."
+          },
+          {
+            "q": "Do I need to create an account?",
+            "a": "No. You can use the breathing sessions completely free without an account. With an account, Breathe saves your sessions and streaks, shows which technique and time of day help you most, and lets you post in the community."
+          },
+          {
+            "q": "How long should my first session be?",
+            "a": "Start with 3–5 minutes. Even 2 minutes of controlled breathing creates a measurable shift in your nervous system. Build up gradually — most users settle into 10–15 minute daily sessions after a week."
+          },
+          {
+            "q": "What time of day is best for breathing exercises?",
+            "a": "Morning sessions set a calm baseline for the day. Evening sessions help you wind down. The \"best\" time is simply when you can be consistent — even a lunch break works great."
+          }
+        ]
+      },
+      "techniques": {
+        "label": "Breathing Techniques",
+        "items": [
+          {
+            "q": "What is Box Breathing (4-4-4-4)?",
+            "a": "Box Breathing involves inhaling for 4 seconds, holding for 4, exhaling for 4, and holding again for 4. It is used by Navy SEALs and athletes to regain focus under pressure. Excellent for stress and pre-performance anxiety."
+          },
+          {
+            "q": "What is 4-7-8 breathing and why does it help sleep?",
+            "a": "You inhale for 4 seconds, hold for 7, then exhale slowly for 8. The extended exhale activates your parasympathetic nervous system — lowering heart rate and cortisol. Most people feel drowsy within 2–3 cycles."
+          },
+          {
+            "q": "What is the Wim Hof Method?",
+            "a": "The Wim Hof technique uses 30 deep power breaths followed by a breath retention (holding on empty). This temporarily floods your body with oxygen and adrenaline, creating an energised, alert state. Not recommended before driving or in water."
+          },
+          {
+            "q": "What is Coherent Breathing (5.5 BPM)?",
+            "a": "Breathing at around 5.5 breaths per minute — roughly 5.5 seconds in, 5.5 seconds out — synchronises your heart rate variability (HRV) to its resonant frequency. This is associated with reduced anxiety, improved mood, and better cardiovascular health."
+          },
+          {
+            "q": "Can I create a custom pattern?",
+            "a": "Yes. On the breathing page, drag the phase bars to set your own inhale, hold, exhale, and hold-out durations anywhere from 1 to 10 seconds each. Your custom pattern is used for the session immediately."
+          }
+        ]
+      },
+      "science": {
+        "label": "The Science",
+        "items": [
+          {
+            "q": "Why does slow breathing reduce stress?",
+            "a": "Slow, controlled exhales stimulate the vagus nerve, which directly signals your brain to reduce the stress response. Your heart rate drops, cortisol decreases, and prefrontal cortex activity increases — making you calmer and clearer."
+          },
+          {
+            "q": "What is heart rate variability (HRV)?",
+            "a": "HRV is the variation in time between heartbeats. Higher HRV generally indicates a more resilient, adaptable nervous system. Breathing exercises — especially coherent breathing — are one of the most effective ways to improve HRV over time."
+          },
+          {
+            "q": "How many sessions does it take to feel a difference?",
+            "a": "Most people notice a shift in their anxiety levels after 5–7 consistent sessions. Structural benefits to HRV and baseline calm typically appear after 3–4 weeks of daily practice."
+          }
+        ]
+      },
+      "account": {
+        "label": "Account & Sessions",
+        "items": [
+          {
+            "q": "How are my sessions saved?",
+            "a": "When you are signed in, a session is saved as soon as you end it or leave the page. After 3 or more cycles you can also rate your mood, add feelings tags and write a note."
+          },
+          {
+            "q": "What does the mood tracking do?",
+            "a": "After a session you can rate your mood before and after. The Progress page then shows which technique and which time of day lift your mood most."
+          },
+          {
+            "q": "Can I delete my session history?",
+            "a": "Yes. On the Sessions page you can delete individual sessions or clear all history. Deleted sessions cannot be recovered."
+          },
+          {
+            "q": "How do I delete my account?",
+            "a": "Open your profile, scroll to Data & Account and choose Delete Account. This permanently removes all your data, including sessions, mood ratings and community posts. It cannot be undone."
+          }
+        ]
+      },
+      "community": {
+        "label": "Community",
+        "items": [
+          {
+            "q": "Who can read community posts?",
+            "a": "Everyone — you do not need an account to read posts and comments. Creating an account is only required to write posts, leave comments, or like content."
+          },
+          {
+            "q": "What can I post in the community?",
+            "a": "Share your experiences, ask questions about techniques, celebrate streaks and milestones, or post tips you have discovered. Keep it supportive and on-topic."
+          },
+          {
+            "q": "How do I report inappropriate content?",
+            "a": "Click the flag icon on any post to report it. Reported posts are reviewed manually. We aim to act on reports within 24 hours."
+          }
+        ]
+      }
+    }
   },
   "support": {
     "title": "We're here to help",
@@ -667,7 +804,7 @@
     "yourSessions": "Your sessions",
     "areWaiting": "are waiting.",
     "namePlaceholder": "Alex",
-    "passwordHint": "Min. 6 characters",
+    "passwordHint": "Min. 8 characters",
     "emailPlaceholder": "you@example.com",
     "mindfulApp": "Mindful breathing app",
     "streakAlive": "Your streak is still alive",
@@ -716,7 +853,8 @@
     "newsletter": {
       "title": "Weekly Calm",
       "desc": "Get one mindfulness tip delivered every Sunday.",
-      "placeholder": "your@email.com"
+      "placeholder": "your@email.com",
+      "success": "Subscribed! Check your inbox."
     },
     "terms": "Terms"
   },
@@ -899,7 +1037,20 @@
     "healthConnectSub": "Android app · synced {{when}} · sleep · HRV · heart rate · steps",
     "unitCm": "cm",
     "unitKg": "kg",
-    "unitYears": "years"
+    "unitYears": "years",
+    "changePhoto": "Change photo",
+    "never": "never",
+    "synced": "Synced: {{when}} · {{data}}",
+    "fitbitData": "sleep, HRV, heart rate",
+    "googleFitData": "sleep, heart rate",
+    "fitbitAbout": "Wearable: sleep stages, HRV, heart rate",
+    "googleFitAbout": "Android and Wear OS: sleep duration, heart rate",
+    "sleepGoal": "8h goal",
+    "sleepGood": "Good ≥7h",
+    "sleepFair": "Fair ≥6h",
+    "sleepPoor": "Poor <6h",
+    "nightsRecorded_one": "{{count}} night recorded",
+    "nightsRecorded_other": "{{count}} nights recorded"
   },
   "moodGrid": {
     "breakdownTitle": "Mood breakdown · all sessions",
@@ -1040,7 +1191,8 @@
     "openProfileMenu": "Open profile menu",
     "switchTheme": "Switch theme (current: {{current}})",
     "switchLanguage": "Switch language (current: {{current}})",
-    "toggleMenu": "Toggle menu"
+    "toggleMenu": "Toggle menu",
+    "notifications": "Notifications"
   },
   "home": {
     "exploreMindfulness": "Explore Mindfulness",
@@ -1105,7 +1257,15 @@
       "cta": "Start a full session"
     },
     "viewAllGuides": "All guides →",
-    "browseLibrary": "Browse the full guide library — 34 free guides"
+    "browseLibrary": "Browse the full guide library — 34 free guides",
+    "meditateOnline": "New to meditation? Meditate online — free, no app",
+    "tags": {
+      "guide": "Guide",
+      "science": "Science",
+      "practice": "Practice",
+      "track": "Track",
+      "community": "Community"
+    }
   },
   "journal": {
     "eyebrow": "Breathe · Emotional Journal",
@@ -1342,7 +1502,10 @@
       "relaxation": "Relaxation",
       "chillout": "Chill Out",
       "lounge": "Lounge"
-    }
+    },
+    "attribution": "Tracks by independent artists via",
+    "viewOnJamendo": "View “{{name}}” on Jamendo (CC license)",
+    "minimise": "Minimise"
   },
   "homeQuiz": {
     "questionOf": "Question {{current}} of {{total}}",
@@ -1541,7 +1704,15 @@
     "subtitle": "You're not alone. Free, confidential support is available 24/7.",
     "text": "If you or someone you know is in immediate danger, please call emergency services now.",
     "disclaimer": "Breathe is a wellness app, not a crisis service. Please reach out to the resources above.",
-    "website": "Website"
+    "website": "Website",
+    "regions": {
+      "us": "US / Canada",
+      "uk": "UK / Ireland",
+      "eu": "EU",
+      "ru": "Russia",
+      "es": "Spain",
+      "world": "Worldwide"
+    }
   },
   "progressPage": {
     "greeting": {
@@ -1727,5 +1898,66 @@
       "title": "Open the site and just start",
       "text": "Your week, your streak and a technique for right now."
     }
+  },
+  "theme": {
+    "night": "Ocean",
+    "day": "Celestial",
+    "nature": "Nature"
+  },
+  "house": {
+    "about": "About Breathe",
+    "tagline": "Free guided breathing & meditation",
+    "builder": "Built by {{name}}",
+    "role": "Full-stack developer · open to work",
+    "portfolio": "Portfolio"
+  },
+  "heart": {
+    "title": "Live heart rate",
+    "bpm": "bpm",
+    "ms": "ms",
+    "idle": "Bluetooth, not connected",
+    "connecting": "Connecting…",
+    "connected": "Live over Bluetooth",
+    "disconnected": "Disconnected",
+    "unsupported": "Web Bluetooth not supported",
+    "error": "Couldn't connect. Try again.",
+    "connect": "Connect",
+    "disconnect": "Disconnect",
+    "connectShort": "Connect HR",
+    "noBluetooth": "No Bluetooth",
+    "average": "Average",
+    "min": "Min",
+    "max": "Max",
+    "noContact": "No skin contact. Make sure the device sits on your wrist.",
+    "browsers": "Web Bluetooth needs Chrome or Edge on a computer or Android. Safari and Firefox do not support it.",
+    "compatible": "Compatible devices",
+    "devices": {
+      "apple": "Apple Watch (via iPhone companion app)",
+      "straps": "Polar H10, Wahoo Tickr, Garmin straps",
+      "ble": "Most Bluetooth LE heart rate monitors",
+      "wear": "Wear OS devices with HR broadcast enabled"
+    },
+    "zones": {
+      "rest": "Resting",
+      "light": "Light",
+      "moderate": "Moderate",
+      "hard": "Elevated",
+      "max": "High"
+    }
+  },
+  "errors": {
+    "tooMany": "Too many attempts. Please wait a few minutes and try again.",
+    "email": "Please enter a valid email address.",
+    "password": "The password needs at least 8 characters.",
+    "alreadyJoined": "You have already joined this challenge.",
+    "alreadyCheckedIn": "You have already checked in today.",
+    "messageShort": "Please write at least 10 characters.",
+    "messageLong": "The message is too long (5000 characters at most).",
+    "generic": "Something went wrong. Please try again."
+  },
+  "crash": {
+    "title": "Something went wrong",
+    "text": "An unexpected error occurred. Your breathing data is safe. Refresh the page or tap below to return home.",
+    "home": "Return home"
   }
 }

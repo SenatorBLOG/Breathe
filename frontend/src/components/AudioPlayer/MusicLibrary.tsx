@@ -242,7 +242,7 @@ export function MusicLibrary() {
               <h1 className="text-2xl sm:text-3xl font-light" style={{ color: ts.textPrimary }}>{t('music.title')}</h1>
               {/* Creative Commons attribution required by Jamendo's licensing terms */}
               <p className="t-label mt-1.5" style={{ color: ts.textDim }}>
-                {t('music.attribution', 'Tracks by independent artists via')}{' '}
+                {t('music.attribution')}{' '}
                 <a
                   href="https://www.jamendo.com"
                   target="_blank"

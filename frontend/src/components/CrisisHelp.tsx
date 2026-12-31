@@ -21,12 +21,12 @@ interface Helpline {
 }
 
 const HELPLINES: Helpline[] = [
-  { region: 'US / Canada', name: '988 Suicide & Crisis Lifeline', phone: '988',           text: '988',         url: 'https://988lifeline.org' },
-  { region: 'UK / Ireland', name: 'Samaritans',                    phone: '116 123',                            url: 'https://www.samaritans.org' },
-  { region: 'EU',          name: 'European Emergency Number',      phone: '112',                                url: 'https://112.eu' },
-  { region: 'Russia',      name: 'Телефон доверия (МЧС)',          phone: '8 800 2000 122',                     url: 'https://telefon-doveria.ru' },
-  { region: 'Spain',       name: 'Teléfono de la Esperanza',       phone: '717 003 717',                        url: 'https://telefonodelaesperanza.org' },
-  { region: 'Worldwide',   name: 'Befrienders Worldwide',                                                       url: 'https://www.befrienders.org' },
+  { region: 'us', name: '988 Suicide & Crisis Lifeline', phone: '988',           text: '988',         url: 'https://988lifeline.org' },
+  { region: 'uk', name: 'Samaritans',                    phone: '116 123',                            url: 'https://www.samaritans.org' },
+  { region: 'eu',          name: 'European Emergency Number',      phone: '112',                                url: 'https://112.eu' },
+  { region: 'ru',      name: 'Телефон доверия (МЧС)',          phone: '8 800 2000 122',                     url: 'https://telefon-doveria.ru' },
+  { region: 'es',       name: 'Teléfono de la Esperanza',       phone: '717 003 717',                        url: 'https://telefonodelaesperanza.org' },
+  { region: 'world',   name: 'Befrienders Worldwide',                                                       url: 'https://www.befrienders.org' },
 ];
 
 interface Props {
@@ -86,7 +86,7 @@ export default function CrisisHelp({ onClose }: Props) {
               style={{ background: ts.pageBg, borderColor: ts.border }}
             >
               <div className="flex items-center gap-2">
-                <span className="t-label uppercase tracking-widest" style={{ color: ts.textDim }}>{h.region}</span>
+                <span className="t-label uppercase tracking-widest" style={{ color: ts.textDim }}>{t(`crisis.regions.${h.region}`)}</span>
               </div>
               <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{h.name}</p>
               <div className="flex flex-wrap gap-2 mt-1">

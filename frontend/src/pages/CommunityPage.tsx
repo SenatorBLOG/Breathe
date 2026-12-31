@@ -1,4 +1,5 @@
 // src/pages/CommunityPage.tsx
+import { timeAgo } from '../utils/timeAgo';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
@@ -91,16 +92,6 @@ interface Comment {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1)  return 'just now';
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
-}
-
 function initials(a: Author) {
   const s = a.name || a.username || '?';
   return s.slice(0, 2).toUpperCase();
@@ -178,6 +169,7 @@ import AdSlot from '../components/AdSlot';
 
 // ─── Login nudge ──────────────────────────────────────────────────────────────
 function LoginNudge({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation();
   const ts = useThemeStyles();
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center p-4"
@@ -195,27 +187,27 @@ function LoginNudge({ onClose }: { onClose: () => void }) {
         </div>
         <div>
           <p className="t-body font-medium mb-1" style={{ color: ts.textSecondary }}>
-            Join the community
+            {t('community.joinTitle')}
           </p>
           <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>
-            You need an account to post, comment, and like. It's free and takes 30 seconds.
+            {t('community.joinBody')}
           </p>
         </div>
         <div className="flex flex-col gap-2 w-full">
-          <Link to="/register" className="w-full py-2.5 rounded-xl t-body text-white font-medium text-center transition-all hover:shadow-[0_0_20px_rgba(58,130,247,0.4)]"
+          <Link to="/signup" className="w-full py-2.5 rounded-xl t-body text-white font-medium text-center transition-all hover:shadow-[0_0_20px_rgba(58,130,247,0.4)]"
             style={{ background: ts.btnGradient }}>
-            Create account
+            {t('auth.signUp')}
           </Link>
           <Link to="/login" className="w-full py-2.5 rounded-xl t-body text-center transition-all"
             style={{
               color: ts.textSecondary,
               border: `1px solid ${ts.border}`,
             }}>
-            Sign in
+            {t('auth.signIn')}
           </Link>
         </div>
         <button onClick={onClose} className="t-caption transition-colors" style={{ color: ts.textMuted }}>
-          Maybe later
+          {t('community.maybeLater')}
         </button>
       </div>
     </div>
@@ -689,7 +681,7 @@ function CreatePostModal({ onClose, onCreated }: { onClose: () => void; onCreate
             <button onClick={submit} disabled={sending || !text.trim()}
               className="px-6 py-2.5 rounded-xl t-caption text-white font-medium tracking-wide transition-all hover:shadow-[0_0_20px_rgba(58,130,247,0.4)] hover:scale-105 active:scale-95 disabled:opacity-40"
               style={{ background: ts.btnGradient }}>
-              {sending ? 'Posting…' : 'Publish ✓'}
+              {sending ? t('community.posting') : t('community.publish')}
             </button>
           </div>
         </div>
@@ -863,21 +855,20 @@ export default function CommunityPage() {
                   <span className="text-5xl">🌊</span>
                   <div className="flex flex-col gap-2">
                     <p className="t-subheading font-semibold" style={{ color: ts.textPrimary }}>
-                      The community is just getting started
+                      {t('community.emptyTitle')}
                     </p>
                     <p className="t-body" style={{ color: ts.textMuted }}>
-                      Share a breathing tip, a session reflection, or just say hello.
-                      Your post could be the spark that gets the conversation going.
+                      {t('community.emptyText')}
                     </p>
                   </div>
                   <div className="flex flex-col gap-2 items-center w-full">
                     <button onClick={handleCreate}
                       className="w-full px-6 py-2.5 rounded-full t-body text-white font-medium transition-all hover:shadow-[0_0_20px_rgba(58,130,247,0.4)]"
                       style={{ background: ts.btnGradient }}>
-                      ✍️ Write the first post
+                      ✍️ {t('community.emptyCta')}
                     </button>
                     <p className="t-caption" style={{ color: ts.textDim }}>
-                      Be the first to share — it takes 30 seconds
+                      {t('community.emptyHint')}
                     </p>
                   </div>
                 </div>
@@ -894,7 +885,7 @@ export default function CommunityPage() {
                     <button onClick={() => setPage(p => p + 1)} disabled={loading}
                       className="self-center px-6 py-2.5 rounded-full t-caption transition-all disabled:opacity-40 mt-2"
                       style={{ color: ts.textSecondary, border: `1px solid ${ts.border}` }}>
-                      {loading ? 'Loading…' : 'Load more'}
+                      {loading ? t('common.loading') : t('community.loadMore')}
                     </button>
                   )}
                 </div>

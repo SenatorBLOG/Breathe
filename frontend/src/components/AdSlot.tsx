@@ -4,6 +4,7 @@
 //   - real AdSense configured  -> renders a Google AdSense <ins> unit.
 //   - otherwise (or house=true) -> renders the first-party "built by" house card.
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Github, Linkedin, ArrowUpRight } from 'lucide-react';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { ADS_ENABLED } from '../config/features';
@@ -25,6 +26,7 @@ interface AdSlotProps {
 
 export default function AdSlot({ className = '', tall = false, house = false }: AdSlotProps) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   const sizeCls = className || (tall ? 'h-40 sm:h-48' : 'h-20 sm:h-24');
   const showRealAd = ADS_ENABLED && !house && adsenseReady;
 
@@ -57,19 +59,19 @@ export default function AdSlot({ className = '', tall = false, house = false }: 
 
   // First-party house card: neutral brand strip by default, richer maker card
   // on a slot marked `house`.
-  const heading = house ? HOUSE_AD.builderName : HOUSE_AD.title;
-  const sub = house ? HOUSE_AD.builderTagline : HOUSE_AD.tagline;
+  const heading = house ? t('house.builder', { name: HOUSE_AD.builderName }) : HOUSE_AD.title;
+  const sub = t(house ? 'house.role' : 'house.tagline');
   const links = [
     HOUSE_AD.github && { href: HOUSE_AD.github, label: 'GitHub', Icon: Github },
     house && HOUSE_AD.linkedin && { href: HOUSE_AD.linkedin, label: 'LinkedIn', Icon: Linkedin },
-    house && HOUSE_AD.portfolio && { href: HOUSE_AD.portfolio, label: 'Portfolio', Icon: ArrowUpRight },
+    house && HOUSE_AD.portfolio && { href: HOUSE_AD.portfolio, label: t('house.portfolio'), Icon: ArrowUpRight },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof Github }[];
 
   return (
     <div
       className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl px-4 ${sizeCls}`}
       style={{ border: `1px solid ${ts.border}`, backgroundColor: `${ts.cardBg}80` }}
-      aria-label="About Breathe"
+      aria-label={t('house.about')}
     >
       <span className="t-caption font-medium" style={{ color: ts.textPrimary }}>
         {heading}

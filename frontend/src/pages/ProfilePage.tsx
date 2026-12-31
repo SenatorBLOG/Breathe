@@ -1,7 +1,10 @@
 // src/pages/ProfilePage.tsx
+import { timeAgo } from '../utils/timeAgo';
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import i18n from '../i18n';
+import { formatMinutes } from '../utils/sessionStats';
 import NavBar from '../components/NavBar';
 import ThemeBackground from '../components/ThemeBackground';
 import Footer from '../components/Footer';
@@ -81,18 +84,7 @@ const PROVIDER_META = {
 function fmt(iso: string, locale?: string) {
   return new Date(iso).toLocaleDateString(locale ?? (typeof navigator !== 'undefined' ? navigator.language : 'en-US'), { month: 'short', day: 'numeric' });
 }
-function timeAgo(iso: string) {
-  const m = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
-}
-function fmtDur(mins: number) {
-  const h = Math.floor(mins / 60);
-  const m = mins % 60;
-  return m > 0 ? `${h}h ${m}m` : `${h}h`;
-}
+const fmtDur = (mins: number) => formatMinutes(mins, i18n.t('charts.h'), i18n.t('charts.m'));
 
 // ─── Small UI components ──────────────────────────────────────────────────────
 function Section({ label, children }: { label: string; children: React.ReactNode }) {
@@ -169,6 +161,7 @@ function PillButton({ active, ts, onClick, children }: {
 
 // ─── Sleep bar chart (7 days) ─────────────────────────────────────────────────
 function SleepBars({ days }: { days: SleepDay[] }) {
+  const { t } = useTranslation();
   const ts = useThemeStyles();
   const shown    = days.slice(-7);
   const GOAL_MIN = 480;
@@ -184,7 +177,7 @@ function SleepBars({ days }: { days: SleepDay[] }) {
   return (
     <div className="flex flex-col gap-2">
       <div className="flex justify-between t-caption" style={{ color: ts.textMuted }}>
-        <span>{shown.length} night{shown.length !== 1 ? 's' : ''} recorded</span>
+        <span>{t('profile.nightsRecorded', { count: shown.length })}</span>
         <span>{fmt(shown[0].date)} – {fmt(shown[shown.length - 1].date)}</span>
       </div>
       <div style={{ position: 'relative', height: 88 }}>
@@ -195,7 +188,7 @@ function SleepBars({ days }: { days: SleepDay[] }) {
           borderTop: '1px dashed rgba(255,255,255,0.15)',
           zIndex: 0,
         }}>
-          <span style={{ position: 'absolute', right: 0, top: -12, fontSize: 10, color: ts.textMuted }}>8h goal</span>
+          <span style={{ position: 'absolute', right: 0, top: -12, fontSize: 10, color: ts.textMuted }}>{t('profile.sleepGoal')}</span>
         </div>
         <div className="flex items-end gap-1 absolute bottom-4 left-0 right-0" style={{ height: 72 }}>
           {shown.map((d, i) => {
@@ -221,9 +214,9 @@ function SleepBars({ days }: { days: SleepDay[] }) {
       </div>
       <div className="flex gap-3">
         {[
-          { color: ts.accent,  label: 'Good  ≥7h' },
-          { color: '#FFD97D',  label: 'Fair  ≥6h' },
-          { color: '#FF8A8A',  label: 'Poor  <6h' },
+          { color: ts.accent,  label: t('profile.sleepGood') },
+          { color: '#FFD97D',  label: t('profile.sleepFair') },
+          { color: '#FF8A8A',  label: t('profile.sleepPoor') },
         ].map(({ color, label }) => (
           <div key={label} className="flex items-center gap-1.5 t-caption" style={{ color: ts.textSecondary }}>
             <div style={{ width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
@@ -620,7 +613,7 @@ export default function ProfilePage() {
               <button
                 onClick={() => fileRef.current?.click()}
                 className="relative w-20 h-20 rounded-full overflow-hidden group"
-                title="Change photo"
+                title={t('profile.changePhoto')}
               >
                 {loadingProfile ? (
                   <div className="w-full h-full animate-pulse" style={{ background: ts.cardBgHover }} />
@@ -1000,7 +993,7 @@ export default function ProfilePage() {
                           <p className="t-label" style={{ color: ts.textMuted }}>HRV</p>
                         </div>
                         <p className="t-subheading font-semibold tabular-nums" style={{ color: avgHRV7 ? ts.textPrimary : ts.textDim }}>
-                          {avgHRV7 ? `${avgHRV7} ms` : '—'}
+                          {avgHRV7 ? `${avgHRV7} ${t('heart.ms')}` : '—'}
                         </p>
                         <p className="t-label" style={{ color: ts.textDim }}>
                           {avgHRV7 ? (avgHRV7 >= 60 ? t('profile.great') : avgHRV7 >= 40 ? t('profile.good') : t('profile.low')) : t('profile.noData')}
@@ -1012,7 +1005,7 @@ export default function ProfilePage() {
                           <p className="t-label" style={{ color: ts.textMuted }}>Resting HR</p>
                         </div>
                         <p className="t-subheading font-semibold tabular-nums" style={{ color: restingHR ? ts.textPrimary : ts.textDim }}>
-                          {restingHR ? `${restingHR} bpm` : '—'}
+                          {restingHR ? `${restingHR} ${t('heart.bpm')}` : '—'}
                         </p>
                         <p className="t-label" style={{ color: ts.textDim }}>
                           {restingHR ? (restingHR < 60 ? t('profile.excellent') : restingHR < 70 ? t('profile.good') : t('profile.average')) : t('profile.noData')}
@@ -1048,7 +1041,7 @@ export default function ProfilePage() {
                       <SourceRow
                         icon={<Heart size={16} color="#4ADE80" />} label="Fitbit" color="#4AE8A0"
                         connected={!!fitbit?.connected}
-                        sublabel={fitbit?.connected ? `Synced ${fitbit.lastSyncAt ? timeAgo(fitbit.lastSyncAt) : 'never'} · sleep · HRV · HR` : 'Wearable — sleep stages, HRV, heart rate'}
+                        sublabel={fitbit?.connected ? t('profile.synced', { when: fitbit.lastSyncAt ? timeAgo(fitbit.lastSyncAt) : t('profile.never'), data: t('profile.fitbitData') }) : t('profile.fitbitAbout')}
                         onAction={fitbit?.connected ? () => disconnect('fitbit') : () => connect('fitbit')}
                         actionLabel={fitbit?.connected ? t('profile.disconnect') : t('profile.connect')}
                       >
@@ -1060,7 +1053,7 @@ export default function ProfilePage() {
                           return avg || hrvAvg ? (
                             <div className="flex gap-2 flex-wrap">
                               {avg    && <StatPill icon={<Moon size={11} />}     label={t('profile.avgSleep')} value={fmtDur(avg)}    color="#7AC4FF" />}
-                              {hrvAvg && <StatPill icon={<Activity size={11} />} label={t('profile.avgHRV')}   value={`${hrvAvg} ms`} color="#4A9EFF" />}
+                              {hrvAvg && <StatPill icon={<Activity size={11} />} label={t('profile.avgHRV')}   value={`${hrvAvg} ${t('heart.ms')}`} color="#4A9EFF" />}
                             </div>
                           ) : null;
                         })()}
@@ -1070,7 +1063,7 @@ export default function ProfilePage() {
                       <SourceRow
                         icon={<Activity size={16} color="#4A9EFF" />} label="Google Fit" color="#4A9EFF"
                         connected={!!googleFit?.connected}
-                        sublabel={googleFit?.connected ? `Synced ${googleFit.lastSyncAt ? timeAgo(googleFit.lastSyncAt) : 'never'} · sleep · HR` : 'Android / Wear OS — sleep duration, heart rate'}
+                        sublabel={googleFit?.connected ? t('profile.synced', { when: googleFit.lastSyncAt ? timeAgo(googleFit.lastSyncAt) : t('profile.never'), data: t('profile.googleFitData') }) : t('profile.googleFitAbout')}
                         onAction={googleFit?.connected ? () => disconnect('google_fit') : () => connect('google-fit')}
                         actionLabel={googleFit?.connected ? t('profile.disconnect') : t('profile.connect')}
                       >
@@ -1102,7 +1095,7 @@ export default function ProfilePage() {
                             return avg || hrvAvg ? (
                               <div className="flex gap-2 flex-wrap">
                                 {avg    && <StatPill icon={<Moon size={11} />}     label={t('profile.avgSleep')} value={fmtDur(avg)}    color="#7AC4FF" />}
-                                {hrvAvg && <StatPill icon={<Activity size={11} />} label={t('profile.avgHRV')}   value={`${hrvAvg} ms`} color="#4A9EFF" />}
+                                {hrvAvg && <StatPill icon={<Activity size={11} />} label={t('profile.avgHRV')}   value={`${hrvAvg} ${t('heart.ms')}`} color="#4A9EFF" />}
                               </div>
                             ) : null;
                           })()}

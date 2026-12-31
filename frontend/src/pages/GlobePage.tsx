@@ -2,6 +2,7 @@
  * GlobePage — "Breathe Together" global meditation community map.
  * Uses Leaflet.js (CartoDB dark basemap, no API key required).
  */
+import { serverError } from '../utils/serverError';
 import { useState, useEffect, useCallback, useContext } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -118,7 +119,7 @@ export default function GlobePage() {
       setStats(prev => prev ? { ...prev, totalPins: prev.totalPins + 1 } : prev);
       toast.success(t('globe.pinned'));
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { error?: string } } })?.response?.data?.error ?? t('globe.failedAddPin');
+      const msg = serverError(err, t('globe.failedAddPin'));
       toast.error(msg);
     }
   }, []);
@@ -178,7 +179,7 @@ export default function GlobePage() {
               fontWeight:   400,
               marginLeft:   2,
             }}>
-              {stats.totalPins} spots · {stats.countries} countries
+              {t('globe.countLine', { spots: stats.totalPins, countries: stats.countries })}
             </span>
           )}
         </div>
@@ -193,7 +194,7 @@ export default function GlobePage() {
           <motion.button
             whileTap={{ scale: 0.94 }}
             onClick={() => switchView(!view3d)}
-            aria-label={view3d ? 'Switch to 2D map' : 'Switch to 3D globe'}
+            aria-label={t(view3d ? 'globe.to2d' : 'globe.to3d')}
             style={{
               padding:      '7px 14px',
               borderRadius: 20,

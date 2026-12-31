@@ -29,15 +29,14 @@ export const adsenseReady = ADSENSE_CLIENT !== '' && ADSENSE_SLOT !== '';
  *     strip (title + tagline + GitHub) — understated, fine to repeat per page.
  *   - A slot marked `house`: the richer "maker" card (builderName + builderTagline
  *     + every link set below) — use this on ONE prominent slot as a recruiter hook.
+ * Taglines are in the locale files under house.*.
  * Only links with a non-empty URL render, so it is safe to leave some blank.
  */
 export const HOUSE_AD = {
   // Neutral brand strip (the everywhere fallback).
   title: 'Breathe',
-  tagline: 'Free guided breathing & meditation',
   // Richer maker card (only the slot marked `house`).
-  builderName: 'Built by Mikhail Senatorov',
-  builderTagline: 'Full-stack developer · open to work',
+  builderName: 'Mikhail Senatorov',
   github: 'https://github.com/SenatorBLOG/Breathe',
   linkedin: 'https://www.linkedin.com/in/mikhail-senatorov-79224a241',
   portfolio: 'https://mikhail-senatorov.vercel.app',

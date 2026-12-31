@@ -1,4 +1,5 @@
 // src/pages/ChallengesPage.tsx
+import { serverError } from '../utils/serverError';
 import React, { useEffect, useState, useContext } from 'react';
 import NavBar from '../components/NavBar';
 import ThemeBackground from '../components/ThemeBackground';
@@ -341,7 +342,7 @@ export default function ChallengesPage() {
       await load();
       setActiveTab('my');
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('challenges.failedJoin'));
+      toast.error(serverError(err, t('challenges.failedJoin')));
     } finally {
       setJoining(null);
     }
@@ -358,7 +359,7 @@ export default function ChallengesPage() {
       }
       await load();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('challenges.failedCheckin'));
+      toast.error(serverError(err, t('challenges.failedCheckin')));
     } finally {
       setCheckingIn(null);
     }

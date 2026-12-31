@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
@@ -76,11 +77,10 @@ export default class ErrorBoundary extends Component<Props, State> {
           }}
         />
         <h1 style={{ fontSize: 22, fontWeight: 300, color: '#fff', margin: 0 }}>
-          Something went wrong
+          {i18n.t('crash.title')}
         </h1>
         <p style={{ fontSize: 14, color: '#4A7AAA', maxWidth: 360, lineHeight: 1.6, margin: 0 }}>
-          An unexpected error occurred. Your breathing data is safe — refresh the
-          page or tap below to return home.
+          {i18n.t('crash.text')}
         </p>
         <button
           onClick={this.handleReset}
@@ -97,7 +97,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             letterSpacing: '0.05em',
           }}
         >
-          ← Back to Home
+          ← {i18n.t('crash.home')}
         </button>
         {import.meta.env.DEV && this.state.error && (
           <pre

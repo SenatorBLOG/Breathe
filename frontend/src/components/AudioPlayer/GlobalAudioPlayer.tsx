@@ -1,4 +1,5 @@
 // components/AudioPlayer/GlobalAudioPlayer.tsx
+import { useTranslation } from 'react-i18next';
 import { useRef, useEffect, useState, useCallback } from "react";
 import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, Download, X, Music2 } from "lucide-react";
 import { useMusic } from "../contexts/MusicContext";
@@ -119,6 +120,7 @@ function VolumeControl({ volume, muted, onVolume, onMute }: {
 // ─── Player ───────────────────────────────────────────────────────────────────
 export function GlobalAudioPlayer() {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   const {
     currentTrack, isPlaying, volume, isMuted,
     togglePlayPause, nextTrack, previousTrack,
@@ -332,14 +334,14 @@ export function GlobalAudioPlayer() {
                     href={`https://www.jamendo.com/track/${currentTrack.id}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`View ${currentTrack.name} on Jamendo`}
+                    aria-label={t('music.viewOnJamendo', { name: currentTrack.name })}
                     className="transition-colors p-1.5 flex items-center"
                     style={{ color: ts.textMuted }}
-                    title="View on Jamendo (CC license)"
+                    title={t('music.viewOnJamendo', { name: currentTrack.name })}
                   >
                     <Download size={13} />
                   </a>
-                  <button onClick={() => setVisible(false)} className="transition-colors p-1.5 ml-1" style={{ color: ts.textMuted }} title="Minimise">
+                  <button onClick={() => setVisible(false)} className="transition-colors p-1.5 ml-1" style={{ color: ts.textMuted }} title={t('music.minimise')} aria-label={t('music.minimise')}>
                     <X size={13} />
                   </button>
                 </div>

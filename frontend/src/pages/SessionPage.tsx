@@ -60,11 +60,6 @@ function moodEmoji(v: number) {
   if (v <= 2) return "😞"; if (v <= 4) return "😐"; if (v <= 6) return "🙂"; if (v <= 8) return "😊"; return "🌟";
 }
 
-const TECHNIQUE_LABELS: Record<string, string> = {
-  'box-breathing': 'Box Breathing', '4-7-8': '4-7-8 Breathing',
-  'wim-hof': 'Wim Hof Method', 'coherent': 'Coherent Breathing',
-  'belly': 'Belly Breathing', 'morning-ritual': 'Morning Ritual',
-};
 const TECHNIQUE_LINKS: Record<string, string> = {
   'box-breathing': '/breathing/box-breathing', '4-7-8': '/breathing/4-7-8',
   'wim-hof': '/breathing/wim-hof', 'coherent': '/breathing',
@@ -160,7 +155,9 @@ function JournalEntryCard({ session }: { session: Session }) {
             <div className="flex items-center justify-between">
               <p className="t-caption" style={{ color: ts.textMuted }}>
                 {t('sessions.card.try')} <span className="font-medium" style={{ color: ts.textSecondary }}>
-                  {TECHNIQUE_LABELS[nlp.suggestedTechnique] ?? nlp.suggestedTechnique}
+                  {normalizeTechnique(nlp.suggestedTechnique)
+                    ? t(`progressPage.technique.${normalizeTechnique(nlp.suggestedTechnique)}`)
+                    : nlp.suggestedTechnique}
                 </span>
               </p>
               <Link to={TECHNIQUE_LINKS[nlp.suggestedTechnique] ?? '/breathing'}

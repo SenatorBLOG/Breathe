@@ -360,12 +360,12 @@ export default function HomePage() {
                   </Link>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 reveal-stagger">
-                  <ContentCard icon={<Waves size={20} color="#38BDF8" />}    tag="Guide"     title={t('home.contentCards.sleepTitle')}     desc={t('home.contentCards.sleepDesc')}      href="/sleep/breathwork-for-deep-sleep" />
-                  <ContentCard icon={<Zap size={20} color="#FACC15" />}      tag="Science"   title={t('home.contentCards.scienceTitle')}   desc={t('home.contentCards.scienceDesc')}    href="/science/slow-breathing" />
-                  <ContentCard icon={<Activity size={20} color="#F87171" />} tag="Science"   title={t('home.contentCards.fightTitle')}     desc={t('home.contentCards.fightDesc')}      href="/science/fight-or-flight" />
-                  <ContentCard icon={<Wind size={20} color="#A78BFA" />}     tag="Practice"  title={t('home.contentCards.morningTitle')}   desc={t('home.contentCards.morningDesc')}    href="/breathing/morning-ritual" />
-                  <ContentCard icon={<BarChart2 size={20} color="#4A9EFF" />} tag="Track"    title={t('home.contentCards.progressTitle')}  desc={t('home.contentCards.progressDesc')}   href="/sessions" />
-                  <ContentCard icon={<Globe size={20} color="#4ADE80" />}    tag="Community" title={t('home.contentCards.communityTitle')} desc={t('home.contentCards.communityDesc')}  href="/community" />
+                  <ContentCard icon={<Waves size={20} color="#38BDF8" />}    tag={t('home.tags.guide')}     title={t('home.contentCards.sleepTitle')}     desc={t('home.contentCards.sleepDesc')}      href="/sleep/breathwork-for-deep-sleep" />
+                  <ContentCard icon={<Zap size={20} color="#FACC15" />}      tag={t('home.tags.science')}   title={t('home.contentCards.scienceTitle')}   desc={t('home.contentCards.scienceDesc')}    href="/science/slow-breathing" />
+                  <ContentCard icon={<Activity size={20} color="#F87171" />} tag={t('home.tags.science')}   title={t('home.contentCards.fightTitle')}     desc={t('home.contentCards.fightDesc')}      href="/science/fight-or-flight" />
+                  <ContentCard icon={<Wind size={20} color="#A78BFA" />}     tag={t('home.tags.practice')}  title={t('home.contentCards.morningTitle')}   desc={t('home.contentCards.morningDesc')}    href="/breathing/morning-ritual" />
+                  <ContentCard icon={<BarChart2 size={20} color="#4A9EFF" />} tag={t('home.tags.track')}    title={t('home.contentCards.progressTitle')}  desc={t('home.contentCards.progressDesc')}   href="/sessions" />
+                  <ContentCard icon={<Globe size={20} color="#4ADE80" />}    tag={t('home.tags.community')} title={t('home.contentCards.communityTitle')} desc={t('home.contentCards.communityDesc')}  href="/community" />
                 </div>
                 <Link to="/learn"
                   className="mt-4 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
@@ -375,7 +375,7 @@ export default function HomePage() {
                 <Link to="/meditation"
                   className="mt-2 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
                   style={{ color: ts.accent, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg }}>
-                  🧘 {t('home.meditateOnline', 'New to meditation? Meditate online — free, no app')} →
+                  🧘 {t('home.meditateOnline')} →
                 </Link>
               </div>
 

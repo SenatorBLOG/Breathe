@@ -1,4 +1,5 @@
 // src/components/HeartRateMonitor.tsx
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef } from 'react';
 import { useHeartRate } from '../hooks/useHeartRate';
 import { useThemeStyles } from '../hooks/useThemeStyles';
@@ -90,11 +91,11 @@ function Waveform({ history }: { history: { bpm: number }[] }) {
 
 // ─── Zone badge ───────────────────────────────────────────────────────────────
 const ZONE_META = {
-  rest:     { label: 'Resting',  color: '#4AE8A0', bg: 'rgba(74,232,160,0.1)' },
-  light:    { label: 'Light',    color: '#7AC4FF', bg: 'rgba(122,196,255,0.1)' },
-  moderate: { label: 'Moderate', color: '#FFD97D', bg: 'rgba(255,217,125,0.1)' },
-  hard:     { label: 'Elevated', color: '#FF9A5C', bg: 'rgba(255,154,92,0.1)' },
-  max:      { label: 'High',     color: '#FF6B8A', bg: 'rgba(255,107,138,0.1)' },
+  rest:     { color: '#4AE8A0', bg: 'rgba(74,232,160,0.1)' },
+  light:    { color: '#7AC4FF', bg: 'rgba(122,196,255,0.1)' },
+  moderate: { color: '#FFD97D', bg: 'rgba(255,217,125,0.1)' },
+  hard:     { color: '#FF9A5C', bg: 'rgba(255,154,92,0.1)' },
+  max:      { color: '#FF6B8A', bg: 'rgba(255,107,138,0.1)' },
 };
 
 // ─── Main component ───────────────────────────────────────────────────────────
@@ -104,8 +105,9 @@ interface HeartRateMonitorProps {
 }
 
 export default function HeartRateMonitor({ variant = 'full', onReading }: HeartRateMonitorProps) {
+  const { t } = useTranslation();
   const ts = useThemeStyles();
-  const { status, current, history, avg, min, max, zone, connect, disconnect, supported, error } = useHeartRate();
+  const { status, current, history, avg, min, max, zone, connect, disconnect, supported } = useHeartRate();
 
   useEffect(() => {
     if (current?.bpm && onReading) onReading(current.bpm);
@@ -126,7 +128,7 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
           >
             <HeartIcon bpm={current.bpm} active />
             <span className="text-[#FF6B8A] t-body font-medium tabular-nums">{current.bpm}</span>
-            <span className="t-label" style={{ color: ts.textMuted }}>bpm</span>
+            <span className="t-label" style={{ color: ts.textMuted }}>{t('heart.bpm')}</span>
           </div>
         ) : (
           <button
@@ -136,7 +138,7 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
             style={{ color: ts.textMuted, borderColor: ts.border }}
           >
             <HeartIcon bpm={null} active={false} />
-            {supported ? (status === 'connecting' ? 'Connecting…' : 'Connect HR') : 'BT not supported'}
+            {t(supported ? (status === 'connecting' ? 'heart.connecting' : 'heart.connectShort') : 'heart.noBluetooth')}
           </button>
         )}
       </div>
@@ -170,17 +172,12 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
             <HeartIcon bpm={current?.bpm ?? null} active={status === 'connected'} />
           </div>
           <div>
-            <p className="t-body font-medium" style={{ color: ts.textPrimary }}>Live Heart Rate</p>
+            <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{t('heart.title')}</p>
             <p
               className="t-caption mt-0.5"
               style={{ color: status === 'connected' ? '#FF6B8A' : ts.textMuted }}
             >
-              {status === 'idle'         && 'Bluetooth · not connected'}
-              {status === 'connecting'   && 'Connecting…'}
-              {status === 'connected'    && 'Live · BLE connected'}
-              {status === 'disconnected' && 'Disconnected'}
-              {status === 'unsupported'  && 'Web Bluetooth not supported'}
-              {status === 'error'        && (error ?? 'Connection error')}
+              {t(`heart.${status}`)}
             </p>
           </div>
         </div>
@@ -194,7 +191,7 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
             : { background: 'linear-gradient(135deg,#8B1A3A,#CC2244)', color: '#fff' }
           }
         >
-          {status === 'connecting' ? 'Connecting…' : status === 'connected' ? 'Disconnect' : 'Connect'}
+          {t(status === 'connecting' ? 'heart.connecting' : status === 'connected' ? 'heart.disconnect' : 'heart.connect')}
         </button>
       </div>
 
@@ -209,14 +206,14 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
               >
                 {current.bpm}
               </span>
-              <span className="t-body mb-1" style={{ color: ts.textMuted }}>bpm</span>
+              <span className="t-body mb-1" style={{ color: ts.textMuted }}>{t('heart.bpm')}</span>
             </div>
             {zone && (
               <div
                 className="mb-1 px-2.5 py-1 rounded-full t-label font-medium"
                 style={{ color: ZONE_META[zone].color, background: ZONE_META[zone].bg }}
               >
-                {ZONE_META[zone].label}
+                {t(`heart.zones.${zone}`)}
               </div>
             )}
           </div>
@@ -233,9 +230,9 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
           {history.length > 5 && (
             <div className="grid grid-cols-3 gap-2">
               {[
-                { label: 'Average', value: `${avg} bpm` },
-                { label: 'Min',     value: `${min} bpm` },
-                { label: 'Max',     value: `${max} bpm` },
+                { label: t('heart.average'), value: `${avg} ${t('heart.bpm')}` },
+                { label: t('heart.min'),     value: `${min} ${t('heart.bpm')}` },
+                { label: t('heart.max'),     value: `${max} ${t('heart.bpm')}` },
               ].map(({ label, value }) => (
                 <div
                   key={label}
@@ -251,7 +248,7 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
 
           {current.contactDetected === false && (
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FF9A5C]/10 border border-[#FF9A5C]/20">
-              <span className="text-[#FF9A5C] t-caption">⚠️ No skin contact detected — ensure device is on your wrist</span>
+              <span className="text-[#FF9A5C] t-caption">⚠️ {t('heart.noContact')}</span>
             </div>
           )}
         </>
@@ -264,8 +261,7 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
           style={{ background: ts.cardBg, border: `1px solid ${ts.border}` }}
         >
           <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>
-            Web Bluetooth requires Chrome or Edge on desktop or Android.
-            Safari and Firefox are not supported.
+            {t('heart.browsers')}
           </p>
         </div>
       )}
@@ -278,14 +274,14 @@ export default function HeartRateMonitor({ variant = 'full', onReading }: HeartR
             style={{ color: ts.textMuted }}
           >
             <span className="group-open:rotate-90 transition-transform inline-block">›</span>
-            Compatible devices
+            {t('heart.compatible')}
           </summary>
           <div className="mt-2 flex flex-col gap-1 pl-4">
             {[
-              '🍎 Apple Watch (via iPhone companion app)',
-              '⌚ Polar H10, Wahoo Tickr, Garmin straps',
-              '📱 Most Bluetooth LE heart rate monitors',
-              '🤖 Wear OS devices with HR broadcast enabled',
+              `🍎 ${t('heart.devices.apple')}`,
+              `⌚ ${t('heart.devices.straps')}`,
+              `📱 ${t('heart.devices.ble')}`,
+              `🤖 ${t('heart.devices.wear')}`,
             ].map(s => (
               <p key={s} className="t-label leading-relaxed" style={{ color: ts.textMuted }}>{s}</p>
             ))}

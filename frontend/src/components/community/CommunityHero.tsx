@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Users, Flame, BookOpen } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import api from '../../api';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
@@ -26,6 +27,7 @@ export default function CommunityHero({ isLoggedIn, onPost }: {
   onPost: () => void;
 }) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
@@ -46,9 +48,9 @@ export default function CommunityHero({ isLoggedIn, onPost }: {
         <div className="flex flex-col gap-3">
           {stats ? (
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <StatPill icon={<Users size={14} />} value={stats.members} label={stats.members === 1 ? 'practitioner' : 'practitioners'} />
-              <StatPill icon={<BookOpen size={14} />} value={stats.posts} label={stats.posts === 1 ? 'story' : 'stories'} />
-              <StatPill icon={<Flame size={14} />} value={stats.activeThisWeek} label="active this week" />
+              <StatPill icon={<Users size={14} />} value={stats.members} label={t('community.members', { count: stats.members })} />
+              <StatPill icon={<BookOpen size={14} />} value={stats.posts} label={t('community.stories', { count: stats.posts })} />
+              <StatPill icon={<Flame size={14} />} value={stats.activeThisWeek} label={t('community.activeThisWeek')} />
             </div>
           ) : (
             <div className="flex gap-4">
@@ -66,19 +68,19 @@ export default function CommunityHero({ isLoggedIn, onPost }: {
               onClick={onPost}
               className="px-5 py-2.5 rounded-full t-body text-white font-medium tracking-wide transition-all hover:opacity-90 hover:scale-105 active:scale-95"
               style={{ background: ts.btnGradient }}>
-              Share your experience
+              {t('community.shareExperience')}
             </button>
           ) : (
             <div className="flex gap-2">
               <Link to="/signup"
                 className="px-5 py-2.5 rounded-full t-body text-white font-medium transition-all hover:opacity-90"
                 style={{ background: ts.btnGradient }}>
-                Create account
+                {t('auth.signUp')}
               </Link>
               <Link to="/login"
                 className="px-5 py-2.5 rounded-full t-body transition-all border"
                 style={{ color: ts.textSecondary, borderColor: ts.border }}>
-                Sign in
+                {t('auth.signIn')}
               </Link>
             </div>
           )}

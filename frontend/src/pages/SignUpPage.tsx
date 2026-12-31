@@ -1,4 +1,5 @@
 // src/pages/SignUpPage.tsx
+import { serverError } from '../utils/serverError';
 import React, { useState, useContext, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -39,10 +40,10 @@ function SignUpPageInner() {
   const [loading, setLoading] = useState(false);
 
   const RESULT_TO_PRESET: Record<string, { inhale: number; hold: number; exhale: number; pause: number; name: string }> = {
-    'stress':      { inhale: 4, hold: 7, exhale: 8, pause: 1,  name: '4-7-8 Breathing' },
-    'shallow':     { inhale: 4, hold: 0, exhale: 6, pause: 2,  name: 'Belly Breathing' },
-    'natural':     { inhale: 5, hold: 0, exhale: 5, pause: 1,  name: 'Coherent Breathing' },
-    'stress-calc': { inhale: 4, hold: 4, exhale: 4, pause: 4,  name: 'Box Breathing' },
+    'stress':      { inhale: 4, hold: 7, exhale: 8, pause: 1,  name: t('progressPage.technique.4-7-8') },
+    'shallow':     { inhale: 4, hold: 0, exhale: 6, pause: 2,  name: t('progressPage.technique.belly') },
+    'natural':     { inhale: 5, hold: 0, exhale: 5, pause: 1,  name: t('progressPage.technique.coherent') },
+    'stress-calc': { inhale: 4, hold: 4, exhale: 4, pause: 4,  name: t('progressPage.technique.box') },
   };
 
   const redirectAfterAuth = () => {
@@ -66,7 +67,7 @@ function SignUpPageInner() {
         api.get('/auth/me').then(r => syncGoalFromProfile(r.data)).catch(() => {});
         redirectAfterAuth();
       } catch (err: any) {
-        const msg = err.response?.data?.error || t('auth.googleSignUpFailed');
+        const msg = serverError(err, t('auth.googleSignUpFailed'));
         setError(msg);
         toast.error(msg);
       } finally {
@@ -99,8 +100,7 @@ function SignUpPageInner() {
       // this as success — otherwise we set `token = "undefined"` in
       // localStorage and ship the user to /onboarding without being signed in.
       if (!res.data?.token) {
-        const msg = res.data?.message
-          || t('auth.emailMaybeExists', 'If this email is new, check your inbox. If you already have an account, please sign in.');
+        const msg = t('auth.emailMaybeExists');
         setError(msg);
         toast.info(msg);
         return;
@@ -116,7 +116,7 @@ function SignUpPageInner() {
       // New users always go through onboarding first
       navigate('/onboarding');
     } catch (err: any) {
-      const msg = err.response?.data?.error || t('auth.failedCreateAccount');
+      const msg = serverError(err, t('auth.failedCreateAccount'));
       setError(msg);
       toast.error(msg);
     } finally {

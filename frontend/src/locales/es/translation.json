@@ -52,7 +52,9 @@
     "getStarted": "Empezar",
     "signOut": "Cerrar sesión",
     "profile": "Perfil",
-    "explore": "Explorar"
+    "explore": "Explorar",
+    "onlineMeditation": "Meditación en línea",
+    "skip": "Saltar al contenido"
   },
   "explore": {
     "tabs": {
@@ -142,12 +144,12 @@
     "sessionSaved": "Sesión guardada",
     "failedToSave": "Error al guardar la sesión",
     "basedOnNotes": "Según tus notas: prueba {{technique}}",
-    "seoTitle": "Respiración y meditación guiada en línea — Box, 4-7-8, Wim Hof",
-    "seoDesc": "Sesiones gratuitas de respiración y meditación guiada en línea — respiración Box, 4-7-8, coherente, método Wim Hof y más. Sin descarga, funciona en tu navegador.",
+    "seoTitle": "Respiración y meditación guiada en línea — cuadrada, 4-7-8, Wim Hof",
+    "seoDesc": "Sesiones gratuitas de respiración y meditación guiada en línea — respiración cuadrada, 4-7-8, coherente, método Wim Hof y más. Sin descarga, funciona en tu navegador.",
     "h1": "Sesión de respiración guiada",
     "presetNames": {
       "478": "4-7-8",
-      "box": "Box",
+      "box": "Cuadrada",
       "calm": "Calma",
       "energize": "Energizar",
       "wimHof": "Wim Hof",
@@ -156,7 +158,7 @@
     },
     "cards": {
       "box": {
-        "title": "Respiración Box",
+        "title": "Respiración cuadrada",
         "tag": "Foco y calma",
         "desc": "Las fases iguales reentrenan tu sistema nervioso para la resiliencia al estrés. Utilizado por los Navy SEALs y atletas de élite."
       },
@@ -196,7 +198,7 @@
     "title": "Comunidad",
     "subtitle": "Comparte tu viaje con otros meditadores",
     "seoTitle": "Comunidad de respiración — comparte tu viaje",
-    "seoDescription": "Únete a miles de personas que comparten su viaje de breathwork. Lee publicaciones, comparte experiencias y mantente motivado con la comunidad de Breathe.",
+    "seoDescription": "Lee lo que la gente cuenta sobre su práctica de respiración, haz preguntas y comparte tu experiencia en la comunidad de Breathe.",
     "postH1": "Publicación de la comunidad",
     "brand": "Breathe · Comunidad",
     "commentCount": "{{count}} comentarios",
@@ -262,7 +264,26 @@
     "joinConversation": "Únete a la conversación",
     "goToCommunity": "Ir a la comunidad",
     "failedLoadPosts": "No se pudieron cargar las publicaciones",
-    "postDeleted": "Publicación eliminada"
+    "postDeleted": "Publicación eliminada",
+    "activeThisWeek": "activos esta semana",
+    "shareExperience": "Comparte tu experiencia",
+    "emptyTitle": "La comunidad acaba de empezar",
+    "emptyText": "Comparte un consejo, una reflexión o simplemente saluda. Tu publicación puede iniciar la conversación.",
+    "emptyCta": "Escribir la primera publicación",
+    "emptyHint": "Sé el primero en compartir: lleva 30 segundos",
+    "members_one": "miembro",
+    "members_other": "miembros",
+    "stories_one": "historia",
+    "stories_other": "historias",
+    "joinTitle": "Únete a la comunidad",
+    "joinBody": "Necesitas una cuenta para publicar, comentar y dar me gusta. Es gratis y lleva 30 segundos.",
+    "maybeLater": "Quizá más tarde",
+    "posting": "Publicando…",
+    "publish": "Publicar",
+    "backToCommunity": "Volver a la comunidad",
+    "postNotFound": "La publicación no existe o se ha eliminado.",
+    "relatedPosts": "Publicaciones relacionadas",
+    "postSeoDescription": "Lee esta publicación de la comunidad de Breathe."
   },
   "globe": {
     "seoTitle": "Breathe Together — mapa global de la comunidad",
@@ -341,7 +362,20 @@
     },
     "hide": "Ocultar",
     "spots": "Lugares",
-    "clickToPin": "Toca cualquier punto del mapa para marcar tu lugar de meditación 📍"
+    "clickToPin": "Toca cualquier punto del mapa para marcar tu lugar de meditación 📍",
+    "to2d": "Cambiar al mapa 2D",
+    "to3d": "Cambiar al globo 3D",
+    "label3d": "Globo 3D de meditación",
+    "countLine": "Lugares: {{spots}} · Países: {{countries}}",
+    "filters": {
+      "all": "Todas",
+      "box": "Cuadrada",
+      "wim-hof": "Wim Hof",
+      "coherent": "Coherente",
+      "belly": "Abdominal",
+      "alternate": "Alterna",
+      "other": "Otra"
+    }
   },
   "sessions": {
     "title": "Mis sesiones",
@@ -590,7 +624,110 @@
     "questionCount_one": "{{count}} pregunta",
     "questionCount_other": "{{count}} preguntas",
     "searchResults_one": "1 resultado para «{{term}}»",
-    "searchResults_other": "{{count}} resultados para «{{term}}»"
+    "searchResults_other": "{{count}} resultados para «{{term}}»",
+    "categories": {
+      "basics": {
+        "label": "Primeros pasos",
+        "items": [
+          {
+            "q": "¿Qué es Breathe?",
+            "a": "Breathe es una app de respiración guiada y meditación. Sigues una esfera animada: cuando crece, inhalas; cuando se encoge, exhalas. No hace falta experiencia."
+          },
+          {
+            "q": "¿Necesito crear una cuenta?",
+            "a": "No. Las sesiones de respiración son gratis y funcionan sin cuenta. Con una cuenta, Breathe guarda tus sesiones y rachas, muestra qué técnica y qué hora del día te ayudan más y te permite publicar en la comunidad."
+          },
+          {
+            "q": "¿Cuánto debe durar mi primera sesión?",
+            "a": "Empieza con 3–5 minutos. Incluso 2 minutos de respiración controlada producen un cambio en tu sistema nervioso. Aumenta poco a poco: muchas personas se quedan en 10–15 minutos al día."
+          },
+          {
+            "q": "¿Cuál es la mejor hora del día para practicar?",
+            "a": "Por la mañana marcas un tono tranquilo para el día; por la noche te ayuda a relajarte. La mejor hora es aquella en la que puedas ser constante, incluso en la pausa del almuerzo."
+          }
+        ]
+      },
+      "techniques": {
+        "label": "Técnicas de respiración",
+        "items": [
+          {
+            "q": "¿Qué es la respiración cuadrada (4-4-4-4)?",
+            "a": "Inhalas 4 segundos, retienes 4, exhalas 4 y vuelves a retener 4. La usan los Navy SEAL y deportistas para recuperar la concentración bajo presión. Va muy bien para el estrés y los nervios antes de una actuación."
+          },
+          {
+            "q": "¿Qué es la respiración 4-7-8 y por qué ayuda a dormir?",
+            "a": "Inhalas 4 segundos, retienes 7 y exhalas despacio durante 8. La exhalación larga activa el sistema nervioso parasimpático: bajan el pulso y el cortisol. A muchas personas les entra sueño tras 2–3 ciclos."
+          },
+          {
+            "q": "¿Qué es el método Wim Hof?",
+            "a": "Son 30 respiraciones profundas y potentes seguidas de una retención con los pulmones vacíos. Llena el cuerpo de oxígeno y adrenalina por un momento y te deja con energía y alerta. No lo hagas antes de conducir ni en el agua."
+          },
+          {
+            "q": "¿Qué es la respiración coherente (5,5 por minuto)?",
+            "a": "Es respirar a unas 5,5 respiraciones por minuto: unos 5,5 segundos al inhalar y 5,5 al exhalar. A ese ritmo la variabilidad de la frecuencia cardíaca (VFC) alcanza su resonancia. Se asocia con menos ansiedad, mejor ánimo y mejor salud cardiovascular."
+          },
+          {
+            "q": "¿Puedo crear mi propio ritmo?",
+            "a": "Sí. En la página de respiración, arrastra las barras de las fases para fijar la inhalación, la retención, la exhalación y la pausa, entre 1 y 10 segundos cada una. Tu ritmo se aplica a la sesión al instante."
+          }
+        ]
+      },
+      "science": {
+        "label": "La ciencia",
+        "items": [
+          {
+            "q": "¿Por qué respirar despacio reduce el estrés?",
+            "a": "Las exhalaciones lentas estimulan el nervio vago, que indica al cerebro que rebaje la respuesta de estrés. Baja el pulso, disminuye el cortisol y aumenta la actividad de la corteza prefrontal: te sientes con más calma y claridad."
+          },
+          {
+            "q": "¿Qué es la variabilidad de la frecuencia cardíaca (VFC)?",
+            "a": "Es la variación del tiempo entre latidos. Una VFC más alta suele indicar un sistema nervioso más resistente y adaptable. Los ejercicios de respiración, sobre todo la coherente, son una de las formas más eficaces de mejorarla con el tiempo."
+          },
+          {
+            "q": "¿Cuántas sesiones hacen falta para notar la diferencia?",
+            "a": "La mayoría nota un cambio en su ansiedad después de 5–7 sesiones constantes. Las mejoras más estables en la VFC y la calma general suelen aparecer tras 3–4 semanas de práctica diaria."
+          }
+        ]
+      },
+      "account": {
+        "label": "Cuenta y sesiones",
+        "items": [
+          {
+            "q": "¿Cómo se guardan mis sesiones?",
+            "a": "Si has iniciado sesión, cada sesión se guarda en cuanto la terminas o sales de la página. Después de 3 ciclos o más también puedes valorar tu ánimo, marcar cómo te sientes y escribir una nota."
+          },
+          {
+            "q": "¿Para qué sirve valorar el ánimo?",
+            "a": "Después de una sesión puedes valorar tu ánimo antes y después. La página Progreso te muestra entonces qué técnica y qué hora del día lo mejoran más."
+          },
+          {
+            "q": "¿Puedo borrar mi historial de sesiones?",
+            "a": "Sí. En la página Sesiones puedes borrar sesiones sueltas o todo el historial. Lo borrado no se puede recuperar."
+          },
+          {
+            "q": "¿Cómo elimino mi cuenta?",
+            "a": "Abre tu perfil, baja hasta «Datos y cuenta» y elige «Eliminar cuenta». Se borran para siempre todos tus datos, incluidas las sesiones, las valoraciones de ánimo y las publicaciones. No se puede deshacer."
+          }
+        ]
+      },
+      "community": {
+        "label": "Comunidad",
+        "items": [
+          {
+            "q": "¿Quién puede leer las publicaciones?",
+            "a": "Cualquiera: no necesitas cuenta para leer publicaciones y comentarios. Solo hace falta para publicar, comentar o dar me gusta."
+          },
+          {
+            "q": "¿Qué puedo publicar en la comunidad?",
+            "a": "Comparte tus experiencias, pregunta sobre técnicas, celebra rachas y logros o publica consejos que hayas descubierto. Mantén un tono amable y no te salgas del tema."
+          },
+          {
+            "q": "¿Cómo denuncio contenido inapropiado?",
+            "a": "Pulsa el icono de la bandera en la publicación. Las denuncias se revisan a mano e intentamos atenderlas en 24 horas."
+          }
+        ]
+      }
+    }
   },
   "support": {
     "title": "Estamos aquí para ayudar",
@@ -667,7 +804,7 @@
     "yourSessions": "Tus sesiones",
     "areWaiting": "te esperan.",
     "namePlaceholder": "Alex",
-    "passwordHint": "Mín. 6 caracteres",
+    "passwordHint": "Mín. 8 caracteres",
     "emailPlaceholder": "tú@email.com",
     "mindfulApp": "App de respiración consciente",
     "streakAlive": "Tu racha sigue viva",
@@ -782,7 +919,8 @@
     "newsletter": {
       "title": "Calma Semanal",
       "desc": "Un consejo de mindfulness cada domingo.",
-      "placeholder": "tu@email.com"
+      "placeholder": "tu@email.com",
+      "success": "¡Suscripción lista! Revisa tu correo."
     },
     "terms": "Términos"
   },
@@ -965,7 +1103,20 @@
     "healthConnectSub": "App de Android · sincronizado {{when}} · sueño · VFC · pulso · pasos",
     "unitCm": "cm",
     "unitKg": "kg",
-    "unitYears": "años"
+    "unitYears": "años",
+    "changePhoto": "Cambiar foto",
+    "never": "nunca",
+    "synced": "Sincronizado: {{when}} · {{data}}",
+    "fitbitData": "sueño, VFC, pulso",
+    "googleFitData": "sueño, pulso",
+    "fitbitAbout": "Pulsera o reloj: fases del sueño, VFC, pulso",
+    "googleFitAbout": "Android y Wear OS: duración del sueño, pulso",
+    "sleepGoal": "meta 8 h",
+    "sleepGood": "Bien ≥7 h",
+    "sleepFair": "Regular ≥6 h",
+    "sleepPoor": "Poco <6 h",
+    "nightsRecorded_one": "{{count}} noche registrada",
+    "nightsRecorded_other": "{{count}} noches registradas"
   },
   "moodGrid": {
     "breakdownTitle": "Estado de ánimo · todas las sesiones",
@@ -1106,7 +1257,8 @@
     "openProfileMenu": "Abrir menú de perfil",
     "switchTheme": "Cambiar tema (actual: {{current}})",
     "switchLanguage": "Cambiar idioma (actual: {{current}})",
-    "toggleMenu": "Alternar menú"
+    "toggleMenu": "Alternar menú",
+    "notifications": "Notificaciones"
   },
   "home": {
     "exploreMindfulness": "Explorar el Mindfulness",
@@ -1171,7 +1323,15 @@
       "cta": "Iniciar una sesión completa"
     },
     "viewAllGuides": "Todas las guías →",
-    "browseLibrary": "Explora la biblioteca completa — 34 guías gratis"
+    "browseLibrary": "Explora la biblioteca completa — 34 guías gratis",
+    "meditateOnline": "¿Es tu primera vez? Medita en línea: gratis y sin app",
+    "tags": {
+      "guide": "Guía",
+      "science": "Ciencia",
+      "practice": "Práctica",
+      "track": "Progreso",
+      "community": "Comunidad"
+    }
   },
   "journal": {
     "eyebrow": "Breathe · Diario emocional",
@@ -1204,7 +1364,7 @@
     "entries_other": "{{count}} entradas",
     "tip": "Cuanto más escribas en el diario, mejor entenderá la IA tus patrones emocionales y podrá recomendarte la técnica adecuada en el momento justo.",
     "techniqueLabels": {
-      "box-breathing": "Respiración en caja",
+      "box-breathing": "Respiración cuadrada",
       "4-7-8": "Respiración 4-7-8",
       "wim-hof": "Método Wim Hof",
       "coherent": "Respiración coherente",
@@ -1408,7 +1568,10 @@
       "relaxation": "Relajación",
       "chillout": "Chill Out",
       "lounge": "Lounge"
-    }
+    },
+    "attribution": "Música de artistas independientes a través de",
+    "viewOnJamendo": "Ver «{{name}}» en Jamendo (licencia CC)",
+    "minimise": "Minimizar"
   },
   "homeQuiz": {
     "questionOf": "Pregunta {{current}} de {{total}}",
@@ -1541,7 +1704,15 @@
     "subtitle": "No estás solo/a. Apoyo gratuito y confidencial disponible las 24 horas.",
     "text": "Si tú o alguien cercano está en peligro inmediato, llama a los servicios de emergencia ahora.",
     "disclaimer": "Breathe es una app de bienestar, no un servicio de crisis. Por favor contacta los recursos arriba.",
-    "website": "Sitio web"
+    "website": "Sitio web",
+    "regions": {
+      "us": "EE. UU. y Canadá",
+      "uk": "Reino Unido e Irlanda",
+      "eu": "UE",
+      "ru": "Rusia",
+      "es": "España",
+      "world": "Todo el mundo"
+    }
   },
   "forgotPassword": {
     "unavailable": "No pudimos enviar el correo. Inténtalo de nuevo en unos minutos.",
@@ -1745,5 +1916,66 @@
       "title": "Abre la web y empieza",
       "text": "Tu semana, tu racha y una técnica para ahora mismo."
     }
+  },
+  "theme": {
+    "night": "Océano",
+    "day": "Celestial",
+    "nature": "Naturaleza"
+  },
+  "house": {
+    "about": "Sobre Breathe",
+    "tagline": "Respiración guiada y meditación gratis",
+    "builder": "Creado por {{name}}",
+    "role": "Desarrollador full-stack, abierto a ofertas",
+    "portfolio": "Portafolio"
+  },
+  "heart": {
+    "title": "Pulso en directo",
+    "bpm": "lpm",
+    "ms": "ms",
+    "idle": "Bluetooth, sin conectar",
+    "connecting": "Conectando…",
+    "connected": "En directo por Bluetooth",
+    "disconnected": "Desconectado",
+    "unsupported": "Web Bluetooth no compatible",
+    "error": "No se pudo conectar. Inténtalo de nuevo.",
+    "connect": "Conectar",
+    "disconnect": "Desconectar",
+    "connectShort": "Conectar pulso",
+    "noBluetooth": "Sin Bluetooth",
+    "average": "Promedio",
+    "min": "Mín.",
+    "max": "Máx.",
+    "noContact": "Sin contacto con la piel. Comprueba que el dispositivo esté bien ajustado a la muñeca.",
+    "browsers": "Web Bluetooth necesita Chrome o Edge en un ordenador o Android. Safari y Firefox no lo admiten.",
+    "compatible": "Dispositivos compatibles",
+    "devices": {
+      "apple": "Apple Watch (mediante una app en el iPhone)",
+      "straps": "Polar H10, Wahoo Tickr, bandas Garmin",
+      "ble": "La mayoría de pulsómetros Bluetooth LE",
+      "wear": "Dispositivos Wear OS con transmisión de pulso activada"
+    },
+    "zones": {
+      "rest": "Reposo",
+      "light": "Ligero",
+      "moderate": "Moderado",
+      "hard": "Elevado",
+      "max": "Alto"
+    }
+  },
+  "errors": {
+    "tooMany": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+    "email": "Introduce un correo electrónico válido.",
+    "password": "La contraseña debe tener al menos 8 caracteres.",
+    "alreadyJoined": "Ya participas en este reto.",
+    "alreadyCheckedIn": "Ya has registrado el día de hoy.",
+    "messageShort": "Escribe al menos 10 caracteres.",
+    "messageLong": "El mensaje es demasiado largo (máximo 5000 caracteres).",
+    "generic": "Algo ha salido mal. Inténtalo de nuevo."
+  },
+  "crash": {
+    "title": "Algo ha salido mal",
+    "text": "Se ha producido un error inesperado. Tus datos están a salvo. Actualiza la página o vuelve al inicio.",
+    "home": "Volver al inicio"
   }
 }

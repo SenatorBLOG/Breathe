@@ -108,7 +108,7 @@ export default function SpotCard({ pin, currentUserId, onLike, onDelete, onClose
       {pin.photoUrl && (
         <img
           src={pin.photoUrl}
-          alt="Meditation spot"
+          alt={t('globe.spotCard.defaultTitle')}
           style={{
             width:        '100%',
             borderRadius: 8,

@@ -1,5 +1,6 @@
 // src/components/ChallengesSection.tsx
 // Self-contained challenges UI (no page chrome) — embedded in ProfilePage
+import { serverError } from '../utils/serverError';
 import { useEffect, useState, useContext } from 'react';
 import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
@@ -354,7 +355,7 @@ export default function ChallengesSection() {
       await load();
       setCTab('my');
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('challenges.failedJoin'));
+      toast.error(serverError(err, t('challenges.failedJoin')));
     } finally { setJoining(null); }
   };
 
@@ -369,7 +370,7 @@ export default function ChallengesSection() {
       }
       await load();
     } catch (err: any) {
-      toast.error(err?.response?.data?.error ?? t('challenges.failedCheckin'));
+      toast.error(serverError(err, t('challenges.failedCheckin')));
     } finally { setCheckingIn(null); }
   };
 

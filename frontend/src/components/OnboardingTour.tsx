@@ -2,6 +2,7 @@
 // Step-by-step UI tour shown once after first login.
 // Renders a spotlight ring + tooltip over data-tour elements.
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { AuthContext } from './contexts/AuthContext';
 import { useThemeStyles } from '../hooks/useThemeStyles';
@@ -10,40 +11,34 @@ const LS_KEY = 'breathe_tour_done';
 
 interface Step {
   selector: string | null;
-  title: string;
-  body: string;
+  id: string; // texts are in the locale files under tour.steps
   placement: 'center' | 'top' | 'bottom';
 }
 
 const STEPS: Step[] = [
   {
     selector: null,
-    title: 'Welcome to Breathe',
-    body: 'Quick 30-second tour to help you find your way around. You can skip anytime.',
+    id: 'welcome',
     placement: 'center',
   },
   {
     selector: '[data-tour="begin-session"]',
-    title: '🌊 Start breathing',
-    body: 'Tap here to begin an animated breathing session. Follow the orb — inhale, hold, exhale.',
+    id: 'startBreathing',
     placement: 'top',
   },
   {
     selector: '[data-tour="nav-community"]',
-    title: '👥 Community',
-    body: "Share experiences, read others' posts, and stay motivated together.",
+    id: 'community',
     placement: 'bottom',
   },
   {
     selector: '[data-tour="nav-profile"]',
-    title: '📊 Your Profile',
-    body: 'Track your streak, total practice time, milestones, and wearable data.',
+    id: 'profile',
     placement: 'bottom',
   },
   {
     selector: '[data-tour="new-session"]',
-    title: '✏️ Log a session',
-    body: 'After breathing, log your mood and get AI-powered technique recommendations.',
+    id: 'logSession',
     placement: 'top',
   },
 ];
@@ -52,6 +47,7 @@ interface Rect { top: number; left: number; width: number; height: number; }
 
 export default function OnboardingTour() {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   const { isAuthenticated } = useContext(AuthContext);
   const location = useLocation();
   const [step, setStep]     = useState(0);
@@ -161,10 +157,10 @@ export default function OnboardingTour() {
 
         <div>
           <p className="t-body font-semibold leading-snug" style={{ color: ts.textPrimary }}>
-            {current.title}
+            {t(`tour.steps.${current.id}`)}
           </p>
           <p className="t-caption mt-1.5 leading-relaxed" style={{ color: ts.textMuted }}>
-            {current.body}
+            {t(`tour.steps.${current.id}Body`)}
           </p>
         </div>
 
@@ -174,7 +170,7 @@ export default function OnboardingTour() {
             className="t-label transition-opacity hover:opacity-70"
             style={{ color: ts.textDim }}
           >
-            Skip tour
+            {t('tour.skipTour')}
           </button>
           <div className="flex gap-2">
             {step > 0 && (
@@ -183,7 +179,7 @@ export default function OnboardingTour() {
                 className="px-4 py-2 rounded-xl t-caption border transition-all"
                 style={{ color: ts.textSecondary, borderColor: ts.border }}
               >
-                ← Back
+                {t('tour.back')}
               </button>
             )}
             <button
@@ -191,7 +187,7 @@ export default function OnboardingTour() {
               className="px-4 py-2 rounded-xl t-caption font-medium text-white transition-all hover:opacity-90"
               style={{ background: ts.btnGradient }}
             >
-              {step === STEPS.length - 1 ? "Let's go →" : 'Next →'}
+              {t(step === STEPS.length - 1 ? 'tour.letsGo' : 'tour.next')}
             </button>
           </div>
         </div>

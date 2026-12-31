@@ -1,4 +1,5 @@
 // src/pages/CommunityPostPage.tsx
+import { timeAgo } from '../utils/timeAgo';
 import { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import NavBar from '../components/NavBar';
@@ -24,16 +25,6 @@ const TAG_PALETTE = [
 function pickTagColor(tag: string) {
   const idx = [...tag].reduce((n, c) => n + c.charCodeAt(0), 0) % TAG_PALETTE.length;
   return TAG_PALETTE[idx];
-}
-
-function timeAgo(iso: string) {
-  const diff = Date.now() - new Date(iso).getTime();
-  const m = Math.floor(diff / 60000);
-  if (m < 1) return 'just now';
-  if (m < 60) return `${m}m ago`;
-  const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h ago`;
-  return `${Math.floor(h / 24)}d ago`;
 }
 
 const CATEGORY_META: Record<string, { label: string; color: string; bg: string }> = {
@@ -107,10 +98,10 @@ export default function CommunityPostPage() {
 
   const seoTitle = post
     ? `${post.text.slice(0, 60)}${post.text.length > 60 ? '…' : ''}`
-    : 'Community Post';
+    : t('community.postH1');
   const seoDesc = post
     ? post.text.slice(0, 160)
-    : 'Read this breathwork community post on Breathe.';
+    : t('community.postSeoDescription');
 
   return (
     <div className="relative min-h-screen font-montserrat overflow-x-hidden">
@@ -125,13 +116,13 @@ export default function CommunityPostPage() {
 
         <main className="flex-1 max-w-2xl mx-auto w-full px-4 sm:px-6 py-8 flex flex-col gap-6">
 
-          <h1 className="sr-only">{post?.text ? post.text.slice(0, 80) : t('community.postH1', 'Community post')}</h1>
+          <h1 className="sr-only">{post?.text ? post.text.slice(0, 80) : t('community.postH1')}</h1>
 
           {/* Back */}
           <button onClick={() => navigate('/community')}
             className="flex items-center gap-2 t-caption transition-colors self-start"
             style={{ color: ts.textMuted }}>
-            <ArrowLeft size={14} /> Back to community
+            <ArrowLeft size={14} /> {t('community.backToCommunity')}
           </button>
 
           {loading && (
@@ -146,8 +137,8 @@ export default function CommunityPostPage() {
           {error && (
             <div className="flex flex-col items-center gap-4 py-20 text-center">
               <span className="text-4xl opacity-30">🌊</span>
-              <p className="t-body" style={{ color: ts.textMuted }}>Post not found or has been deleted.</p>
-              <Link to="/community" className="t-caption" style={{ color: ts.accent }}>← Back to community</Link>
+              <p className="t-body" style={{ color: ts.textMuted }}>{t('community.postNotFound')}</p>
+              <Link to="/community" className="t-caption" style={{ color: ts.accent }}>← {t('community.backToCommunity')}</Link>
             </div>
           )}
 
@@ -162,7 +153,7 @@ export default function CommunityPostPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="t-label px-2 py-0.5 rounded-full"
                   style={{ color: cat.color, background: cat.bg }}>
-                  {cat.label}
+                  {t(`community.categories.${post.category}`, cat.label)}
                 </span>
                 {post.tags.map(tag => {
                   const tc = pickTagColor(tag);
@@ -210,7 +201,7 @@ export default function CommunityPostPage() {
           {related.length > 0 && (
             <section className="flex flex-col gap-3">
               <p className="t-label uppercase tracking-widest font-semibold" style={{ color: ts.textSecondary }}>
-                Related posts
+                {t('community.relatedPosts')}
               </p>
               {related.map(r => <RelatedCard key={r._id} post={r} />)}
             </section>

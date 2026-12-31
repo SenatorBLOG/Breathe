@@ -58,7 +58,7 @@ export default function Footer() {
 
             {/* Theme indicator */}
             <span className="t-caption mt-1" style={{ color: ts.textDim }}>
-              {THEME_META[theme].icon} {THEME_META[theme].label}
+              {THEME_META[theme].icon} {t(`theme.${theme}`)}
             </span>
           </div>
 
@@ -74,7 +74,7 @@ export default function Footer() {
             {[
               { to: "/",    label: t("nav.home") },
               { to: "/breathing",    label: t("nav.meditate") },
-              { to: "/meditation",   label: t("nav.onlineMeditation", "Online meditation") },
+              { to: "/meditation",   label: t("nav.onlineMeditation") },
               { to: "/music-library",label: t("nav.sounds") },
               { to: "/community",    label: t("nav.community") },
               { to: "/sessions",     label: t("nav.sessions") },
@@ -196,7 +196,7 @@ export default function Footer() {
             {[
               { to: "/",    label: t("nav.home") },
               { to: "/breathing",    label: t("nav.meditate") },
-              { to: "/meditation",   label: t("nav.onlineMeditation", "Online meditation") },
+              { to: "/meditation",   label: t("nav.onlineMeditation") },
               { to: "/music-library",label: t("nav.sounds") },
               { to: "/community",    label: t("nav.community") },
               { to: "/learn",        label: t("nav.learn") },

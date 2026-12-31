@@ -1,4 +1,5 @@
 // App.tsx
+import { useTranslation } from 'react-i18next';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useEffect, Suspense } from 'react';
 // Wraps React.lazy with a one-time reload on chunk-load failure — see the
@@ -211,6 +212,16 @@ function AnimatedRoutes() {
   );
 }
 
+function Notifications() {
+  const { t } = useTranslation();
+  return <Toaster richColors position="top-center" closeButton containerAriaLabel={t('common.notifications')} />;
+}
+
+function SkipLink({ className }: { className: string }) {
+  const { t } = useTranslation();
+  return <a href="#main" className={className}>{t('nav.skip')}</a>;
+}
+
 export default function App() {
   return (
     <HelmetProvider>
@@ -223,12 +234,9 @@ export default function App() {
             <ScrollToTop />
             {/* Skip link — first focusable element so keyboard users can
                 bypass the whole header/navigation. WCAG 2.4.1 Bypass Blocks. */}
-            <a
-              href="#main"
+            <SkipLink
               className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[1000] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-black focus:text-white focus:shadow-2xl"
-            >
-              Skip to main content
-            </a>
+            />
             <Suspense fallback={<PageLoader />}>
               {/* `id="main"` is the skip-link target. tabIndex=-1 lets focus
                   land here without making it part of normal tab order. */}
@@ -247,7 +255,7 @@ export default function App() {
             {/* Toast notifications — `richColors` keeps semantic colour
                 contrast, and sonner already emits aria-live="polite" plus
                 role="status" on each toast for screen-reader users. */}
-            <Toaster richColors position="top-center" closeButton />
+            <Notifications />
           </div>
           </ErrorBoundary>
         </MusicProvider>
