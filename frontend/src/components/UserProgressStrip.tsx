@@ -1,9 +1,7 @@
 // src/components/UserProgressStrip.tsx
-import React, { useContext } from 'react';
-import { Link } from 'react-router-dom';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from '../hooks/useThemeStyles';
-import { AuthContext } from './contexts/AuthContext';
 import { formatMinutes } from '../utils/sessionStats';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -24,47 +22,9 @@ function getNextMilestone(mins: number) {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function UserProgressStrip({ sessions = [] }: { sessions?: Session[] }) {
+export default function UserProgressStrip({ sessions }: { sessions: Session[] }) {
   const ts = useThemeStyles();
   const { t } = useTranslation();
-  const { isAuthenticated } = useContext(AuthContext);
-  // ── Not logged in: teaser ────────────────────────────────────────────────
-  if (!isAuthenticated) {
-    return (
-      <div
-        style={{
-          margin: '0 auto',
-          maxWidth: 900,
-          width: '100%',
-          padding: '0 16px',
-        }}
-      >
-        <Link to="/login" style={{ textDecoration: 'none' }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 12,
-            padding: '14px 24px',
-            borderRadius: 16,
-            background: ts.cardBg,
-            border: `1px solid ${ts.border}`,
-            cursor: 'pointer',
-            transition: 'border-color 0.2s',
-            willChange: 'border-color',
-          }}>
-            <span style={{ fontSize: 20 }}>🔥</span>
-            <span style={{ fontSize: 13, color: ts.textMuted }}>
-              {t('progressStrip.signInPrompt')}
-            </span>
-            <span style={{ fontSize: 13, color: ts.accent, fontWeight: 600, marginLeft: 'auto', whiteSpace: 'nowrap' }}>
-              {t('progressStrip.signIn')} →
-            </span>
-          </div>
-        </Link>
-      </div>
-    );
-  }
 
   const totalMins = Math.round(sessions.reduce((s, x) => s + (x.sessionLength ?? 0), 0));
   const milestone = getNextMilestone(totalMins);

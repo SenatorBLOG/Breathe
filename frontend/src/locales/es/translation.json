@@ -702,20 +702,6 @@
     "hidePassword": "Ocultar contraseña"
   },
   "progressStrip": {
-    "signInPrompt": "Inicia sesión para seguir tu racha, tu tiempo total de práctica y tus metas",
-    "signIn": "Iniciar sesión",
-    "keepAlive_one": "Mantén tu racha de {{count}} día: medita hoy",
-    "keepAlive_other": "Mantén tu racha de {{count}} días: medita hoy",
-    "startStreak": "Haz una sesión hoy para empezar tu racha",
-    "breatheNow": "Respirar ahora",
-    "dayStreak": "Días seguidos",
-    "cheerStart": "Empieza hoy",
-    "cheerFirst": "¡Primer día! 💪",
-    "cheerKeep": "¡Sigue así!",
-    "cheerWeek": "¡En racha! 🔥",
-    "noSessionToday": "Hoy no hay sesiones",
-    "daysInRow_one": "{{count}} día seguido",
-    "daysInRow_other": "{{count}} días seguidos",
     "totalPractice": "Práctica total",
     "nextMilestone": "Próxima meta",
     "done": "{{time}} hechos",
@@ -1727,5 +1713,37 @@
     "talk": "Habla conmigo",
     "start": "Empezar sesión",
     "breathe": "Respira conmigo"
+  },
+  "accountPreview": {
+    "title": "Una cuenta recuerda lo que te ayuda",
+    "text": "Puedes respirar aquí sin ella. Con una cuenta, cada sesión se suma a una imagen de tu práctica como esta.",
+    "example": "Ejemplo",
+    "carousel": "carrusel",
+    "slide": "tarjeta",
+    "previous": "Tarjeta anterior",
+    "next": "Tarjeta siguiente",
+    "cta": "Crear una cuenta gratis",
+    "free": "Sin tarjeta de crédito. ¿Ya tienes cuenta?",
+    "login": "Inicia sesión",
+    "calendar": {
+      "title": "Todos tus días de práctica a la vista",
+      "text": "Cuanto más respiras, más grande es el punto."
+    },
+    "technique": {
+      "title": "Descubre qué técnica te ayuda",
+      "text": "Valora tu ánimo después de la sesión y Breathe compara las técnicas que usas."
+    },
+    "time": {
+      "title": "Conoce tu mejor hora del día",
+      "text": "Por la mañana o antes de dormir: lo muestran tus propias valoraciones."
+    },
+    "badges": {
+      "title": "Gana insignias por el camino",
+      "text": "Por tu primera sesión, una semana completa, cien sesiones."
+    },
+    "today": {
+      "title": "Abre la web y empieza",
+      "text": "Tu semana, tu racha y una técnica para ahora mismo."
+    }
   }
 }

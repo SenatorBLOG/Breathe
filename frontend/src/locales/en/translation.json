@@ -1464,20 +1464,6 @@
     }
   },
   "progressStrip": {
-    "signInPrompt": "Sign in to track your streak, total practice time, and milestones",
-    "signIn": "Sign in",
-    "keepAlive_one": "Keep your {{count}}-day streak alive — meditate today",
-    "keepAlive_other": "Keep your {{count}}-day streak alive — meditate today",
-    "startStreak": "Start a session today to begin your streak",
-    "breatheNow": "Breathe now",
-    "dayStreak": "Day streak",
-    "cheerStart": "Start today",
-    "cheerFirst": "Day one! 💪",
-    "cheerKeep": "Keep going!",
-    "cheerWeek": "On fire! 🔥",
-    "noSessionToday": "No session today",
-    "daysInRow_one": "{{count}} day in a row",
-    "daysInRow_other": "{{count}} days in a row",
     "totalPractice": "Total practice",
     "nextMilestone": "Next milestone",
     "done": "{{time}} done",
@@ -1709,5 +1695,37 @@
     "talk": "Talk to me",
     "start": "Start a session",
     "breathe": "Breathe with me"
+  },
+  "accountPreview": {
+    "title": "An account remembers what helps you",
+    "text": "You can breathe here without one. With an account, every session adds to a picture of your practice like this.",
+    "example": "Example",
+    "carousel": "carousel",
+    "slide": "slide",
+    "previous": "Previous card",
+    "next": "Next card",
+    "cta": "Create a free account",
+    "free": "No card needed. Already have an account?",
+    "login": "Sign in",
+    "calendar": {
+      "title": "See every day you practised",
+      "text": "The longer you breathe, the bigger the dot."
+    },
+    "technique": {
+      "title": "Find the technique that helps you",
+      "text": "Rate your mood after a session, and Breathe compares the techniques you use."
+    },
+    "time": {
+      "title": "Know your best time of day",
+      "text": "In the morning or before bed: your own ratings show it."
+    },
+    "badges": {
+      "title": "Collect badges as you go",
+      "text": "For your first session, a full week, a hundred sessions."
+    },
+    "today": {
+      "title": "Open the site and just start",
+      "text": "Your week, your streak and a technique for right now."
+    }
   }
 }

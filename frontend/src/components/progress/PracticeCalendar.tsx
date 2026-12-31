@@ -66,9 +66,9 @@ export default function PracticeCalendar({ sessions }: { sessions: PracticeSessi
           ))}
         </svg>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mt-3 t-caption" style={{ color: ts.textMuted }}>
-        <p aria-live="polite" style={{ color: picked ? ts.textPrimary : ts.textMuted }}>{picked ? describe(picked) : summary}</p>
-        <p className="flex items-center gap-2" aria-hidden="true">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mt-3">
+        <p aria-live="polite" className="t-caption" style={{ color: picked ? ts.textPrimary : ts.textMuted }}>{picked ? describe(picked) : summary}</p>
+        <p className="flex items-center gap-2 t-caption" style={{ color: ts.textMuted }} aria-hidden="true">
           {[5, 10, 20, 30].map((m, i) => (
             <span key={m} className="inline-flex items-center gap-1.5">
               <span className="rounded-full inline-block" style={{ width: 18 * sizeOf(m), height: 18 * sizeOf(m), background: ts.accent }} />

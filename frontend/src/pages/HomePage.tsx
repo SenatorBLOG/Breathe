@@ -12,7 +12,7 @@ import SoulOrb from '../components/AICoach/SoulOrb';
 import HeroBreathDemo from '../components/HeroBreathDemo';
 import HomeInteractive from '../components/HomeInteractive';
 import { useScrollReveal } from '../hooks/useScrollReveal';
-import UserProgressStrip from '../components/UserProgressStrip';
+import AccountPreview from '../components/AccountPreview';
 import Icon from '../components/Icon';
 import PageSEO from '../components/PageSEO';
 import { APP_STATS } from '../config/appStats';
@@ -295,10 +295,8 @@ export default function HomePage() {
         {/* INSTANT BREATH DEMO — the product working before any click */}
         <HeroBreathDemo />
 
-        {/* USER PROGRESS STRIP */}
-        <div className="w-full py-4 sm:py-6">
-          <UserProgressStrip />
-        </div>
+        {/* WHAT AN ACCOUNT GIVES */}
+        <AccountPreview />
         </>)}
 
         {/* QUICK-START TECHNIQUES */}
