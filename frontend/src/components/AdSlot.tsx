@@ -67,10 +67,14 @@ export default function AdSlot({ className = '', tall = false, house = false }: 
     house && HOUSE_AD.portfolio && { href: HOUSE_AD.portfolio, label: t('house.portfolio'), Icon: ArrowUpRight },
   ].filter(Boolean) as { href: string; label: string; Icon: typeof Github }[];
 
+  // The slot sizes are fixed heights made for ads. Text in three languages can
+  // need more room on a phone, so here the height is only a minimum.
+  const fixedHeight = sizeCls.match(/(?:^|\s)h-(\d+)/)?.[1];
+
   return (
     <div
-      className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl px-4 ${sizeCls}`}
-      style={{ border: `1px solid ${ts.border}`, backgroundColor: `${ts.cardBg}80` }}
+      className={`flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-xl px-4 py-2 ${sizeCls}`}
+      style={{ ...(fixedHeight && { height: 'auto', minHeight: `${Number(fixedHeight) / 4}rem` }), border: `1px solid ${ts.border}`, backgroundColor: `${ts.cardBg}80` }}
       aria-label={t('house.about')}
     >
       <span className="t-caption font-medium" style={{ color: ts.textPrimary }}>

@@ -41,7 +41,7 @@ export default function BreathHoldPage() {
         {
           heading: 'Safe ways to train it',
           cards: [
-            { icon: '🚶', label: '', title: 'Walking holds', desc: 'Exhale, then walk while holding until a moderate urge. Breathe normally for a minute. Repeat a handful of times.' },
+            { icon: '🚶', title: 'Walking holds', desc: 'Exhale, then walk while holding until a moderate urge. Breathe normally for a minute. Repeat a handful of times.' },
             { icon: '🌊', title: 'Extended exhales', desc: 'A 1:2 inhale-to-exhale ratio gently raises CO₂ tolerance with none of the risk. The safest option by far.' },
             { icon: '🧘', title: 'Box breathing', desc: 'The 4-4-4-4 holds are short and controlled — a mild, sustainable version of the same training.' },
             { icon: '📉', title: 'Light breathing', desc: 'Deliberately breathing a little less than you feel you need, gently, for a few minutes. Uncomfortable, never distressing.' },

@@ -116,7 +116,7 @@ export default function GuideLayout(p: GuideProps) {
               {s.steps && (
                 <div className="flex flex-col gap-3">
                   {s.steps.map(step => (
-                    <div key={step.n} className="flex items-center gap-4 p-4 rounded-2xl"
+                    <div key={step.label} className="flex items-center gap-4 p-4 rounded-2xl"
                       style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
                       <div className="px-3 min-w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 font-bold text-white t-body"
                         style={{ background: ts.btnGradient }}>{step.n}</div>

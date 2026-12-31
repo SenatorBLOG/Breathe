@@ -185,7 +185,7 @@ export default function FAQPage() {
               ))}
             </div>
           ) : (
-            <div className="flex gap-5">
+            <div className="flex flex-col sm:flex-row gap-1 sm:gap-5">
               {/* Category sidebar */}
               <aside className="hidden sm:flex flex-col gap-1.5 w-44 flex-shrink-0 pt-1">
                 {faq.map(cat => (
@@ -208,7 +208,7 @@ export default function FAQPage() {
               </aside>
 
               {/* Mobile category pills */}
-              <div className="sm:hidden flex gap-1.5 overflow-x-auto pb-2 flex-nowrap w-full mb-4">
+              <div className="sm:hidden flex gap-1.5 overflow-x-auto pb-2 flex-nowrap w-full mb-2">
                 {faq.map(cat => (
                   <button
                     key={cat.id}

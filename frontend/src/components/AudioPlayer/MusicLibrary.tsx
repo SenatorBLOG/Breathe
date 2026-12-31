@@ -319,7 +319,7 @@ export function MusicLibrary() {
               <div className="h-px" style={{ backgroundColor: ts.border }} />
 
               <button
-                onClick={() => loadTracks(selectedGenre === "all" ? "meditation" : selectedGenre)}
+                onClick={() => loadTracks(selectedGenre === "all" ? "meditation" : selectedGenre, true)}
                 disabled={isLoading}
                 className="flex items-center gap-2 px-3 py-2 rounded-xl t-caption border transition-all duration-200 disabled:opacity-40"
                 style={{ color: ts.textMuted, borderColor: ts.border }}
@@ -361,7 +361,7 @@ export function MusicLibrary() {
                 </span>
                 {!isLoading && (
                   <button
-                    onClick={() => loadTracks(selectedGenre === "all" ? "meditation" : selectedGenre)}
+                    onClick={() => loadTracks(selectedGenre === "all" ? "meditation" : selectedGenre, true)}
                     className="flex items-center gap-1.5 t-label transition-colors lg:hidden"
                     style={{ color: ts.textMuted }}
                   >

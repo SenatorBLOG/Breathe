@@ -1,5 +1,6 @@
 // components/contexts/MusicContext.tsx
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
+import { browserStore, readTracks, saveTracks } from "../../utils/trackCache";
 
 const JAMENDO_CLIENT_ID = "a70d8995";
 const JAMENDO_API_BASE = "https://api.jamendo.com/v3.0";
@@ -30,7 +31,7 @@ interface MusicContextType {
   previousTrack: () => void;
   setVolume: (volume: number) => void;
   setIsMuted: (muted: boolean) => void;
-  loadTracks: (tag?: string) => Promise<void>;
+  loadTracks: (tag?: string, force?: boolean) => Promise<void>;
 }
 
 const MusicContext = createContext<MusicContextType | undefined>(undefined);
@@ -57,7 +58,18 @@ export function MusicProvider({ children }: { children: ReactNode }) {
     loadTracks();
   }, []);
 
-  const loadTracks = async (tag: string = "meditation") => {
+  // Only the latest request may fill the list, so a slow answer for one genre
+  // cannot replace the genre picked after it.
+  const latestRequest = useRef(0);
+
+  const loadTracks = async (tag: string = "meditation", force = false) => {
+    const request = ++latestRequest.current;
+    const cached = readTracks<Track>(browserStore(), tag);
+    if (cached?.fresh && !force) {
+      setTracks(cached.tracks);
+      setIsLoading(false);
+      return;
+    }
     setIsLoading(true);
     try {
       const response = await fetch(
@@ -88,11 +100,14 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         };
       });
 
-      setTracks(transformedTracks);
+      if (transformedTracks.length === 0 && cached) throw new Error("Jamendo returned no tracks");
+      saveTracks(browserStore(), tag, transformedTracks);
+      if (request === latestRequest.current) setTracks(transformedTracks);
     } catch (err) {
       console.error("Error loading tracks:", err);
+      if (cached && request === latestRequest.current) setTracks(cached.tracks);
     } finally {
-      setIsLoading(false);
+      if (request === latestRequest.current) setIsLoading(false);
     }
   };
 
