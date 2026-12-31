@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import NavBar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import ThemeBackground from '../../components/ThemeBackground';
+import PageSEO from '../../components/PageSEO';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 import api from '../../api';
 
@@ -48,25 +49,6 @@ export default function SleepStoryPage() {
   const storyWords   = useRef<string[]>([]);
   const wordIndexRef = useRef(0);
   const wakeLockRef  = useRef<WakeLockSentinel | null>(null);
-
-  // SEO
-  useEffect(() => {
-    document.title = 'AI Sleep Story — Personalized Bedtime Stories | Breathe';
-    const desc = document.querySelector('meta[name="description"]') ?? (() => {
-      const m = document.createElement('meta');
-      m.setAttribute('name', 'description');
-      document.head.appendChild(m);
-      return m;
-    })();
-    desc.setAttribute('content', 'Let AI write a personalized sleep story for your chosen scene. Narrated with calming text-to-speech to help you drift off peacefully.');
-    const canonical = document.querySelector('link[rel="canonical"]') ?? (() => {
-      const l = document.createElement('link');
-      l.setAttribute('rel', 'canonical');
-      document.head.appendChild(l);
-      return l;
-    })();
-    canonical.setAttribute('href', 'https://breatheonline.app/sleep/story');
-  }, []);
 
   // Stop speech on unmount
   useEffect(() => {
@@ -210,6 +192,11 @@ export default function SleepStoryPage() {
 
   return (
     <div className="relative w-full min-h-screen font-montserrat overflow-x-hidden">
+      <PageSEO
+        title={'AI Sleep Story — Personalized Bedtime Stories to Fall Asleep'}
+        description={'Let AI write a personalized sleep story for your chosen scene, narrated with calming text-to-speech to help you drift off peacefully. Free and no download.'}
+        canonical="/sleep/story"
+      />
       <ThemeBackground />
       <div className="relative z-10 flex flex-col min-h-screen">
         <NavBar />

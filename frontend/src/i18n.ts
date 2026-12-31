@@ -6,9 +6,22 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './locales/en/translation.json';
 import ru from './locales/ru/translation.json';
 import es from './locales/es/translation.json';
+import { splitLang } from '../seo/localePaths.mjs';
+
+// /ru/… and /es/… addresses decide the language themselves, before anything
+// saved in the browser.
+const detector = new LanguageDetector();
+detector.addDetector({
+  name: 'address',
+  lookup() {
+    if (typeof window === 'undefined') return undefined;
+    const { lang } = splitLang(window.location.pathname);
+    return lang === 'en' ? undefined : lang;
+  },
+});
 
 i18n
-  .use(LanguageDetector)        // auto-detect from browser settings
+  .use(detector)                // address, then saved choice, then browser
   .use(initReactI18next)
   .init({
     resources: {
@@ -19,7 +32,7 @@ i18n
     fallbackLng: 'en',
     supportedLngs: ['en', 'ru', 'es'],
     detection: {
-      order: ['localStorage', 'navigator'],
+      order: ['address', 'localStorage', 'navigator'],
       caches: ['localStorage'],
     },
     interpolation: {

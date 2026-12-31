@@ -2,7 +2,7 @@
 
 > Breathe (breatheonline.app) is a free, no-signup web app for guided breathing
 > and meditation. It offers an animated breathing guide, an AI breathing coach,
-> a world meditation map, and a library of 30+ evidence-informed guides covering
+> a world meditation map, and a library of 34 evidence-informed guides covering
 > breathing techniques, situational help (anxiety, sleep, focus, anger), and the
 > science of breathwork. Everything runs in the browser — no download, no account
 > required to start.
@@ -59,3 +59,14 @@
 
 - Breathe is a wellness app, not a medical device. Guides are general education, not medical advice, and several (blood pressure, breath holds, cold exposure, pursed-lip) carry explicit safety notices that should be preserved if summarized.
 - The full machine-readable URL list is at https://breatheonline.app/sitemap.xml
+
+## In Russian and Spanish
+
+- [Breathe на русском](https://breatheonline.app/ru): дыхательные упражнения и медитация онлайн.
+- [Дыхание по квадрату](https://breatheonline.app/ru/breathing/box-breathing), [дыхание 4-7-8](https://breatheonline.app/ru/breathing/4-7-8), [дыхание при тревоге](https://breatheonline.app/ru/breathing/anxiety), [медитация онлайн](https://breatheonline.app/ru/meditation)
+- [Breathe en español](https://breatheonline.app/es): ejercicios de respiración y meditación online.
+- [Respiración cuadrada](https://breatheonline.app/es/breathing/box-breathing), [respiración 4-7-8](https://breatheonline.app/es/breathing/4-7-8), [respiración para la ansiedad](https://breatheonline.app/es/breathing/anxiety), [meditación online](https://breatheonline.app/es/meditation)
+
+## Social
+
+- [Instagram](https://www.instagram.com/breatheonline.app/): short breathing exercises.

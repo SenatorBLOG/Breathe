@@ -37,8 +37,10 @@ function AccordionItem({ item, index }: { item: FAQItem; index: number }) {
         borderColor: open ? ts.borderHover : ts.border,
       }}
     >
+      <h3>
       <button
         className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+        aria-expanded={open}
         onClick={() => setOpen(v => !v)}
       >
         <div className="flex items-center gap-3">
@@ -55,6 +57,7 @@ function AccordionItem({ item, index }: { item: FAQItem; index: number }) {
           style={{ color: open ? ts.accent : ts.textDim }}
         />
       </button>
+      </h3>
 
       <div
         className="overflow-hidden transition-all duration-300 ease-out"
@@ -242,8 +245,11 @@ export default function FAQPage() {
                   </span>
                 </div>
 
-                {currentCat.items.map((item, i) => (
-                  <AccordionItem key={i} item={item} index={i} />
+                {/* Every category stays in the page, so search engines see all answers. */}
+                {faq.map(cat => (
+                  <div key={cat.id} hidden={cat.id !== currentCat.id} className={cat.id === currentCat.id ? 'flex flex-col gap-3' : undefined}>
+                    {cat.items.map((item, i) => <AccordionItem key={i} item={item} index={i} />)}
+                  </div>
                 ))}
 
                 {/* Bottom CTA */}

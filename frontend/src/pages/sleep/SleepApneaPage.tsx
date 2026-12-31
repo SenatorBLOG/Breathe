@@ -1,22 +1,12 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import NavBar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import ThemeBackground from '../../components/ThemeBackground';
+import PageSEO from '../../components/PageSEO';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 
 export default function SleepApneaPage() {
   const ts = useThemeStyles();
-
-  useEffect(() => {
-    document.title = 'What is Sleep Apnea? Symptoms, Causes & Breathing Solutions';
-    let desc = document.querySelector('meta[name="description"]');
-    if (!desc) { desc = document.createElement('meta'); desc.setAttribute('name', 'description'); document.head.appendChild(desc); }
-    desc.setAttribute('content', 'Sleep apnea causes your breathing to stop repeatedly during sleep. Learn the 3 types, warning signs, and how breathing exercises can help.');
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.setAttribute('rel', 'canonical'); document.head.appendChild(canonical); }
-    canonical.setAttribute('href', 'https://breatheonline.app/sleep/what-is-sleep-apnea');
-  }, []);
 
   const divider = <div style={{ height: 1, backgroundColor: ts.border + '40' }} />;
 
@@ -63,6 +53,11 @@ export default function SleepApneaPage() {
 
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
+      <PageSEO
+        title={'What is Sleep Apnea? Symptoms, Causes & Breathing Solutions'}
+        description={'Sleep apnea causes your breathing to stop repeatedly during sleep. Learn the 3 types, warning signs, and how breathing exercises can help.'}
+        canonical="/sleep/what-is-sleep-apnea"
+      />
       <ThemeBackground />
 
       {/* Schema.org JSON-LD */}

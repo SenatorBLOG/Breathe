@@ -922,7 +922,8 @@
       "placeholder": "tu@email.com",
       "success": "¡Suscripción lista! Revisa tu correo."
     },
-    "terms": "Términos"
+    "terms": "Términos",
+    "language": "Idioma"
   },
   "coach": {
     "title": "Entrenador de respiración IA",
@@ -1331,7 +1332,9 @@
       "practice": "Práctica",
       "track": "Progreso",
       "community": "Comunidad"
-    }
+    },
+    "seoTitle": "Ejercicios de respiración y meditación online gratis | Breathe",
+    "seoDescription": "Respira con una guía visual: respiración cuadrada, 4-7-8, coherente y meditación sencilla para la calma, el sueño y la concentración. Gratis, en el navegador y sin registro."
   },
   "journal": {
     "eyebrow": "Breathe · Diario emocional",
@@ -1571,7 +1574,9 @@
     },
     "attribution": "Música de artistas independientes a través de",
     "viewOnJamendo": "Ver «{{name}}» en Jamendo (licencia CC)",
-    "minimise": "Minimizar"
+    "minimise": "Minimizar",
+    "seoTitle": "Música relajante para meditar, dormir y respirar, gratis",
+    "seoDescription": "Música tranquila y gratuita para meditar, respirar y dormir: ambient, piano y sonidos de la naturaleza de artistas independientes. Escúchala sola o durante una sesión de respiración."
   },
   "homeQuiz": {
     "questionOf": "Pregunta {{current}} de {{total}}",
@@ -1982,5 +1987,13 @@
     "title": "Breathe en Instagram",
     "desc": "Ejercicios de respiración cortos que puedes seguir en el propio feed.",
     "open": "Abrir Instagram"
+  },
+  "guide": {
+    "closingTitle": "Pruébalo ahora mismo",
+    "closingBody": "La esfera marca el ritmo: no hace falta contar, solo respirar con ella.",
+    "start": "Empezar gratis",
+    "noAccount": "Sin cuenta · Sin descargas · Empiezas en 30 segundos",
+    "questions": "Preguntas frecuentes",
+    "related": "Sigue leyendo"
   }
 }

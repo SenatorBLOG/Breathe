@@ -4,6 +4,7 @@ import { serverError } from '../utils/serverError';
 import { useEffect, useState, useContext } from 'react';
 import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
+import { useLocalePath } from '../hooks/useLocalePath';
 import { useTranslation } from 'react-i18next';
 import i18n from '../i18n';
 import { challengeTitle, challengeSubtitle, badgeLabel, challengeTag, presetText } from '../utils/challengeText';
@@ -203,6 +204,7 @@ function ActiveCard({
 }) {
   const ts = useThemeStyles();
   const { t } = useTranslation();
+  const localePath = useLocalePath();
   const done = uc.completedDays.length;
   const total = uc.challenge.duration;
   const pct = Math.round((done / total) * 100);
@@ -239,7 +241,7 @@ function ActiveCard({
         </div>
       ) : (
         <div className="flex flex-col gap-1.5">
-          <Link to={techniqueLink}
+          <Link to={localePath(techniqueLink)}
             className="flex items-center justify-center gap-2 py-2.5 rounded-xl t-caption font-medium text-white tracking-wide transition-all hover:scale-[1.02] active:scale-[0.98]"
             style={{ background: ts.btnGradient, boxShadow: ts.btnShadow }}>
             <Zap size={12} />

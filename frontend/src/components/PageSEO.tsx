@@ -1,6 +1,7 @@
 // src/components/PageSEO.tsx
 import { Helmet } from 'react-helmet-async';
 import { useTranslation } from 'react-i18next';
+import { SITE, alternates, splitLang } from '../../seo/localePaths.mjs';
 
 interface Props {
   title: string;
@@ -8,8 +9,6 @@ interface Props {
   canonical?: string;
   noIndex?: boolean;
 }
-
-const BASE = 'https://breatheonline.app';
 
 const OG_LOCALE: Record<string, string> = {
   en: 'en_US',
@@ -19,12 +18,14 @@ const OG_LOCALE: Record<string, string> = {
 
 export default function PageSEO({ title, description, canonical, noIndex }: Props) {
   const { i18n } = useTranslation();
-  const lang = (i18n.language || 'en').split('-')[0];
+  // A page with its own /ru or /es address is always in that language.
+  const pathLang = canonical ? splitLang(canonical).lang : 'en';
+  const lang = pathLang !== 'en' ? pathLang : (i18n.language || 'en').split('-')[0];
   const ogLocale = OG_LOCALE[lang] ?? 'en_US';
 
   const fullTitle = title.includes('Breathe') ? title : `${title} | Breathe`;
   // Always derive URL from the canonical prop so crawlers see the correct per-page URL
-  const url = canonical ? `${BASE}${canonical === '/' ? '' : canonical}` : `${BASE}${window.location.pathname}`;
+  const url = `${SITE}${canonical ?? window.location.pathname}`;
 
   return (
     <Helmet>
@@ -33,6 +34,9 @@ export default function PageSEO({ title, description, canonical, noIndex }: Prop
       <meta name="description" content={description} />
       {noIndex && <meta name="robots" content="noindex, nofollow" />}
       <link rel="canonical" href={url} />
+      {canonical && alternates(canonical).map(a => (
+        <link key={a.hreflang} rel="alternate" hrefLang={a.hreflang} href={a.href} />
+      ))}
       <meta property="og:url" content={url} />
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

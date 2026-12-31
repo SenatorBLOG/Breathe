@@ -5,6 +5,8 @@ import { Menu, X, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useTheme, THEME_META } from '../contexts/ThemeContext';
 import { useThemeStyles } from '../hooks/useThemeStyles';
+import { useLocalePath } from '../hooks/useLocalePath';
+import { LOCALIZED_PATHS, localizePath, splitLang } from '../../seo/localePaths.mjs';
 
 export default function NavBar() {
   const { isAuthenticated, user, logout } = useContext(AuthContext);
@@ -20,6 +22,14 @@ export default function NavBar() {
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const localePath = useLocalePath();
+
+  // Pages with their own /ru and /es address move there with the language.
+  const chooseLanguage = (code: string) => {
+    i18n.changeLanguage(code);
+    const { base } = splitLang(location.pathname);
+    if (LOCALIZED_PATHS.includes(base)) navigate(localizePath(code, base) + location.search);
+  };
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -104,7 +114,7 @@ export default function NavBar() {
 
           {/* Desktop Nav */}
           <div className="hidden lg:flex items-center gap-6">
-            <NavLink to="/">{t("nav.home")}</NavLink>
+            <NavLink to={localePath('/')}>{t("nav.home")}</NavLink>
             <NavLink to="/breathing">{t("nav.meditate")}</NavLink>
             {isAuthenticated && <NavLink to="/statistics">{t("nav.progress")}</NavLink>}
             <NavLink to="/globe">{t("nav.globe")}</NavLink>
@@ -185,7 +195,7 @@ export default function NavBar() {
               <div className="absolute right-0 top-full mt-1 flex flex-col gap-0.5 rounded-xl overflow-hidden z-50"
                 style={{ background: ts.cardBg, border: `1px solid ${ts.border}`, minWidth: 130, boxShadow: '0 8px 32px rgba(0,0,0,0.5)' }}>
                 {LANGS.map(l => (
-                  <button key={l.code} onClick={() => { i18n.changeLanguage(l.code); setLangOpen(false); }}
+                  <button key={l.code} onClick={() => { chooseLanguage(l.code); setLangOpen(false); }}
                     className="flex items-center gap-2 px-3 py-2 t-caption transition-colors text-left"
                     style={{
                       color: i18n.language.startsWith(l.code) ? ts.accentLight : ts.textMuted,
@@ -213,7 +223,7 @@ export default function NavBar() {
             style={{ borderTop: `1px solid ${ts.border}`, backgroundColor: ts.navBg }}>
             <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1">
               {[
-                { to: '/',    label: t('nav.home') },
+                { to: localePath('/'), label: t('nav.home') },
                 { to: '/breathing',    label: t('nav.meditate') },
                 ...(isAuthenticated ? [{ to: '/statistics', label: t('nav.progress') }] : []),
                 { to: '/globe',        label: `🌍 ${t('nav.globe', 'Globe')}` },
@@ -283,7 +293,7 @@ export default function NavBar() {
                 <div className="flex gap-1">
                   {LANGS.map(l => (
                     <button key={l.code}
-                      onClick={() => { i18n.changeLanguage(l.code); }}
+                      onClick={() => chooseLanguage(l.code)}
                       className="px-2.5 py-1.5 rounded-lg t-caption transition-colors"
                       style={{
                         color: i18n.language.startsWith(l.code) ? ts.accentLight : ts.textMuted,

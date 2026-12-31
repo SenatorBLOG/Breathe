@@ -12,7 +12,10 @@
 // showed one identical preview for every page, and Google saw no per-page
 // signal in the initial HTML. This fixes both without a headless browser.
 
-const SITE = 'https://breatheonline.app';
+import en from './i18n/guides.en.mjs';
+import ru from './i18n/guides.ru.mjs';
+import es from './i18n/guides.es.mjs';
+import { SITE, localizePath } from './localePaths.mjs';
 
 // Reusable breadcrumb builder
 const crumb = (name, path) => ({ '@type': 'ListItem', name, item: `${SITE}${path}` });
@@ -33,13 +36,13 @@ const howTo = (name, description, steps) => ({
 });
 
 /**
- * Each route:
+ * English guides whose text lives in src/pages. Each route:
  *   title, description  — exact <head> meta (matches the runtime PageSEO)
- *   h1, intro           — crawler-visible content for the <noscript> block
- *   links               — internal links rendered in the block (crawl depth)
+ *   h1, intro           — fallback text when a page cannot be rendered at build time
+ *   links               — internal links shown under the text
  *   jsonLd              — array of structured-data objects injected before </head>
  */
-export const ROUTE_META = {
+const ENGLISH = {
   '/learn': {
     title: 'Learn — Breathing & Meditation Guides, Techniques & Science',
     description: 'Every Breathe guide in one place: breathing and meditation techniques step by step, what to use for anxiety, sleep and public speaking, and the science behind why breathwork works.',
@@ -338,50 +341,6 @@ export const ROUTE_META = {
         'Hold empty for 4 seconds, then repeat for 4–6 cycles.',
       ]),
       breadcrumbs(crumb('Home', '/'), crumb('Breathing', '/breathing'), crumb('Box Breathing', '/breathing/box-breathing')),
-    ],
-  },
-  '/breathing/4-7-8': {
-    title: '4-7-8 Breathing — Fall Asleep Faster with This Sleep Technique',
-    description: 'The 4-7-8 breathing method: inhale 4s, hold 7s, exhale 8s. Activates the parasympathetic nervous system to help you fall asleep naturally. Try it free.',
-    h1: '4-7-8 Breathing: fall asleep faster, naturally',
-    intro: 'The 4-7-8 technique — inhale 4 seconds, hold 7, exhale 8 — lengthens your out-breath to switch the body from stress mode into rest mode. The long exhale slows your heart rate and quiets a racing mind, making it one of the most effective drug-free sleep aids.',
-    links: [['Try 4-7-8 free', '/breathing'], ['Breathwork for deep sleep', '/sleep/breathwork-for-deep-sleep'], ['Box breathing', '/breathing/box-breathing']],
-    jsonLd: [
-      howTo('How to do 4-7-8 breathing', 'The 4-7-8 breathing technique to fall asleep faster.', [
-        'Rest the tip of your tongue behind your upper front teeth.',
-        'Exhale completely through your mouth.',
-        'Inhale quietly through your nose for 4 seconds.',
-        'Hold your breath for 7 seconds.',
-        'Exhale through your mouth for 8 seconds. Repeat for 4 cycles.',
-      ]),
-      breadcrumbs(crumb('Home', '/'), crumb('Breathing', '/breathing'), crumb('4-7-8 Breathing', '/breathing/4-7-8')),
-    ],
-  },
-  '/breathing/wim-hof': {
-    title: 'Wim Hof Breathing Method — Boost Energy & Cold Tolerance',
-    description: 'Practice the Wim Hof breathing method online. Rapid breathing cycles boost energy, strengthen immunity, and increase cold tolerance. Free guided sessions.',
-    h1: 'The Wim Hof Method: breathe for energy and resilience',
-    intro: 'The Wim Hof Method uses rounds of 30–40 deep, rapid breaths followed by a breath hold. It floods the body with oxygen, sharpens alertness, and builds tolerance to cold and stress. Think of it as natural energy without caffeine.',
-    links: [['Try Wim Hof free', '/breathing'], ['Morning breathing ritual', '/breathing/morning-ritual'], ['The science of slow breathing', '/science/slow-breathing']],
-    jsonLd: [
-      howTo('How to do Wim Hof breathing', 'The Wim Hof breathing method for energy and cold tolerance.', [
-        'Sit or lie down somewhere safe — never in water or while driving.',
-        'Take 30–40 deep breaths: full inhale, relaxed exhale.',
-        'After the last exhale, hold your breath as long as is comfortable.',
-        'Inhale fully and hold for 15 seconds, then release.',
-        'Repeat for 3–4 rounds.',
-      ]),
-      breadcrumbs(crumb('Home', '/'), crumb('Breathing', '/breathing'), crumb('Wim Hof Method', '/breathing/wim-hof')),
-    ],
-  },
-  '/breathing/anxiety': {
-    title: 'Breathing Exercises for Anxiety — Calm Panic in Minutes',
-    description: 'Breathing techniques to stop anxiety and panic attacks fast. Slow your nervous system, reduce cortisol, and regain calm with guided breathwork. Free online.',
-    h1: 'Breathing exercises for anxiety and panic',
-    intro: 'When anxiety hits, your breath is the fastest way back to calm. Making your exhale longer than your inhale signals safety to your brain and interrupts the panic loop within 60–90 seconds — no medication needed. These guided techniques work anywhere.',
-    links: [['Start breathing free', '/breathing'], ['Fight-or-flight explained', '/science/fight-or-flight'], ['4-7-8 for anxiety', '/breathing/4-7-8']],
-    jsonLd: [
-      breadcrumbs(crumb('Home', '/'), crumb('Breathing', '/breathing'), crumb('Breathing for Anxiety', '/breathing/anxiety')),
     ],
   },
   '/breathing/coherent': {
@@ -790,4 +749,116 @@ export const ROUTE_META = {
       breadcrumbs(crumb('Home', '/'), crumb('Sleep', '/sleep/story')),
     ],
   },
+};
+
+// Pages that are not guides. Titles match the PageSEO of each page.
+const APP_PAGES = {
+  '/': {
+    title: 'Breathe Online — Free Guided Breathing & Meditation',
+    description: 'Breathe online with a free visual guide: box breathing, 4-7-8, coherent breathing and simple meditation for calm, sleep and focus. Works in your browser, no app and no sign-up.',
+    h1: 'Breathe online: free guided breathing and meditation',
+    intro: 'Pick how you want to feel, press start and follow the orb. Breathe has 12 breathing techniques, 34 free guides, calm music and a progress page, in English, Russian and Spanish.',
+    links: [
+      ['Start breathing', '/breathing'], ['Meditate online', '/meditation'], ['All guides', '/learn'],
+      ['Box breathing', '/breathing/box-breathing'], ['4-7-8 for sleep', '/breathing/4-7-8'], ['Breathing for anxiety', '/breathing/anxiety'],
+    ],
+  },
+  '/community': {
+    title: 'Breathing Community — Share Your Journey',
+    description: 'Read what people share about their breathwork practice, ask questions, and post your own experience in the Breathe community.',
+    h1: 'The Breathe community',
+    intro: 'A place to ask about breathing practice, share what helps you, and read how other people use it for sleep, stress and focus. Reading is open to everyone; you need a free account to post.',
+    links: [['All guides', '/learn'], ['Frequently asked questions', '/faq'], ['Meditation map', '/globe']],
+  },
+  '/globe': {
+    title: 'Breathe Together — Global Meditation Community Map',
+    description: 'See meditators around the world. Discover and share meditation spots, connect with the global breathing community.',
+    h1: 'Breathe Together: a world map of meditation spots',
+    intro: 'A 3D globe with places where people like to breathe and meditate. Look around, open a pin to read about the spot, or add your own quiet place with a free account.',
+    links: [['Start breathing', '/breathing'], ['Community', '/community']],
+  },
+  '/music-library': {
+    title: 'Calm Music for Meditation, Sleep & Breathing — Free to Stream',
+    description: 'Free calm music for meditation, breathing and sleep: ambient, piano and nature tracks by independent artists. Play it on its own or under a breathing session.',
+    h1: 'Calm music for meditation, breathing and sleep',
+    intro: 'Stream free tracks by independent artists from Jamendo. Choose a genre, press play, and the music keeps going while you do a breathing session.',
+    links: [['Start breathing', '/breathing'], ['Meditation for sleep', '/meditation/sleep'], ['AI sleep stories', '/sleep/story']],
+  },
+  '/support': {
+    title: 'Support | Breathe',
+    description: "Get help with Breathe. Browse FAQs, report a bug, or send us a message — we're here to help.",
+    h1: 'Support',
+    intro: 'Something does not work, or you have an idea? Send a message from this page or write to support@breatheonline.app.',
+    links: [['Frequently asked questions', '/faq'], ['Privacy policy', '/privacy']],
+  },
+  '/privacy': {
+    title: 'Privacy Policy | Breathe',
+    description: 'How Breathe collects, stores, and protects your data. Read about GDPR rights, third-party integrations, and how to export or delete your account.',
+    h1: 'Privacy Policy',
+    intro: 'What Breathe stores, why, and how to export or delete it.',
+    links: [['Terms', '/terms'], ['Support', '/support']],
+  },
+  '/terms': {
+    title: 'Terms of Service | Breathe',
+    description: 'The terms that govern your use of the Breathe guided-breathing and meditation app.',
+    h1: 'Terms of Service',
+    intro: 'The rules for using Breathe.',
+    links: [['Privacy policy', '/privacy'], ['Support', '/support']],
+  },
+};
+
+const HOME = {
+  ru: {
+    title: 'Дыхательные упражнения и медитация онлайн, бесплатно | Breathe',
+    description: 'Дышите вместе с визуальным гидом: дыхание по квадрату, 4-7-8, когерентное дыхание и простая медитация для спокойствия, сна и концентрации. В браузере, бесплатно и без регистрации.',
+    h1: 'Дыхательные упражнения и медитация онлайн',
+    intro: 'Выберите, как хотите себя чувствовать, нажмите кнопку и дышите вместе с шаром на экране.',
+  },
+  es: {
+    title: 'Ejercicios de respiración y meditación online gratis | Breathe',
+    description: 'Respira con una guía visual: respiración cuadrada, 4-7-8, coherente y meditación sencilla para la calma, el sueño y la concentración. Gratis, en el navegador y sin registro.',
+    h1: 'Ejercicios de respiración y meditación online',
+    intro: 'Elige cómo quieres sentirte, pulsa el botón y respira con la esfera de la pantalla.',
+  },
+};
+
+const HOME_NAME = { en: 'Home', ru: 'Главная', es: 'Inicio' };
+
+// A guide written as data already has everything a static page needs.
+function fromGuide(lang, route, g) {
+  const url = localizePath(lang, route);
+  const name = g.titleTop.replace(/[:,]$/, '');
+  return {
+    lang,
+    title: g.seo.title,
+    description: g.seo.description,
+    h1: `${g.titleTop} ${g.titleAccent}`,
+    intro: g.intro,
+    links: g.related.map((r) => [r.label, localizePath(lang, r.href)]),
+    jsonLd: [
+      howTo(name, g.seo.description, g.sections.find((s) => s.steps).steps.map((s) => s.label)),
+      breadcrumbs(crumb(HOME_NAME[lang], localizePath(lang, '/')), crumb(name, url)),
+    ],
+  };
+}
+
+const fromGuides = (lang, guides) =>
+  Object.fromEntries(Object.entries(guides).map(([route, g]) => [localizePath(lang, route), fromGuide(lang, route, g)]));
+
+const localizedHome = (lang, guides) => ({
+  [localizePath(lang, '/')]: {
+    lang,
+    ...HOME[lang],
+    links: Object.entries(guides).map(([route, g]) => [g.titleTop.replace(/[:,]$/, ''), localizePath(lang, route)]),
+  },
+});
+
+export const ROUTE_META = {
+  ...APP_PAGES,
+  ...ENGLISH,
+  ...fromGuides('en', en),
+  ...localizedHome('ru', ru),
+  ...fromGuides('ru', ru),
+  ...localizedHome('es', es),
+  ...fromGuides('es', es),
 };

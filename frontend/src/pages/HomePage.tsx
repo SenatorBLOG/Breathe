@@ -3,7 +3,7 @@ import { Square, Moon, Heart, Flame, Wind, Infinity, Waves, Zap, BarChart2, Glob
 import NavBar from '../components/NavBar';
 import ThemeBackground from '../components/ThemeBackground';
 import Footer from '../components/Footer';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import AICoachButton from '../components/AICoach/AICoachButton';
 import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from '../hooks/useThemeStyles';
@@ -18,6 +18,8 @@ import PageSEO from '../components/PageSEO';
 import { APP_STATS } from '../config/appStats';
 import BetaBanner from '../components/BetaBanner';
 import NewsStrip from '../components/NewsStrip';
+import { useLocalePath } from '../hooks/useLocalePath';
+import { localizePath, splitLang } from '../../seo/localePaths.mjs';
 import TodayPanel from '../components/progress/TodayPanel';
 import { AuthContext } from '../components/contexts/AuthContext';
 
@@ -27,7 +29,8 @@ function AnimatedNumber({ target, suffix = '' }: { target: number; suffix?: stri
   // Floor at 80% so even before the scroll-triggered animation the number
   // looks meaningful, not embarrassingly zero on Product Hunt.
   const floor = Math.floor(target * 0.8);
-  const [current, setCurrent] = useState(floor);
+  // The static page made at build time has no animation, so it shows the real number.
+  const [current, setCurrent] = useState(typeof window === 'undefined' ? target : floor);
   const [ref, visible] = useScrollReveal(0.3);
 
   useEffect(() => {
@@ -207,13 +210,15 @@ export default function HomePage() {
   const { t } = useTranslation();
   const ts = useThemeStyles();
   const { isAuthenticated } = useContext(AuthContext);
+  const { pathname } = useLocation();
+  const localePath = useLocalePath();
 
   return (
     <div className="relative w-full min-h-screen font-montserrat overflow-x-hidden">
       <PageSEO
-        title="Meditate Online Free — Guided Breathing & Meditation | Breathe"
-        description="Meditate online, free — guided breathing and meditation right in your browser. Calm, sleep, focus and anxiety relief with box breathing, 4-7-8 and more. No app, no sign-up."
-        canonical="/"
+        title={t('home.seoTitle')}
+        description={t('home.seoDescription')}
+        canonical={localizePath(splitLang(pathname).lang, '/')}
       />
       <ThemeBackground />
 
@@ -372,7 +377,7 @@ export default function HomePage() {
                   style={{ color: ts.accent, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg }}>
                   📚 {t('home.browseLibrary', 'Browse the full guide library — 34 free guides')} →
                 </Link>
-                <Link to="/meditation"
+                <Link to={localePath('/meditation')}
                   className="mt-2 flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl t-body font-medium transition-all hover:scale-[1.01]"
                   style={{ color: ts.accent, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg }}>
                   🧘 {t('home.meditateOnline')} →

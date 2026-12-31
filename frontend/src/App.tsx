@@ -1,7 +1,9 @@
 // App.tsx
 import { useTranslation } from 'react-i18next';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { useEffect, Suspense } from 'react';
+import { useEffect, useLayoutEffect, Suspense } from 'react';
+import i18n from './i18n';
+import { splitLang } from '../seo/localePaths.mjs';
 // Wraps React.lazy with a one-time reload on chunk-load failure — see the
 // helper for why (stale content-hashed chunks after a redeploy).
 import { lazyWithReload as lazy } from './utils/lazyWithReload';
@@ -10,6 +12,18 @@ import { AnimatePresence, motion } from 'framer-motion';
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  return null;
+}
+
+// Following a link to /ru/… or /es/… switches the interface to that language.
+function LanguageFromPath() {
+  const { pathname } = useLocation();
+  // Only a new address may do this: reacting to a language change as well would
+  // undo the reader's own choice of another language.
+  useLayoutEffect(() => {
+    const { lang } = splitLang(pathname);
+    if (lang !== 'en' && !i18n.language.startsWith(lang)) i18n.changeLanguage(lang);
+  }, [pathname]);
   return null;
 }
 
@@ -79,6 +93,8 @@ const PrivacyPolicyPage    = lazy(() => import('./pages/PrivacyPolicyPage'));
 const ForgotPasswordPage   = lazy(() => import('./pages/ForgotPasswordPage'));
 const TermsPage            = lazy(() => import('./pages/TermsPage'));
 const LeaderboardPage      = lazy(() => import('./pages/LeaderboardPage'));
+const RuGuidePage          = lazy(() => import('./pages/localized/RuGuidePage'));
+const EsGuidePage          = lazy(() => import('./pages/localized/EsGuidePage'));
 const NotFoundPage         = lazy(() => import('./pages/NotFoundPage'));
 const MusicLibrary         = lazy(() => import('./components/AudioPlayer/MusicLibrary').then(m => ({ default: m.MusicLibrary })));
 
@@ -201,6 +217,11 @@ function AnimatedRoutes() {
         <Route path="/verify-email"    element={<Navigate to="/login" replace />} />
         <Route path="/terms"           element={<PageWrapper><TermsPage /></PageWrapper>} />
         <Route path="/tos"             element={<Navigate to="/terms" replace />} />
+        {/* Pages with their own address in Russian and Spanish: seo/localePaths.mjs */}
+        <Route path="/ru"   element={<PageWrapper><HomePage /></PageWrapper>} />
+        <Route path="/es"   element={<PageWrapper><HomePage /></PageWrapper>} />
+        <Route path="/ru/*" element={<PageWrapper><RuGuidePage /></PageWrapper>} />
+        <Route path="/es/*" element={<PageWrapper><EsGuidePage /></PageWrapper>} />
         {/* Aliases for URLs users might type from menu labels */}
         <Route path="/contact"   element={<Navigate to="/support" replace />} />
         <Route path="/meditate"  element={<Navigate to="/breathing" replace />} />
@@ -232,6 +253,7 @@ export default function App() {
           <ErrorBoundary>
           <div className="min-h-screen">
             <ScrollToTop />
+            <LanguageFromPath />
             {/* Skip link — first focusable element so keyboard users can
                 bypass the whole header/navigation. WCAG 2.4.1 Bypass Blocks. */}
             <SkipLink

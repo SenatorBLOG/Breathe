@@ -3,6 +3,7 @@ import React, { useState, useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from '../hooks/useThemeStyles';
+import { useLocalePath } from '../hooks/useLocalePath';
 import { AuthContext } from './contexts/AuthContext';
 import { Lock } from 'lucide-react';
 
@@ -33,6 +34,7 @@ function BlurredPlan({ lines, ts, unlockLabel }: { lines: string[]; ts: ReturnTy
 
 // ─── Quiz ─────────────────────────────────────────────────────────────────────
 function QuizSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
+  const localePath = useLocalePath();
   const { isAuthenticated } = useContext(AuthContext);
   const { t } = useTranslation();
   const [answers, setAnswers]       = useState<(Tag | null)[]>(Array(5).fill(null));
@@ -123,7 +125,7 @@ function QuizSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
                 <span className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>{day}</span>
               </div>
             ))}
-            <Link to={result.techniqueLink}
+            <Link to={localePath(result.techniqueLink)}
               className="flex items-center justify-center py-2.5 rounded-xl text-white t-caption font-medium mt-2 transition-all hover:scale-[1.02]"
               style={{ background: ts.btnGradient }}>
               {t('homeQuiz.startTechnique', { technique: result.technique })}
@@ -146,7 +148,7 @@ function QuizSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
           </>
         )}
 
-        <Link to={result.techniqueLink} className="t-caption hover:underline" style={{ color: ts.accent }}>
+        <Link to={localePath(result.techniqueLink)} className="t-caption hover:underline" style={{ color: ts.accent }}>
           {isAuthenticated ? t('homeQuiz.openTechnique', { technique: result.technique }) : t('homeQuiz.tryWithout', { technique: result.technique })}
         </Link>
 
@@ -209,6 +211,7 @@ function QuizSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
 
 // ─── Stress calculator ────────────────────────────────────────────────────────
 function StressSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
+  const localePath = useLocalePath();
   const { isAuthenticated } = useContext(AuthContext);
   const { t } = useTranslation();
   const [sleep,   setSleep]   = useState(5);
@@ -278,7 +281,7 @@ function StressSection({ ts }: { ts: ReturnType<typeof useThemeStyles> }) {
                 <span className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>{item}</span>
               </div>
             ))}
-            <Link to={planHref}
+            <Link to={localePath(planHref)}
               className="flex items-center justify-center py-2.5 rounded-xl text-white t-caption font-medium mt-2 transition-all hover:scale-[1.02]"
               style={{ background: ts.btnGradient }}>
               {t('homeStress.startPlan')}

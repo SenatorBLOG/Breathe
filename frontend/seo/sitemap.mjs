@@ -1,8 +1,7 @@
 // seo/sitemap.mjs
 //
 // Build-time sitemap generator. The sitemap is derived from the SAME source of
-// truth as the prerender shells (ROUTE_META in routeMeta.mjs) plus a small,
-// explicit list of indexable app/legal routes that don't get a content shell.
+// truth as the prerender shells (ROUTE_META in routeMeta.mjs).
 //
 // Why this replaced the old hand-maintained public/sitemap.xml: that file drifted
 // from routeMeta.mjs — e.g. /news had a prerendered shell but was never added to
@@ -17,52 +16,36 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROUTE_META } from './routeMeta.mjs';
+import { SITE, alternates, splitLang } from './localePaths.mjs';
 
-const SITE = 'https://breatheonline.app';
 
-// Indexable routes that are NOT content shells in ROUTE_META but still belong in
-// the sitemap. Keep in sync with the public routes in src/App.tsx. Deliberately
-// EXCLUDED: auth/account pages (/profile, /login, /signup, /onboarding, …),
-// noindex pages, dynamic detail routes (/news/:slug has its own API sitemap;
-// /community/post/:id is not individually listed), and every Navigate redirect.
-const EXTRA_ROUTES = [
-  { path: '/',              priority: '1.0',  changefreq: 'weekly'  },
-  { path: '/community',     priority: '0.85', changefreq: 'daily'   },
-  { path: '/globe',         priority: '0.70', changefreq: 'weekly'  },
-  { path: '/music-library', priority: '0.70', changefreq: 'monthly' },
-  { path: '/support',       priority: '0.50', changefreq: 'monthly' },
-  { path: '/privacy',       priority: '0.30', changefreq: 'yearly'  },
-  { path: '/terms',         priority: '0.30', changefreq: 'yearly'  },
-];
-
-// priority/changefreq for the content routes defined in ROUTE_META.
-function contentMeta(route) {
-  if (route === '/breathing' || route === '/learn' || route === '/meditation') return { priority: '0.90', changefreq: 'weekly' };
-  if (route === '/news') return { priority: '0.80', changefreq: 'daily' };
-  if (route === '/faq') return { priority: '0.70', changefreq: 'monthly' };
-  // Guide pages: /breathing/*, /sleep/*, /science/*
-  return { priority: '0.80', changefreq: 'monthly' };
-}
+// Every route in ROUTE_META is public and indexable. Left out on purpose:
+// account pages, noindex pages, redirects, and dynamic pages (/news/:slug has
+// its own sitemap in the API).
+const OWN = {
+  '/': ['1.0', 'weekly'],
+  '/community': ['0.85', 'daily'],
+  '/globe': ['0.70', 'weekly'],
+  '/music-library': ['0.70', 'monthly'],
+  '/support': ['0.50', 'monthly'],
+  '/privacy': ['0.30', 'yearly'],
+  '/terms': ['0.30', 'yearly'],
+  '/breathing': ['0.90', 'weekly'],
+  '/learn': ['0.90', 'weekly'],
+  '/meditation': ['0.90', 'weekly'],
+  '/news': ['0.80', 'daily'],
+  '/faq': ['0.70', 'monthly'],
+};
 
 export function buildSitemapXml() {
-  const seen = new Set();
-  const urls = [];
-  const push = (loc, priority, changefreq) => {
-    if (seen.has(loc)) return;
-    seen.add(loc);
-    urls.push(
-      `  <url>\n    <loc>${SITE}${loc}</loc>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`,
-    );
-  };
-
-  // App/legal routes first (home at the top), then every content shell.
-  for (const r of EXTRA_ROUTES) push(r.path, r.priority, r.changefreq);
-  for (const route of Object.keys(ROUTE_META)) {
-    const m = contentMeta(route);
-    push(route, m.priority, m.changefreq);
-  }
-
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`;
+  const urls = Object.keys(ROUTE_META).map((route) => {
+    const [priority, changefreq] = OWN[splitLang(route).base] ?? ['0.80', 'monthly'];
+    const langs = alternates(route)
+      .map((a) => `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${a.href}"/>\n`)
+      .join('');
+    return `  <url>\n    <loc>${SITE}${route}</loc>\n${langs}    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>\n  </url>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }
 
 // Writes build/sitemap.xml and returns the number of URLs written.

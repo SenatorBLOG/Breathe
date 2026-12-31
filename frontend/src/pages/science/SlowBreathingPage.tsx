@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import NavBar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import ThemeBackground from '../../components/ThemeBackground';
+import PageSEO from '../../components/PageSEO';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 
 const FAQS = [
@@ -27,20 +27,15 @@ const FAQS = [
 export default function SlowBreathingPage() {
   const ts = useThemeStyles();
 
-  useEffect(() => {
-    document.title = 'Why Slow Breathing Calms Your Mind — The Neuroscience Explained';
-    let desc = document.querySelector('meta[name="description"]');
-    if (!desc) { desc = document.createElement('meta'); desc.setAttribute('name', 'description'); document.head.appendChild(desc); }
-    desc.setAttribute('content', '6 breaths per minute activates your vagus nerve, boosts HRV, and resets your stress response. Here\'s the neuroscience behind why breathing controls your mind.');
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.setAttribute('rel', 'canonical'); document.head.appendChild(canonical); }
-    canonical.setAttribute('href', 'https://breatheonline.app/science/slow-breathing');
-  }, []);
-
   const divider = <div style={{ height: 1, backgroundColor: ts.border + '40' }} />;
 
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
+      <PageSEO
+        title={'Why Slow Breathing Calms Your Mind — The Neuroscience Explained'}
+        description={"6 breaths per minute activates your vagus nerve, boosts HRV, and resets your stress response. Here's the neuroscience behind why breathing controls your mind."}
+        canonical="/science/slow-breathing"
+      />
       <ThemeBackground />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({

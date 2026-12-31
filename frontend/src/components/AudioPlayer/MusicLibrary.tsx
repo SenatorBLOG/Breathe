@@ -7,6 +7,7 @@ import NavBar from "../NavBar";
 import Footer from "../Footer";
 import { useThemeStyles } from "../../hooks/useThemeStyles";
 import ThemeBackground from "../../components/ThemeBackground";
+import PageSEO from "../../components/PageSEO";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 type Track = {
@@ -224,6 +225,7 @@ export function MusicLibrary() {
 
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
+      <PageSEO title={t('music.seoTitle')} description={t('music.seoDescription')} canonical="/music-library" />
       <ThemeBackground />
 
       <div className="relative z-10 flex flex-col min-h-screen">

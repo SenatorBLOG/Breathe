@@ -856,7 +856,8 @@
       "placeholder": "your@email.com",
       "success": "Subscribed! Check your inbox."
     },
-    "terms": "Terms"
+    "terms": "Terms",
+    "language": "Language"
   },
   "coach": {
     "title": "AI Breathing Coach",
@@ -1265,7 +1266,9 @@
       "practice": "Practice",
       "track": "Track",
       "community": "Community"
-    }
+    },
+    "seoTitle": "Breathe Online — Free Guided Breathing & Meditation",
+    "seoDescription": "Breathe online with a free visual guide: box breathing, 4-7-8, coherent breathing and simple meditation for calm, sleep and focus. Works in your browser, no app and no sign-up."
   },
   "journal": {
     "eyebrow": "Breathe · Emotional Journal",
@@ -1505,7 +1508,9 @@
     },
     "attribution": "Tracks by independent artists via",
     "viewOnJamendo": "View “{{name}}” on Jamendo (CC license)",
-    "minimise": "Minimise"
+    "minimise": "Minimise",
+    "seoTitle": "Calm Music for Meditation, Sleep & Breathing — Free to Stream",
+    "seoDescription": "Free calm music for meditation, breathing and sleep: ambient, piano and nature tracks by independent artists. Play it on its own or under a breathing session."
   },
   "homeQuiz": {
     "questionOf": "Question {{current}} of {{total}}",
@@ -1964,5 +1969,13 @@
     "title": "Breathe on Instagram",
     "desc": "Short breathing exercises you can follow right in the feed.",
     "open": "Open Instagram"
+  },
+  "guide": {
+    "closingTitle": "Try it right now",
+    "closingBody": "The guided orb paces your breath so you can stop counting and just follow it.",
+    "start": "Start breathing — free",
+    "noAccount": "No account · No download · Works in 30 seconds",
+    "questions": "Common questions",
+    "related": "Keep reading"
   }
 }

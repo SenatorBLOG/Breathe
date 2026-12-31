@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import NavBar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import ThemeBackground from '../../components/ThemeBackground';
+import PageSEO from '../../components/PageSEO';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 
 const FAQS = [
@@ -27,20 +27,15 @@ const FAQS = [
 export default function BreathworkSleepPage() {
   const ts = useThemeStyles();
 
-  useEffect(() => {
-    document.title = 'Breathwork for Deep Sleep — Activate Your Parasympathetic System';
-    let desc = document.querySelector('meta[name="description"]');
-    if (!desc) { desc = document.createElement('meta'); desc.setAttribute('name', 'description'); document.head.appendChild(desc); }
-    desc.setAttribute('content', 'Use 4-7-8, box breathing and belly breathing to activate your nervous system\'s rest mode. Fall asleep faster and sleep deeper — free guided sessions.');
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.setAttribute('rel', 'canonical'); document.head.appendChild(canonical); }
-    canonical.setAttribute('href', 'https://breatheonline.app/sleep/breathwork-for-deep-sleep');
-  }, []);
-
   const divider = <div style={{ height: 1, backgroundColor: ts.border + '40' }} />;
 
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
+      <PageSEO
+        title={'Breathwork for Deep Sleep — Activate Your Parasympathetic System'}
+        description={"Use 4-7-8, box breathing and belly breathing to activate your nervous system's rest mode. Fall asleep faster and sleep deeper — free guided sessions."}
+        canonical="/sleep/breathwork-for-deep-sleep"
+      />
       <ThemeBackground />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({

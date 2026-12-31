@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { AuthContext } from './contexts/AuthContext';
 import { useThemeStyles } from '../hooks/useThemeStyles';
+import { splitLang } from '../../seo/localePaths.mjs';
 
 const LS_KEY = 'breathe_tour_done';
 
@@ -59,7 +60,7 @@ export default function OnboardingTour() {
   // Only show on /, only if logged in, only once
   useEffect(() => {
     if (!isAuthenticated) return;
-    if (location.pathname !== '/') return;
+    if (splitLang(location.pathname).base !== '/') return;
     if (localStorage.getItem(LS_KEY) === 'true') return;
     const t = setTimeout(() => setActive(true), 1200);
     return () => clearTimeout(t);

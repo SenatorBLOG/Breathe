@@ -3,6 +3,7 @@ import NavBar from '../components/NavBar';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from '../hooks/useThemeStyles';
+import { useLocalePath } from '../hooks/useLocalePath';
 import { useTheme } from '../contexts/ThemeContext';
 import { useBreathingGuidance } from '../hooks/useBreathingGuidance';
 import { type GuidanceMode, type VoiceGender } from '../components/GuidancePicker';
@@ -270,6 +271,7 @@ function StatRing({ value, max, unit, label, color, glow }: {
 }
 
 export default function BreathingPage() {
+  const localePath = useLocalePath();
   const { t, i18n } = useTranslation();
   const ts = useThemeStyles();
   const { theme } = useTheme();
@@ -842,7 +844,7 @@ export default function BreathingPage() {
                       style={{ background: ts.btnGradient, color: '#fff' }}
                     >{t('breathing.apply')}</button>
                     <Link
-                      to={href}
+                      to={localePath(href)}
                       className="t-caption font-medium hover:opacity-80 transition-opacity whitespace-nowrap"
                       style={{ color: ts.textSecondary }}
                     >{t('breathing.readGuide')} →</Link>

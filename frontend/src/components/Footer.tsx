@@ -1,14 +1,44 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaInstagram, FaGithub, FaEnvelope } from "react-icons/fa";
 import { INSTAGRAM_URL } from "../config/social";
 import { useTranslation } from "react-i18next";
 import { useTheme, THEME_META } from "../contexts/ThemeContext";
 import { useThemeStyles } from "../hooks/useThemeStyles";
+import { useLocalePath } from "../hooks/useLocalePath";
+import { LOCALIZED_PATHS, localizePath, splitLang } from "../../seo/localePaths.mjs";
+
+// Real links, so people and search engines can find the other languages.
+// A page without a translation points to the home page in that language.
+function LanguageLinks() {
+  const { t, i18n } = useTranslation();
+  const ts = useThemeStyles();
+  const { base } = splitLang(useLocation().pathname);
+  const target = LOCALIZED_PATHS.includes(base) ? base : "/";
+  const langs = [["en", "English"], ["ru", "Русский"], ["es", "Español"]];
+  return (
+    <div role="group" aria-label={t("footer.language")} className="flex gap-4">
+      {langs.map(([code, label]) => (
+        <Link
+          key={code}
+          to={localizePath(code, target)}
+          lang={code}
+          hrefLang={code}
+          onClick={() => i18n.changeLanguage(code)}
+          className="t-caption hover:underline"
+          style={{ color: i18n.language.startsWith(code) ? ts.accentLight : ts.textMuted }}
+        >
+          {label}
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function Footer() {
   const { t } = useTranslation();
   const { theme } = useTheme();
+  const localePath = useLocalePath();
   const ts = useThemeStyles();
   const year = new Date().getFullYear();
 
@@ -61,6 +91,7 @@ export default function Footer() {
             <span className="t-caption mt-1" style={{ color: ts.textDim }}>
               {THEME_META[theme].icon} {t(`theme.${theme}`)}
             </span>
+            <LanguageLinks />
           </div>
 
           {/* Navigation */}
@@ -73,9 +104,9 @@ export default function Footer() {
             </span>
 
             {[
-              { to: "/",    label: t("nav.home") },
+              { to: localePath("/"), label: t("nav.home") },
               { to: "/breathing",    label: t("nav.meditate") },
-              { to: "/meditation",   label: t("nav.onlineMeditation") },
+              { to: localePath("/meditation"), label: t("nav.onlineMeditation") },
               { to: "/music-library",label: t("nav.sounds") },
               { to: "/community",    label: t("nav.community") },
               { to: "/sessions",     label: t("nav.sessions") },
@@ -195,9 +226,9 @@ export default function Footer() {
           {/* Links */}
           <div className="grid grid-cols-2 gap-2">
             {[
-              { to: "/",    label: t("nav.home") },
+              { to: localePath("/"), label: t("nav.home") },
               { to: "/breathing",    label: t("nav.meditate") },
-              { to: "/meditation",   label: t("nav.onlineMeditation") },
+              { to: localePath("/meditation"), label: t("nav.onlineMeditation") },
               { to: "/music-library",label: t("nav.sounds") },
               { to: "/community",    label: t("nav.community") },
               { to: "/learn",        label: t("nav.learn") },
@@ -214,6 +245,8 @@ export default function Footer() {
               </Link>
             ))}
           </div>
+
+          <LanguageLinks />
 
           {/* Bottom */}
           <span className="t-label" style={{ color: ts.textDim }}>

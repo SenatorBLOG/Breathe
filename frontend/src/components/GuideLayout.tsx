@@ -5,6 +5,7 @@
 // that structure once so a new guide is just data. Existing bespoke pages
 // still work — they can migrate here whenever they're next touched.
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import NavBar from './NavBar';
 import Footer from './Footer';
 import ThemeBackground from './ThemeBackground';
@@ -45,10 +46,15 @@ export interface GuideProps {
   disclaimer?: string;
   faqs: GuideFaq[];
   related: { label: string; href: string }[];
+  /** Language of the text. The guides in src/pages are English. */
+  lang?: string;
 }
 
 export default function GuideLayout(p: GuideProps) {
   const ts = useThemeStyles();
+  const { i18n } = useTranslation();
+  // The small labels follow the language of the text, not of the interface.
+  const t = i18n.getFixedT(p.lang ?? 'en');
   const divider = <div style={{ height: 1, backgroundColor: ts.border + '40' }} />;
   const ctaState = p.preset ? { coachPreset: p.preset, coachPresetName: p.presetName } : undefined;
 
@@ -62,6 +68,7 @@ export default function GuideLayout(p: GuideProps) {
         '@type': 'Article',
         headline: p.seo.title,
         description: p.seo.description,
+        inLanguage: p.lang ?? 'en',
         url: `https://breatheonline.app${p.seo.canonical}`,
         author: { '@type': 'Organization', name: 'Breathe' },
         mainEntity: p.faqs.map(({ q, a }) => ({
@@ -157,18 +164,18 @@ export default function GuideLayout(p: GuideProps) {
           <div className="flex flex-col items-center gap-4 py-8 rounded-3xl px-6 text-center"
             style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
             <p className="t-heading font-light" style={{ color: ts.textPrimary }}>
-              {p.closing?.title ?? 'Try it right now'}
+              {p.closing?.title ?? t('guide.closingTitle')}
             </p>
             <p className="t-body max-w-sm" style={{ color: ts.textMuted }}>
-              {p.closing?.body ?? 'The guided orb paces your breath so you can stop counting and just follow it.'}
+              {p.closing?.body ?? t('guide.closingBody')}
             </p>
             <Link to="/breathing" state={ctaState}
               className="px-10 py-4 rounded-full text-white font-medium transition-all hover:scale-105"
               style={{ background: ts.btnGradient, boxShadow: ts.btnShadow }}>
-              🌬 Start breathing — free
+              🌬 {t('guide.start')}
             </Link>
             <p className="t-caption" style={{ color: ts.textMuted }}>
-              No account · No download · Works in 30 seconds
+              {t('guide.noAccount')}
             </p>
           </div>
 
@@ -183,7 +190,7 @@ export default function GuideLayout(p: GuideProps) {
 
           {/* FAQ */}
           <div className="flex flex-col gap-3">
-            <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>Common questions</h2>
+            <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>{t('guide.questions')}</h2>
             {p.faqs.map(({ q, a }) => (
               <div key={q} className="p-5 rounded-2xl flex flex-col gap-2"
                 style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
@@ -195,7 +202,7 @@ export default function GuideLayout(p: GuideProps) {
 
           {/* Related */}
           <div className="flex flex-col gap-3">
-            <p className="t-label tracking-[0.25em] uppercase" style={{ color: ts.textMuted }}>Keep reading</p>
+            <p className="t-label tracking-[0.25em] uppercase" style={{ color: ts.textMuted }}>{t('guide.related')}</p>
             <div className="flex flex-wrap gap-2">
               {p.related.map(({ label, href }) => (
                 <Link key={href} to={href} className="px-4 py-2 rounded-xl t-caption transition-all"

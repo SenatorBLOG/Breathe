@@ -12,6 +12,7 @@ import Footer from '../components/Footer';
 import ThemeBackground from '../components/ThemeBackground';
 import PageSEO from '../components/PageSEO';
 import { useThemeStyles } from '../hooks/useThemeStyles';
+import { useLocalePath } from '../hooks/useLocalePath';
 
 interface Guide { title: string; desc: string; href: string; icon: string }
 
@@ -97,6 +98,7 @@ const SECTIONS: { heading: string; blurb: string; items: Guide[] }[] = [
 ];
 
 export default function LearnPage() {
+  const localePath = useLocalePath();
   const ts = useThemeStyles();
   const allGuides = SECTIONS.flatMap(s => s.items);
 
@@ -148,7 +150,7 @@ export default function LearnPage() {
                 style={{ background: ts.btnGradient, boxShadow: ts.btnShadow }}>
                 🌬 Skip the reading — just breathe
               </Link>
-              <Link to="/meditation"
+              <Link to={localePath('/meditation')}
                 className="t-caption hover:underline w-fit" style={{ color: ts.accent }}>
                 New to meditation? Start with meditating online →
               </Link>
@@ -169,7 +171,7 @@ export default function LearnPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {section.items.map(g => (
-                  <Link key={g.href} to={g.href}
+                  <Link key={g.href} to={localePath(g.href)}
                     className="flex gap-3 p-4 rounded-2xl transition-all hover:scale-[1.02] group"
                     style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
                     <span className="t-heading flex-shrink-0">{g.icon}</span>

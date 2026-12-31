@@ -7,29 +7,37 @@ on its first pass — saw no per-page signal. This is now fixed at build time.
 
 ## What the build does automatically
 
-`vite build` runs `seo/prerenderShells.mjs`, which writes a dedicated static
-`build/<route>/index.html` for every entry in `seo/routeMeta.mjs`. Each shell has:
+`vite build` runs `seo/prerenderShells.mjs`. For every address in
+`seo/routeMeta.mjs` it writes `build/<route>/index.html` with:
 
-- the page's real `<title>` and `<meta name="description">`
-- a `<link rel="canonical">` and page-specific Open Graph / Twitter tags
-- JSON-LD structured data (HowTo steps for techniques, BreadcrumbList for all)
-- a crawler-visible `<noscript>` block with the page's H1, intro, and internal
-  links — real content for non-JS crawlers (real users never see it; the
-  `<div id="root">` stays empty so there's no flash)
+- its own `<title>`, description, canonical, Open Graph and Twitter tags
+- `hreflang` links when the page also exists in Russian and Spanish
+- JSON-LD (HowTo steps for techniques, breadcrumbs)
+- the whole text of the page in `<noscript>`. `seo/renderPages.mjs` renders the
+  real React pages in Node, so the text is always the same as on the site. Pages
+  that cannot be rendered this way get the short `intro` from `routeMeta.mjs`.
 
-Vercel serves these static files directly (filesystem beats the SPA rewrite),
-and React still boots normally over them for real users.
+It also writes `sitemap.xml` from the same list, and `app.html`: the plain
+template that `vercel.json` serves for addresses without their own file
+(`/news/:slug`, `/community/post/:id`).
 
-Site-wide `Organization` and `WebSite` JSON-LD live in `index.html` for brand
-entity recognition.
+`src/utils/seoPages.test.ts` fails when two pages share a title, a link points
+nowhere, or a translation is missing.
 
-### Adding a new SEO page
+### Adding an English guide
 
-1. Build the React page as usual and add its route in `App.tsx`.
-2. Add an entry to `seo/routeMeta.mjs` (title, description, h1, intro, links,
-   optional HowTo/Breadcrumb JSON-LD).
-3. Add a `<url>` block to `public/sitemap.xml`.
-That's it — the next build prerenders it.
+1. Add the text to `seo/i18n/guides.en.mjs` and a small page that passes it to
+   `GuideLayout` (see `WimHofPage.tsx`), then the route in `App.tsx`.
+2. That is all: static page, sitemap entry and structured data follow. Guides
+   written directly in `src/pages` still need an entry in `routeMeta.mjs`.
+
+### Adding a Russian or Spanish page
+
+1. Put the English address into `LOCALIZED_PATHS` in `seo/localePaths.mjs`.
+2. Add the text to both `guides.ru.mjs` and `guides.es.mjs`.
+
+The page then lives at `/ru/…` and `/es/…`; links, the language switch, hreflang
+and the sitemap follow.
 
 ## What YOU must do (one-time, ~30 min) — this is what actually gets traffic
 

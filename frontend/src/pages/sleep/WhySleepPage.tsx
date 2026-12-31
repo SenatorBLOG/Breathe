@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import NavBar from '../../components/NavBar';
 import Footer from '../../components/Footer';
 import ThemeBackground from '../../components/ThemeBackground';
+import PageSEO from '../../components/PageSEO';
 import { useThemeStyles } from '../../hooks/useThemeStyles';
 
 const REASONS = [
@@ -70,20 +71,15 @@ export default function WhySleepPage() {
   const ts = useThemeStyles();
   const [openCard, setOpenCard] = useState<number | null>(null);
 
-  useEffect(() => {
-    document.title = 'Why is Sleep So Important? 7 Science-Backed Reasons';
-    let desc = document.querySelector('meta[name="description"]');
-    if (!desc) { desc = document.createElement('meta'); desc.setAttribute('name', 'description'); document.head.appendChild(desc); }
-    desc.setAttribute('content', 'Sleep affects your brain, heart, immune system, mood and metabolism. Here\'s exactly why sleep is critical — and what you can do tonight to sleep better.');
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) { canonical = document.createElement('link'); canonical.setAttribute('rel', 'canonical'); document.head.appendChild(canonical); }
-    canonical.setAttribute('href', 'https://breatheonline.app/sleep/why-sleep-is-important');
-  }, []);
-
   const divider = <div style={{ height: 1, backgroundColor: ts.border + '40' }} />;
 
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
+      <PageSEO
+        title={'Why is Sleep So Important? 7 Science-Backed Reasons'}
+        description={"Sleep affects your brain, heart, immune system, mood and metabolism. Here's exactly why sleep is critical — and what you can do tonight to sleep better."}
+        canonical="/sleep/why-sleep-is-important"
+      />
       <ThemeBackground />
 
       {/* Schema.org JSON-LD */}
