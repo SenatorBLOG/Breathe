@@ -18,17 +18,19 @@ import { SessionFeedbackModal } from '../components/SessionFeedbackModal';
 import { Wind, Timer, Zap, Waves, Moon, VolumeX, Vibrate, Mic, User, Settings, X, ChevronDown } from 'lucide-react';
 import ThemeBackground from '../components/ThemeBackground';
 import PageSEO from '../components/PageSEO';
+import { techniqueForPattern } from '../utils/techniques';
+import { showAchievements } from '../components/AchievementToast';
 
 const FEEDBACK_AFTER_CYCLES = 3;
 
 // A finished session before (or without) the user's rating. The scores are placeholders.
-const unratedSession = (sessionLength: number, cycles: number, clientId: string) => ({
+const unratedSession = (sessionLength: number, cycles: number, clientId: string, pattern: PhaseDurations) => ({
   sessionDate: new Date().toISOString(),
   moodBefore: 5, moodAfter: 5, focusLevel: 5, stressLevel: 5,
   breathingDepth: 5, calmnessScore: 5, distractionCount: 0,
   timeOfDay: new Date().toLocaleTimeString([], { hour12: false }),
   noiseLevel: "Quiet", sessionLength, cycles,
-  notes: "", clientId, feedbackSubmitted: false,
+  notes: "", clientId, feedbackSubmitted: false, technique: techniqueForPattern(pattern),
 });
 
 interface Session {
@@ -303,6 +305,8 @@ export default function BreathingPage() {
   // The save-on-leave effect below runs once, so it must read the latest values from refs.
   const cyclesRef = useRef(0);
   cyclesRef.current = cycles;
+  const phaseDurationsRef = useRef(phaseDurations);
+  phaseDurationsRef.current = phaseDurations;
   const pendingPayloadRef = useRef<any | null>(null);
   pendingPayloadRef.current = pendingPayload;
   const savedClientIdsRef = useRef(new Set<string>());
@@ -392,6 +396,7 @@ export default function BreathingPage() {
       // The server runs in UTC: send the device offset so Early Bird / Night Owl and streaks use local time.
       const { data } = await api.post("/sessions", { ...payload, utcOffsetMinutes: utcOffsetMinutes() });
       toast.success(t('breathing.sessionSaved'));
+      if (data?.newAchievements?.length) showAchievements(data.newAchievements, theme);
       setCycles(0); setCurrentDuration(0); fetchStats();
       if (payload.notes?.trim() && data?._id) {
         triggerNLPAnalysis(data._id); // fire-and-forget
@@ -429,7 +434,7 @@ export default function BreathingPage() {
       : pausedElapsedRef.current;
     const sessionLength = Math.round((elapsedSec / 60) * 10) / 10 || 0.1;
     const cid = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-    const base = unratedSession(sessionLength, cycles, cid);
+    const base = unratedSession(sessionLength, cycles, cid, phaseDurations);
 
     setIsActive(false);
     startTimeRef.current = null;
@@ -442,7 +447,7 @@ export default function BreathingPage() {
     } else {
       saveSession(base);
     }
-  }, [cycles, isActive]);
+  }, [cycles, isActive, phaseDurations]);
 
   // Safety net: if the user navigates away mid-session, auto-save so progress isn't silently lost.
   useEffect(() => {
@@ -457,7 +462,7 @@ export default function BreathingPage() {
         const sessionLength = Math.round((elapsedSec / 60) * 10) / 10 || 0.1;
         if (cyclesRef.current >= 1) {
           const cid = `c_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-          saveSession(unratedSession(sessionLength, cyclesRef.current, cid));
+          saveSession(unratedSession(sessionLength, cyclesRef.current, cid, phaseDurationsRef.current));
         }
       }
     };
@@ -552,16 +557,16 @@ export default function BreathingPage() {
               onClick={() => {
                 // Confirm if the session is long enough to lose meaningful progress
                 if (cycles >= FEEDBACK_AFTER_CYCLES || currentDuration >= 60) {
-                  if (!window.confirm(t('breathing.endConfirm', 'End session and save?'))) return;
+                  if (!window.confirm(t('breathing.endConfirm'))) return;
                 }
                 endSession();
               }}
               className="px-5 py-3.5 rounded-full t-body font-medium tracking-wide flex items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
               style={{ background: ts.cardBg, color: ts.textSecondary, border: `1px solid ${ts.border}` }}
-              aria-label={t('breathing.endSession', 'End session')}
+              aria-label={t('breathing.endSession')}
             >
               <svg width="11" height="11" viewBox="0 0 12 12" fill="currentColor"><rect x="0" y="0" width="12" height="12" rx="1.5"/></svg>
-              <span className="hidden sm:inline">{t('breathing.endSession', 'End')}</span>
+              <span className="hidden sm:inline">{t('breathing.end')}</span>
             </button>
           )}
         </div>

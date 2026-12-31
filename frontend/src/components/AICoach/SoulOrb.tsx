@@ -1,6 +1,7 @@
 // src/components/AICoach/SoulOrb.tsx
 import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useThemeStyles } from "../../hooks/useThemeStyles";
 import { AI_COACH_ENABLED } from "../../config/features";
 // lazyWithReload (not plain React.lazy) so a stale chunk after a new deploy
@@ -16,6 +17,7 @@ type Mood = 'idle' | 'curious' | 'happy' | 'thinking' | 'speaking';
 
 export default function SoulOrb() {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const orbRef = useRef<HTMLDivElement>(null);
 
@@ -209,8 +211,8 @@ export default function SoulOrb() {
               <p className="t-label uppercase tracking-widest flex gap-2">
                 <span style={{ color: ts.accent }}>✦</span>
                 {AI_COACH_ENABLED
-                  ? (hovered ? 'Talk to me' : 'Your AI coach')
-                  : (hovered ? 'Start a session' : 'Breathe with me')}
+                  ? t(hovered ? 'orb.talk' : 'orb.coach')
+                  : t(hovered ? 'orb.start' : 'orb.breathe')}
               </p>
             </div>
           </div>

@@ -1,6 +1,6 @@
 // src/pages/ProfilePage.tsx
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import NavBar from '../components/NavBar';
 import ThemeBackground from '../components/ThemeBackground';
@@ -15,27 +15,13 @@ import {
 } from 'lucide-react';
 import { AchievementBadge } from '../components/AchievementToast';
 
-const ALL_ACHIEVEMENTS = [
-  { id: 'first_breath',  icon: <Wind   size={20} color="#7AC4FF" />, title: 'First Breath',   desc: 'Complete your first session' },
-  { id: 'sessions_5',   icon: <Star   size={20} color="#FFD700" />, title: 'Getting Started', desc: '5 sessions completed' },
-  { id: 'sessions_10',  icon: <Target size={20} color="#4A9EFF" />, title: 'Dedicated',       desc: '10 sessions completed' },
-  { id: 'sessions_50',  icon: <Dumbbell size={20} color="#A78BFA" />, title: 'Committed',     desc: '50 sessions completed' },
-  { id: 'sessions_100', icon: <Trophy size={20} color="#F59E0B" />, title: 'Century',         desc: '100 sessions completed' },
-  { id: 'streak_3',     icon: <Flame  size={20} color="#F97316" />, title: 'Warming Up',      desc: '3-day streak' },
-  { id: 'streak_7',     icon: <Zap    size={20} color="#FACC15" />, title: 'Week Warrior',    desc: '7-day streak' },
-  { id: 'streak_30',    icon: <Sparkles size={20} color="#C084FC" />, title: 'Monthly Master', desc: '30-day streak' },
-  { id: 'long_session', icon: <Waves  size={20} color="#38BDF8" />, title: 'Deep Diver',      desc: 'Session lasting 20+ minutes' },
-  { id: 'early_bird',   icon: <Sunrise size={20} color="#FB923C" />, title: 'Early Bird',     desc: 'Session before 7 AM' },
-  { id: 'night_owl',    icon: <Moon   size={20} color="#818CF8" />, title: 'Night Owl',       desc: 'Session after 11 PM' },
-  { id: 'mood_boost',   icon: <Smile  size={20} color="#34D399" />, title: 'Mood Boost',      desc: 'Mood improved 3+ points' },
-];
+import { BADGES } from '../components/badges';
 import AppleHealthImport from '../components/AppleHealthImport';
 import HeartRateMonitor from '../components/HeartRateMonitor';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { AuthContext } from '../components/contexts/AuthContext';
 import ChallengesSection from '../components/ChallengesSection';
 import { SessionsSection } from './SessionPage';
-import { StatsSection } from './StatsPage';
 import PageSEO from '../components/PageSEO';
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -152,7 +138,7 @@ function NumberField({ label, unit, min, max, value, onChange }: {
           onChange={e => onChange(e.target.value)}
           onBlur={onBlur}
           placeholder="—"
-          className="flex-1 w-0 bg-transparent t-body outline-none tabular-nums"
+          className="input-bare flex-1 w-0 bg-transparent t-body outline-none tabular-nums"
           style={{ color: ts.textPrimary }}
           aria-invalid={outOfRange}
         />
@@ -170,7 +156,7 @@ function PillButton({ active, ts, onClick, children }: {
   onClick: () => void; children: React.ReactNode;
 }) {
   return (
-    <button onClick={onClick} className="px-4 py-2 rounded-full t-body transition-all"
+    <button onClick={onClick} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full t-body transition-all"
       style={{
         background: active ? ts.btnGradient : 'transparent',
         color:  active ? '#fff' : ts.textMuted,
@@ -421,8 +407,11 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const { user, updateUser, logout } = useContext(AuthContext);
 
+  // Progress moved to a page of its own; e-mails and bookmarks still point at the old tab.
+  const oldProgressLink = new URLSearchParams(location.search).get('tab') === 'progress';
+
   // ── Tab ─────────────────────────────────────────────────────────────────────
-  const validTabs = ['profile', 'devices', 'challenges', 'sessions', 'progress'] as const;
+  const validTabs = ['profile', 'devices', 'challenges', 'sessions'] as const;
   type TabId = typeof validTabs[number];
   const paramTab = new URLSearchParams(location.search).get('tab') as TabId | null;
   const [tab, setTabState] = useState<TabId>(validTabs.includes(paramTab as TabId) ? (paramTab as TabId) : 'profile');
@@ -595,6 +584,8 @@ export default function ProfilePage() {
   const displayName  = savedNickname || user?.name || user?.email?.split('@')[0] || 'Your Profile';
   const currentGoal  = GOALS.find(g => g.value === body.goal);
 
+  if (oldProgressLink) return <Navigate to="/statistics" replace />;
+
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <div className="relative flex flex-col min-h-screen font-montserrat">
@@ -658,7 +649,7 @@ export default function ProfilePage() {
               {currentGoal && (
                 <p className="t-caption mt-2 inline-flex items-center gap-1 px-2.5 py-1 rounded-full"
                   style={{ background: `${ts.accent}18`, color: ts.accentLight, border: `1px solid ${ts.accent}30` }}>
-                  {currentGoal.icon} {currentGoal.label}
+                  {currentGoal.icon} {t(`profile.goals.${currentGoal.value}`)}
                 </p>
               )}
             </div>
@@ -690,7 +681,6 @@ export default function ProfilePage() {
             {([
               { id: 'profile'    as const, label: t('profile.tabs.profile') },
               { id: 'sessions'   as const, label: t('profile.tabs.sessions') },
-              { id: 'progress'   as const, label: t('profile.tabs.progress') },
               { id: 'challenges' as const, label: t('profile.tabs.challenges') },
               { id: 'devices'    as const, label: t('profile.tabs.devices') },
             ]).map(tb => (
@@ -733,9 +723,9 @@ export default function ProfilePage() {
               {/* Body data */}
               <Section label={t('profile.bodyData')}>
                 <div className="grid grid-cols-2 gap-3">
-                  <NumberField label={t('profile.height')} unit="cm" min={50} max={300}
+                  <NumberField label={t('profile.height')} unit={t('profile.unitCm')} min={50} max={300}
                     value={body.heightCm} onChange={v => setBody(b => ({ ...b, heightCm: v }))} />
-                  <NumberField label={t('profile.weight')} unit="kg" min={20} max={500}
+                  <NumberField label={t('profile.weight')} unit={t('profile.unitKg')} min={20} max={500}
                     value={body.weightKg} onChange={v => setBody(b => ({ ...b, weightKg: v }))} />
                 </div>
 
@@ -750,7 +740,7 @@ export default function ProfilePage() {
                   </div>
                 )}
 
-                <NumberField label={t('profile.age')} unit="years" min={1} max={120}
+                <NumberField label={t('profile.age')} unit={t('profile.unitYears')} min={1} max={120}
                   value={body.age} onChange={v => setBody(b => ({ ...b, age: v }))} />
               </Section>
 
@@ -810,7 +800,7 @@ export default function ProfilePage() {
                       <input
                         type="number" min={0} max={23} value={reminderHour}
                         onChange={e => setReminderHour(Math.max(0, Math.min(23, Number(e.target.value))))}
-                        className="w-10 bg-transparent t-body outline-none tabular-nums text-center"
+                        className="input-bare w-10 bg-transparent t-body outline-none tabular-nums text-center"
                         style={{ color: ts.textPrimary }}
                       />
                       <span className="t-caption" style={{ color: ts.textMuted }}>:00</span>
@@ -875,9 +865,10 @@ export default function ProfilePage() {
                 </button>
               </div>
               {/* Achievements */}
-              <Section label={`${t('profile.achievementsLabel')} · ${earnedAchievements.length}/${ALL_ACHIEVEMENTS.length}`}>
-                <div className="grid grid-cols-4 gap-2">
-                  {ALL_ACHIEVEMENTS.map(a => {
+              <div id="badges" className="scroll-mt-24">
+              <Section label={`${t('profile.achievementsLabel')} · ${earnedAchievements.length}/${BADGES.length}`}>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {BADGES.map(a => {
                     const earned = earnedAchievements.find(e => e.id === a.id);
                     return (
                       <AchievementBadge
@@ -890,6 +881,7 @@ export default function ProfilePage() {
                   })}
                 </div>
               </Section>
+              </div>
 
               {/* ── Data & Account ─────────────────────────────────────────── */}
               <Section label={t('profile.dataAccount', 'Data & Account')}>
@@ -952,9 +944,6 @@ export default function ProfilePage() {
 
           {/* ── Sessions tab ─────────────────────────────────────────────────── */}
           {tab === 'sessions' && <SessionsSection />}
-
-          {/* ── Progress tab ─────────────────────────────────────────────────── */}
-          {tab === 'progress' && <StatsSection />}
 
           {/* ── Challenges tab ───────────────────────────────────────────────── */}
           {tab === 'challenges' && <ChallengesSection />}

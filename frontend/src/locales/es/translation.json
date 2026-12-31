@@ -187,7 +187,10 @@
       "notSupported": "No disponible",
       "done": "Listo"
     },
-    "medicalDisclaimer": "Breathe es una app de bienestar, no un consejo médico. Si te sientes mareado, detente y descansa. En crisis llama al 112 o al 717 003 717."
+    "medicalDisclaimer": "Breathe es una app de bienestar, no un consejo médico. Si te sientes mareado, detente y descansa. En crisis llama al 112 o al 717 003 717.",
+    "endConfirm": "¿Terminar la sesión y guardarla?",
+    "endSession": "Terminar la sesión",
+    "end": "Terminar"
   },
   "community": {
     "title": "Comunidad",
@@ -694,7 +697,9 @@
     "strengthWeak": "Débil",
     "strengthFair": "Regular",
     "strengthStrong": "Fuerte",
-    "emailMaybeExists": "Si este correo es nuevo, revisa tu bandeja. Si ya tienes una cuenta, inicia sesión."
+    "emailMaybeExists": "Si este correo es nuevo, revisa tu bandeja. Si ya tienes una cuenta, inicia sesión.",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña"
   },
   "progressStrip": {
     "signInPrompt": "Inicia sesión para seguir tu racha, tu tiempo total de práctica y tus metas",
@@ -792,7 +797,8 @@
       "title": "Calma Semanal",
       "desc": "Un consejo de mindfulness cada domingo.",
       "placeholder": "tu@email.com"
-    }
+    },
+    "terms": "Términos"
   },
   "coach": {
     "title": "Entrenador de respiración IA",
@@ -970,7 +976,10 @@
     "deleteConfirm": "Esto eliminará permanentemente tu cuenta y todos los datos. No se puede deshacer. ¿Continuar?",
     "deleteSuccess": "Cuenta eliminada.",
     "deleteError": "La eliminación falló. Por favor intenta de nuevo o contacta soporte.",
-    "healthConnectSub": "App de Android · sincronizado {{when}} · sueño · VFC · pulso · pasos"
+    "healthConnectSub": "App de Android · sincronizado {{when}} · sueño · VFC · pulso · pasos",
+    "unitCm": "cm",
+    "unitKg": "kg",
+    "unitYears": "años"
   },
   "moodGrid": {
     "breakdownTitle": "Estado de ánimo · todas las sesiones",
@@ -1565,5 +1574,158 @@
     "backToLogin": "Volver a iniciar sesión",
     "seoTitle": "Recuperar contraseña | Breathe",
     "seoDesc": "Restablece la contraseña de tu cuenta de Breathe."
+  },
+  "progressPage": {
+    "greeting": {
+      "morning": "Buenos días",
+      "afternoon": "Buenas tardes",
+      "evening": "Buenas noches",
+      "night": "Buenas noches"
+    },
+    "todayFirst": "Tu primera sesión dura unos dos minutos.",
+    "todayDone_one": "Ya practicaste hoy. Primer día de una nueva racha.",
+    "todayDone_other": "Ya practicaste hoy. Llevas {{count}} días seguidos.",
+    "todayKeep_one": "Practicaste ayer. Con una sesión hoy serán dos días seguidos.",
+    "todayKeep_other": "Una sesión hoy mantiene tu racha de {{count}} días.",
+    "todayRestart": "Una sesión corta hoy inicia una nueva racha.",
+    "loadError": "Tus sesiones no se cargaron. Están a salvo: revisa tu conexión e inténtalo de nuevo.",
+    "retry": "Intentar de nuevo",
+    "today": "Hoy",
+    "noPractice": "sin práctica",
+    "minutes_one": "{{count}} minuto",
+    "minutes_other": "{{count}} minutos",
+    "start": "Empezar",
+    "startNamed": "Empezar: {{technique}}",
+    "seeProgress": "Ver mi progreso",
+    "technique": {
+      "box": "Respiración cuadrada",
+      "4-7-8": "Respiración 4-7-8",
+      "coherent": "Respiración coherente",
+      "belly": "Respiración abdominal",
+      "wimhof": "Wim Hof",
+      "alternate": "Respiración alterna",
+      "deep": "Exhalación larga",
+      "energy": "Respiración energizante",
+      "morning": "Respiración matutina",
+      "balanced": "Respiración equilibrada",
+      "custom": "Tu propio ritmo"
+    },
+    "reason": {
+      "best": "Es la que más ha mejorado tu ánimo.",
+      "morning": "Un ritmo parejo para empezar la mañana.",
+      "afternoon": "Una cuenta estable para la mitad del día.",
+      "evening": "Una exhalación larga para bajar el ritmo antes de dormir.",
+      "night": "Una exhalación larga para calmarte."
+    },
+    "total": "{{time}} de práctica en {{sessions}}",
+    "streak_one": "{{count}} día seguido",
+    "streak_other": "{{count}} días seguidos",
+    "streakToday": "Hoy ya cuenta.",
+    "streakKeep": "Practica hoy para mantener la racha.",
+    "streakNone": "Practica hoy para empezar una racha.",
+    "longest": "Tu racha más larga es de {{count}} días.",
+    "calendarSummary_one": "{{count}} día con práctica en las últimas {{weeks}} semanas",
+    "calendarSummary_other": "{{count}} días con práctica en las últimas {{weeks}} semanas",
+    "before": "Antes",
+    "after": "Después",
+    "scale": "Ánimo, de 1 a 10",
+    "moreRatings_one": "falta {{count}} sesión valorada para comparar",
+    "moreRatings_other": "faltan {{count}} sesiones valoradas para comparar",
+    "moodFromTo": "ánimo {{before}} → {{after}}, {{count}} valoraciones",
+    "byTechnique": "Qué técnica te ayuda",
+    "byPart": "Cuándo te ayuda más",
+    "bestTechnique": "{{technique}} es la que más mejora tu ánimo: +{{shift}} de media.",
+    "techniqueSoon": "Valora tu ánimo después de cada sesión. Con tres valoraciones en dos técnicas verás cuál te ayuda más.",
+    "techniqueNone": "Las sesiones nuevas recuerdan su técnica. Haz y valora algunas, y la comparación aparecerá aquí.",
+    "part": {
+      "morning": "Mañana",
+      "afternoon": "Tarde",
+      "evening": "Noche",
+      "night": "Madrugada"
+    },
+    "bestPart": {
+      "morning": "Tu ánimo mejora más por la mañana: +{{shift}} de media.",
+      "afternoon": "Tu ánimo mejora más por la tarde: +{{shift}} de media.",
+      "evening": "Tu ánimo mejora más por la noche: +{{shift}} de media.",
+      "night": "Tu ánimo mejora más de madrugada: +{{shift}} de media."
+    },
+    "partSoon": "Valora tu ánimo a distintas horas para ver cuándo te ayuda más la práctica.",
+    "last30": "Últimos 30 días",
+    "timePractised": "Tiempo de práctica",
+    "daysPractised": "Días con práctica",
+    "ofDays": "{{days}} de 30",
+    "wasBefore": "{{value}} en los 30 días anteriores",
+    "nextBadges": "Próximas insignias",
+    "allBadges": "Ya tienes todas las insignias de sesiones y rachas.",
+    "ofGoal": "{{value}} de {{goal}}",
+    "seeBadges": "Ver todas las insignias",
+    "allCharts": "Todos los gráficos",
+    "devices": "Conectar un dispositivo",
+    "first": {
+      "title": "Tu progreso empieza con una sesión",
+      "text": "Elige lo que necesitas ahora. Con dos minutos basta.",
+      "calm": "Calmarme",
+      "sleep": "Dormir",
+      "focus": "Concentrarme",
+      "tip": "Al final, valora tu ánimo. Tras unas sesiones verás aquí qué técnica te ayuda y a qué hora del día."
+    },
+    "chartsSoon_one": "{{count}} sesión más y aquí aparecerán los gráficos detallados.",
+    "chartsSoon_other": "{{count}} sesiones más y aquí aparecerán los gráficos detallados."
+  },
+  "badges": {
+    "first_breath": {
+      "title": "Primer respiro",
+      "desc": "Completa tu primera sesión"
+    },
+    "sessions_5": {
+      "title": "Primeros pasos",
+      "desc": "5 sesiones"
+    },
+    "sessions_10": {
+      "title": "Constancia",
+      "desc": "10 sesiones"
+    },
+    "sessions_50": {
+      "title": "Compromiso",
+      "desc": "50 sesiones"
+    },
+    "sessions_100": {
+      "title": "Centenario",
+      "desc": "100 sesiones"
+    },
+    "streak_3": {
+      "title": "Calentando",
+      "desc": "3 días seguidos"
+    },
+    "streak_7": {
+      "title": "Semana completa",
+      "desc": "7 días seguidos"
+    },
+    "streak_30": {
+      "title": "Mes completo",
+      "desc": "30 días seguidos"
+    },
+    "long_session": {
+      "title": "Inmersión profunda",
+      "desc": "Una sesión de 20 minutos o más"
+    },
+    "early_bird": {
+      "title": "Madrugador",
+      "desc": "Sesión antes de las 7"
+    },
+    "night_owl": {
+      "title": "Noctámbulo",
+      "desc": "Sesión después de las 23:00"
+    },
+    "mood_boost": {
+      "title": "Ánimo arriba",
+      "desc": "El ánimo subió 3 puntos o más"
+    }
+  },
+  "orb": {
+    "coach": "Tu coach de IA",
+    "talk": "Habla conmigo",
+    "start": "Empezar sesión",
+    "breathe": "Respira conmigo"
   }
 }

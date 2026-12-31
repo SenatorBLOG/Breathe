@@ -97,6 +97,9 @@ html[data-theme="nature"], body[data-theme="nature"] { background-color: #050C07
 }
 
 /* Фокус для инпутов */
+/* An input that sits inside its own framed box must not get a second frame */
+:root[data-theme] input.input-bare { background: transparent !important; border: 0 !important; }
+
 input:focus, textarea:focus, select:focus {
   outline: 2px solid #3B82F6 !important;
   outline-offset: -1px;

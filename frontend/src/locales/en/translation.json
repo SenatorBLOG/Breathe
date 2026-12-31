@@ -187,7 +187,10 @@
       "notSupported": "Not supported",
       "done": "Done"
     },
-    "medicalDisclaimer": "Breathe is a wellness app, not medical advice. If you feel dizzy, stop and rest. In a crisis call 988, 112, or 116 123."
+    "medicalDisclaimer": "Breathe is a wellness app, not medical advice. If you feel dizzy, stop and rest. In a crisis call 988, 112, or 116 123.",
+    "endConfirm": "End the session and save it?",
+    "endSession": "End session",
+    "end": "End"
   },
   "community": {
     "title": "Community",
@@ -694,7 +697,9 @@
     "strengthWeak": "Weak",
     "strengthFair": "Fair",
     "strengthStrong": "Strong",
-    "emailMaybeExists": "If this email is new, check your inbox. If you already have an account, please sign in."
+    "emailMaybeExists": "If this email is new, check your inbox. If you already have an account, please sign in.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "footer": {
     "tagline": "Mindful breathing for sleep, focus & calm. Find your rhythm.",
@@ -712,7 +717,8 @@
       "title": "Weekly Calm",
       "desc": "Get one mindfulness tip delivered every Sunday.",
       "placeholder": "your@email.com"
-    }
+    },
+    "terms": "Terms"
   },
   "coach": {
     "title": "AI Breathing Coach",
@@ -890,7 +896,10 @@
     "deleteConfirm": "This will permanently delete your account and all data. This cannot be undone. Continue?",
     "deleteSuccess": "Account deleted.",
     "deleteError": "Delete failed. Please try again or contact support.",
-    "healthConnectSub": "Android app · synced {{when}} · sleep · HRV · heart rate · steps"
+    "healthConnectSub": "Android app · synced {{when}} · sleep · HRV · heart rate · steps",
+    "unitCm": "cm",
+    "unitKg": "kg",
+    "unitYears": "years"
   },
   "moodGrid": {
     "breakdownTitle": "Mood breakdown · all sessions",
@@ -1547,5 +1556,158 @@
     "text": "If you or someone you know is in immediate danger, please call emergency services now.",
     "disclaimer": "Breathe is a wellness app, not a crisis service. Please reach out to the resources above.",
     "website": "Website"
+  },
+  "progressPage": {
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening",
+      "night": "Good evening"
+    },
+    "todayFirst": "Your first session takes about two minutes.",
+    "todayDone_one": "You have practised today. Day one of a new streak.",
+    "todayDone_other": "You have practised today. That's {{count}} days in a row.",
+    "todayKeep_one": "You practised yesterday. A session today makes it two days in a row.",
+    "todayKeep_other": "One session today keeps your {{count}}-day streak going.",
+    "todayRestart": "A short session today starts a new streak.",
+    "loadError": "Your sessions didn't load. They are safe; check your connection and try again.",
+    "retry": "Try again",
+    "today": "Today",
+    "noPractice": "no practice",
+    "minutes_one": "{{count}} minute",
+    "minutes_other": "{{count}} minutes",
+    "start": "Start",
+    "startNamed": "Start: {{technique}}",
+    "seeProgress": "See your progress",
+    "technique": {
+      "box": "Box breathing",
+      "4-7-8": "4-7-8 breathing",
+      "coherent": "Coherent breathing",
+      "belly": "Belly breathing",
+      "wimhof": "Wim Hof",
+      "alternate": "Alternate nostril",
+      "deep": "Long exhale",
+      "energy": "Energizing breath",
+      "morning": "Morning breath",
+      "balanced": "Balanced breath",
+      "custom": "Your own rhythm"
+    },
+    "reason": {
+      "best": "Your mood has risen the most after this one.",
+      "morning": "An even rhythm to start the morning.",
+      "afternoon": "A steady count for the middle of the day.",
+      "evening": "A long exhale to wind down for the night.",
+      "night": "A long exhale to help you settle."
+    },
+    "total": "{{time}} of practice in {{sessions}}",
+    "streak_one": "{{count}} day in a row",
+    "streak_other": "{{count}} days in a row",
+    "streakToday": "Today is done.",
+    "streakKeep": "Practise today to keep it going.",
+    "streakNone": "Practise today to start a streak.",
+    "longest": "Your longest run is {{count}} days.",
+    "calendarSummary_one": "{{count}} day with practice in the last {{weeks}} weeks",
+    "calendarSummary_other": "{{count}} days with practice in the last {{weeks}} weeks",
+    "before": "Before",
+    "after": "After",
+    "scale": "Mood, 1 to 10",
+    "moreRatings_one": "{{count}} more rated session to compare",
+    "moreRatings_other": "{{count}} more rated sessions to compare",
+    "moodFromTo": "mood {{before}} → {{after}}, rated {{count}} times",
+    "byTechnique": "Which technique helps you",
+    "byPart": "When it helps you",
+    "bestTechnique": "{{technique}} lifts your mood the most: +{{shift}} on average.",
+    "techniqueSoon": "Rate your mood after a session. With three ratings for two techniques you will see which one helps more.",
+    "techniqueNone": "New sessions remember their technique. Do and rate a few, and the comparison appears here.",
+    "part": {
+      "morning": "Morning",
+      "afternoon": "Afternoon",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "bestPart": {
+      "morning": "Your mood rises most in the morning: +{{shift}} on average.",
+      "afternoon": "Your mood rises most in the afternoon: +{{shift}} on average.",
+      "evening": "Your mood rises most in the evening: +{{shift}} on average.",
+      "night": "Your mood rises most at night: +{{shift}} on average."
+    },
+    "partSoon": "Rate your mood at different times of day to see when practice helps you most.",
+    "last30": "Last 30 days",
+    "timePractised": "Time practised",
+    "daysPractised": "Days with practice",
+    "ofDays": "{{days}} of 30",
+    "wasBefore": "{{value}} in the 30 days before",
+    "nextBadges": "Next badges",
+    "allBadges": "You have earned every session and streak badge.",
+    "ofGoal": "{{value}} of {{goal}}",
+    "seeBadges": "See all badges",
+    "allCharts": "All charts",
+    "devices": "Connect a device",
+    "first": {
+      "title": "Your progress starts with one session",
+      "text": "Pick what you need right now. Two minutes is enough.",
+      "calm": "Calm down",
+      "sleep": "Fall asleep",
+      "focus": "Concentrate",
+      "tip": "Rate your mood at the end. After a few sessions this page shows which technique helps you, and at what time of day."
+    },
+    "chartsSoon_one": "{{count}} more session and the detailed charts appear here.",
+    "chartsSoon_other": "{{count}} more sessions and the detailed charts appear here."
+  },
+  "badges": {
+    "first_breath": {
+      "title": "First Breath",
+      "desc": "Complete your first session"
+    },
+    "sessions_5": {
+      "title": "Getting Started",
+      "desc": "5 sessions completed"
+    },
+    "sessions_10": {
+      "title": "Dedicated",
+      "desc": "10 sessions completed"
+    },
+    "sessions_50": {
+      "title": "Committed",
+      "desc": "50 sessions completed"
+    },
+    "sessions_100": {
+      "title": "Century",
+      "desc": "100 sessions completed"
+    },
+    "streak_3": {
+      "title": "Warming Up",
+      "desc": "3-day streak"
+    },
+    "streak_7": {
+      "title": "Week Warrior",
+      "desc": "7-day streak"
+    },
+    "streak_30": {
+      "title": "Monthly Master",
+      "desc": "30-day streak"
+    },
+    "long_session": {
+      "title": "Deep Diver",
+      "desc": "A session of 20 minutes or more"
+    },
+    "early_bird": {
+      "title": "Early Bird",
+      "desc": "Session before 7 AM"
+    },
+    "night_owl": {
+      "title": "Night Owl",
+      "desc": "Session after 11 PM"
+    },
+    "mood_boost": {
+      "title": "Mood Boost",
+      "desc": "Mood up by 3 points or more"
+    }
+  },
+  "orb": {
+    "coach": "Your AI coach",
+    "talk": "Talk to me",
+    "start": "Start a session",
+    "breathe": "Breathe with me"
   }
 }

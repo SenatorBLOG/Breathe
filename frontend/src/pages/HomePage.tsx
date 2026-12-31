@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Square, Moon, Heart, Flame, Wind, Infinity, Waves, Zap, BarChart2, Globe, Activity } from 'lucide-react';
 import NavBar from '../components/NavBar';
 import ThemeBackground from '../components/ThemeBackground';
@@ -18,6 +18,8 @@ import PageSEO from '../components/PageSEO';
 import { APP_STATS } from '../config/appStats';
 import BetaBanner from '../components/BetaBanner';
 import NewsStrip from '../components/NewsStrip';
+import TodayPanel from '../components/progress/TodayPanel';
+import { AuthContext } from '../components/contexts/AuthContext';
 
 // ─── Animated number counter ─────────────────────────────────────────────────
 // Starts from ~80% of target so the first rendered frame is never "0".
@@ -204,6 +206,7 @@ function QuoteBlock({ text, author }: { text: string; author: string }) {
 export default function HomePage() {
   const { t } = useTranslation();
   const ts = useThemeStyles();
+  const { isAuthenticated } = useContext(AuthContext);
 
   return (
     <div className="relative w-full min-h-screen font-montserrat overflow-x-hidden">
@@ -219,6 +222,7 @@ export default function HomePage() {
         <BetaBanner source="home-banner" />
         <main className="flex-1 flex flex-col">
 
+        {isAuthenticated ? <TodayPanel /> : (<>
         {/* HERO */}
         <section className="flex flex-col items-center justify-center text-center px-4 pt-16 pb-12 sm:pt-24 sm:pb-16 md:pt-32 md:pb-20 gap-8">
           <span className="anim-fade-up anim-delay-1 t-label sm:text-xs tracking-[0.35em] uppercase px-4 py-1.5 rounded-full" 
@@ -228,7 +232,7 @@ export default function HomePage() {
 
           {/* h1 renders immediately — it's the LCP element. No opacity:0 delay. */}
           <div className="flex flex-col gap-2">
-            <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-light leading-none tracking-tight shimmer-text">
+            <h1 className="text-5xl sm:text-7xl md:text-8xl lg:text-9xl font-light leading-none tracking-tight shimmer-text" data-text={t('hero.title')}>
               {t('hero.title')}
             </h1>
             <p className="anim-fade-up anim-delay-2 t-body sm:text-xl md:text-2xl font-light max-w-xl mx-auto leading-relaxed" style={{ color: ts.textMuted }}>
@@ -295,6 +299,7 @@ export default function HomePage() {
         <div className="w-full py-4 sm:py-6">
           <UserProgressStrip />
         </div>
+        </>)}
 
         {/* QUICK-START TECHNIQUES */}
         <RevealSection className="px-4 sm:px-6 lg:px-8 py-10 max-w-6xl mx-auto w-full">
@@ -386,6 +391,7 @@ export default function HomePage() {
 
             {/* Right sidebar */}
             <div className="flex flex-col gap-5">
+              {!isAuthenticated && (
               <div className="rounded-2xl p-6 flex flex-col items-center text-center gap-4"
                    style={{ background: ts.cardBg, border: `1px solid ${ts.border}` }}>
                 <Icon name="Lotus_png" size={80} alt="Lotus" className="object-contain opacity-90" />
@@ -402,6 +408,7 @@ export default function HomePage() {
                   {t('home.beginSessionEmoji')}
                 </Link>
               </div>
+              )}
 
               {/* Sleep guides */}
               <div className="rounded-2xl overflow-hidden flex flex-col"

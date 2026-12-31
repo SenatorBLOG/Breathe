@@ -1,36 +1,39 @@
 // src/pages/StatsPage.tsx
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { Activity, ArrowRight, Brain, Heart, Moon, Sparkles, Watch } from 'lucide-react';
+import {
+  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
+} from 'recharts';
 import WeeklyActivityChart from '../components/charts/WeeklyActivityChart';
 import AnnualProgressChart from '../components/charts/AnnualProgressChart';
 import StatsCards from '../components/charts/StatsCards';
 import MoodTrackingGrid from '../components/charts/MoodTrackingGrid';
 import MonthlyActivityChart from '../components/charts/MonthlyActivityChart';
 import HRVCorrelation from '../components/charts/HRVCorrelation';
+import PracticeCalendar from '../components/progress/PracticeCalendar';
+import MoodShiftRows from '../components/progress/MoodShiftRows';
+import StartTechnique from '../components/progress/StartTechnique';
+import WeekStrip from '../components/progress/WeekStrip';
+import { badgeIcon } from '../components/badges';
 import NavBar from '../components/NavBar';
 import ThemeBackground from '../components/ThemeBackground';
 import Footer from '../components/Footer';
-import { Link } from 'react-router-dom';
-import api from '../api';
-import {
-  Flame, TrendingUp, Wind, Timer,
-  Brain, Sparkles, ArrowRight, Trophy, Moon, Activity, Heart, Watch,
-  Waves, Leaf, Calendar, Zap
-} from 'lucide-react';
-import { useHealthData } from '../hooks/useHealthData';
-import { useTranslation } from 'react-i18next';
-import { useThemeStyles } from '../hooks/useThemeStyles';
-import {
-  LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine,
-} from 'recharts';
 import PageSEO from '../components/PageSEO';
-import { averageFocus, averageMoodShift, currentStreak } from '../utils/sessionStats';
+import api from '../api';
+import { useHealthData } from '../hooks/useHealthData';
+import { useSessions } from '../hooks/useSessions';
+import { useThemeStyles } from '../hooks/useThemeStyles';
+import { currentStreak, formatMinutes, hasSessionOn } from '../utils/sessionStats';
+import {
+  bestGroup, comparePeriods, longestStreak, moodByDayPart, moodByTechnique, nextBadges, suggestTechnique,
+  type PracticeSession,
+} from '../utils/insights';
+import type { TechniqueId } from '../utils/techniques';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-interface Session {
-  _id: string; sessionDate: string; moodBefore: number; moodAfter: number;
-  focusLevel: number; stressLevel: number; calmnessScore: number;
-  sessionLength: number; cycles: number;
-}
+// The detailed charts need something to draw.
+const CHARTS_FROM = 5;
 
 interface NLPInsights {
   totalAnalyzed: number;
@@ -39,9 +42,6 @@ interface NLPInsights {
   sentimentDist: { positive: number; neutral: number; negative: number };
   timeline: { date: string; score: number; sentiment: string; oneLineSummary: string }[];
 }
-
-// ─── Ad slot ──────────────────────────────────────────────────────────────────
-import AdSlot from '../components/AdSlot';
 
 // ─── Chart wrapper card ───────────────────────────────────────────────────────
 function ChartCard({ title, sub, children, className = '' }: {
@@ -66,60 +66,156 @@ function ChartCard({ title, sub, children, className = '' }: {
   );
 }
 
-// ─── Streak / milestone badge ─────────────────────────────────────────────────
-function MilestoneBadge({ icon, label, value, glow }: {
-  icon: React.ReactNode; label: string; value: string; glow: string;
-}) {
+function Panel({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
   const ts = useThemeStyles();
-  // Derive a brighter variant of the glow color for the icon container.
-  // Robust against any incoming alpha value: bump rgba(...,a) → ~2× alpha.
-  const iconBg = glow.replace(/rgba\(([^)]+),\s*([\d.]+)\)/, (_m, c, a) =>
-    `rgba(${c},${Math.min(0.5, Number(a) * 1.9)})`
-  );
   return (
-    <div className="flex flex-col items-center gap-2 px-4 py-4 rounded-2xl text-center transition-all duration-300"
-      style={{
-        backgroundColor: ts.cardBg,
-        border: `1px solid ${ts.border}`,
-        boxShadow: `0 0 20px ${glow}`,
-      }}
-      onMouseEnter={e => {
-        e.currentTarget.style.transform = 'translateY(-2px)';
-        e.currentTarget.style.borderColor = ts.borderHover;
-      }}
-      onMouseLeave={e => {
-        e.currentTarget.style.transform = 'translateY(0)';
-        e.currentTarget.style.borderColor = ts.border;
-      }}>
-      <div className="w-9 h-9 rounded-xl flex items-center justify-center"
-        style={{ background: iconBg }}>
-        {icon}
+    <section className="rounded-3xl p-5 sm:p-7 flex flex-col gap-5 min-w-0" style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
+      <div>
+        <h2 className="t-heading" style={{ color: ts.textPrimary }}>{title}</h2>
+        {sub && <p className="t-body mt-1" style={{ color: ts.textMuted }}>{sub}</p>}
       </div>
-      <p className="t-heading font-medium tabular-nums leading-none" style={{ color: ts.textSecondary }}>
-        {value}
-      </p>
-      <p className="t-label" style={{ color: ts.textMuted }}>
-        {label}
-      </p>
+      {children}
+    </section>
+  );
+}
+
+// ─── Nobody has practised yet: an invitation, not a wall of zeros ─────────────
+function FirstSession() {
+  const ts = useThemeStyles();
+  const { t } = useTranslation();
+  const starts: { id: TechniqueId; goal: string }[] = [
+    { id: 'belly', goal: 'calm' }, { id: '4-7-8', goal: 'sleep' }, { id: 'box', goal: 'focus' },
+  ];
+  return (
+    <section className="rounded-3xl p-6 sm:p-10 flex flex-col gap-8" style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
+      <div className="max-w-xl">
+        <h2 className="text-2xl sm:text-3xl font-light leading-snug" style={{ color: ts.textPrimary }}>{t('progressPage.first.title')}</h2>
+        <p className="t-body mt-3" style={{ color: ts.textMuted }}>{t('progressPage.first.text')}</p>
+      </div>
+      <ul className="flex flex-col">
+        {starts.map(({ id, goal }) => (
+          <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-4" style={{ borderTop: `1px solid ${ts.border}` }}>
+            <div>
+              <p className="t-subheading" style={{ color: ts.textPrimary }}>{t(`progressPage.first.${goal}`)}</p>
+              <p className="t-body" style={{ color: ts.textMuted }}>{t(`progressPage.technique.${id}`)}</p>
+            </div>
+            <StartTechnique id={id} quiet>{t('progressPage.start')}</StartTechnique>
+          </li>
+        ))}
+      </ul>
+      <p className="t-body max-w-xl" style={{ color: ts.textMuted }}>{t('progressPage.first.tip')}</p>
+    </section>
+  );
+}
+
+// ─── Streak, this week and the last months ────────────────────────────────────
+function PracticePanel({ sessions }: { sessions: PracticeSession[] }) {
+  const ts = useThemeStyles();
+  const { t } = useTranslation();
+  const streak = currentStreak(sessions), longest = longestStreak(sessions), today = hasSessionOn(sessions);
+  const suggestion = suggestTechnique(sessions);
+  return (
+    <section className="rounded-3xl p-5 sm:p-8 flex flex-col gap-8 min-w-0" style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
+      <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <div>
+          <p className="text-4xl sm:text-5xl font-light tabular-nums" style={{ color: ts.textPrimary }}>{t('progressPage.streak', { count: streak })}</p>
+          <p className="t-body mt-2" style={{ color: ts.textMuted }}>
+            {t(today ? 'progressPage.streakToday' : streak > 0 ? 'progressPage.streakKeep' : 'progressPage.streakNone')}
+            {longest > streak && ` ${t('progressPage.longest', { count: longest })}`}
+          </p>
+        </div>
+        <WeekStrip sessions={sessions} />
+      </div>
+      <PracticeCalendar sessions={sessions} />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <StartTechnique id={suggestion.technique}>
+          {t('progressPage.startNamed', { technique: t(`progressPage.technique.${suggestion.technique}`) })}
+        </StartTechnique>
+        <p className="t-body flex-1 min-w-[14rem]" style={{ color: ts.textMuted }}>{t(`progressPage.reason.${suggestion.reason}`)}</p>
+      </div>
+    </section>
+  );
+}
+
+// ─── What works for this person ───────────────────────────────────────────────
+function WhatHelps({ sessions }: { sessions: PracticeSession[] }) {
+  const { t } = useTranslation();
+  const techniques = moodByTechnique(sessions), parts = moodByDayPart(sessions);
+  const bestTechnique = bestGroup(techniques), bestPart = bestGroup(parts);
+  const techniqueName = (id: string) => t(`progressPage.technique.${id}`);
+  const partName = (id: string) => t(`progressPage.part.${id}`);
+  return (
+    <div className="grid lg:grid-cols-2 gap-5 items-start">
+      <Panel title={t('progressPage.byTechnique')}
+        sub={bestTechnique
+          ? t('progressPage.bestTechnique', { technique: techniqueName(bestTechnique.id), shift: bestTechnique.shift!.toFixed(1) })
+          : t(techniques.length ? 'progressPage.techniqueSoon' : 'progressPage.techniqueNone')}>
+        {techniques.length > 0 && <MoodShiftRows groups={techniques} labelOf={techniqueName} bestId={bestTechnique?.id} />}
+      </Panel>
+      <Panel title={t('progressPage.byPart')}
+        sub={bestPart
+          ? t(`progressPage.bestPart.${bestPart.id}`, { shift: bestPart.shift!.toFixed(1) })
+          : t('progressPage.partSoon')}>
+        {parts.some(p => p.shift !== null) && <MoodShiftRows groups={parts} labelOf={partName} bestId={bestPart?.id} />}
+      </Panel>
     </div>
   );
 }
 
-// ─── Insight card ─────────────────────────────────────────────────────────────
-function InsightCard({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
+// ─── Last 30 days against the 30 before ───────────────────────────────────────
+function LastMonth({ sessions }: { sessions: PracticeSession[] }) {
   const ts = useThemeStyles();
+  const { t } = useTranslation();
+  const { current, previous } = comparePeriods(sessions);
+  const minutes = (n: number) => formatMinutes(n, t('charts.h'), t('charts.m'));
+  const rows = [
+    { label: t('progressPage.timePractised'), now: minutes(current.minutes), before: minutes(previous.minutes) },
+    { label: t('charts.sessions'), now: String(current.sessions), before: String(previous.sessions) },
+    { label: t('progressPage.daysPractised'), now: t('progressPage.ofDays', { days: current.days }), before: t('progressPage.ofDays', { days: previous.days }) },
+  ];
   return (
-    <div className="flex items-start gap-3 p-4 rounded-2xl transition-colors"
-      style={{
-        backgroundColor: ts.cardBg,
-        border: `1px solid ${ts.border}`,
-      }}>
-      <span className="t-heading flex-shrink-0">{icon}</span>
-      <div>
-        <p className="t-caption font-medium mb-1" style={{ color: ts.textPrimary }}>{title}</p>
-        <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>{desc}</p>
-      </div>
-    </div>
+    <Panel title={t('progressPage.last30')}>
+      <dl className="flex flex-col">
+        {rows.map((r, i) => (
+          <div key={r.label} className="flex items-baseline justify-between gap-4 py-3" style={{ borderTop: i ? `1px solid ${ts.border}` : 'none' }}>
+            <dt className="t-body" style={{ color: ts.textMuted }}>{r.label}</dt>
+            <dd className="text-right">
+              <span className="text-xl font-medium" style={{ color: ts.textPrimary }}>{r.now}</span>
+              {previous.sessions > 0 && <span className="block t-caption" style={{ color: ts.textMuted }}>{t('progressPage.wasBefore', { value: r.before })}</span>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Panel>
+  );
+}
+
+function NextBadges({ sessions, earned }: { sessions: PracticeSession[]; earned: string[] }) {
+  const ts = useThemeStyles();
+  const { t } = useTranslation();
+  const badges = nextBadges(sessions, earned);
+  return (
+    <Panel title={t('progressPage.nextBadges')}>
+      {badges.length === 0 && <p className="t-body" style={{ color: ts.textMuted }}>{t('progressPage.allBadges')}</p>}
+      <ul className="flex flex-col gap-5">
+        {badges.map(b => (
+          <li key={b.id} className="flex items-center gap-4">
+            <span className="w-11 h-11 rounded-full flex items-center justify-center flex-shrink-0" style={{ border: `1px solid ${ts.border}` }}>{badgeIcon(b.id)}</span>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-baseline justify-between gap-3">
+                <p className="t-body font-medium" style={{ color: ts.textPrimary }}>{t(`badges.${b.id}.title`)}</p>
+                <p className="t-caption tabular-nums" style={{ color: ts.textMuted }}>{t('progressPage.ofGoal', { value: b.value, goal: b.goal })}</p>
+              </div>
+              <div className="h-1.5 rounded-full mt-1.5 overflow-hidden" style={{ background: `${ts.accent}2E` }}>
+                <div className="h-full rounded-full" style={{ width: `${(b.value / b.goal) * 100}%`, background: ts.accent }} />
+              </div>
+              <p className="t-caption mt-1" style={{ color: ts.textMuted }}>{t(`badges.${b.id}.desc`)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Link to="/profile#badges" className="t-body underline underline-offset-4 self-start" style={{ color: ts.textPrimary }}>{t('progressPage.seeBadges')}</Link>
+    </Panel>
   );
 }
 
@@ -127,86 +223,53 @@ function InsightCard({ icon, title, desc }: { icon: React.ReactNode; title: stri
 export function StatsSection() {
   const { t } = useTranslation();
   const ts = useThemeStyles();
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const { sessions, status, reload } = useSessions();
   const [nlp, setNlp] = useState<NLPInsights | null>(null);
+  const [earned, setEarned] = useState<string[]>([]);
   const { data: health, loading: healthLoading } = useHealthData();
 
   useEffect(() => {
-    api.get('/sessions').then(r => setSessions(r.data)).catch(() => {
-      // Sessions failed to load — user sees empty stats; no toast needed (could be unauthenticated)
-    });
-    api.get('/nlp/insights').then(r => setNlp(r.data)).catch(() => {
-      // NLP insights are optional — gracefully absent is fine
-    });
+    // Both are extras: the page works without them.
+    api.get('/nlp/insights').then(r => setNlp(r.data)).catch(() => {});
+    api.get('/auth/me').then(r => setEarned((r.data?.achievements ?? []).map((a: { id: string }) => a.id))).catch(() => {});
   }, []);
 
-  // Derived numbers
-  const totalMins     = Math.round(sessions.reduce((s, x) => s + x.sessionLength, 0));
-  const totalCycles   = Math.round(sessions.reduce((s, x) => s + x.cycles, 0));
-  const avgFocus      = averageFocus(sessions)?.toFixed(1) ?? '—';
-  const avgMoodDelta  = averageMoodShift(sessions);
-  const streak        = currentStreak(sessions);
-
-  // Dynamic insight based on data
-  const insights = [
-    sessions.length >= 5 && avgMoodDelta !== null && avgMoodDelta > 0
-      ? { icon: <Waves size={20} color="#38BDF8" />, title: t('stats.insightCards.moodImproving'), desc: t('stats.insightCards.moodImprovingDesc', { count: sessions.length, delta: avgMoodDelta.toFixed(1) }) }
-      : { icon: <Leaf size={20} color="#4ADE80" />, title: t('stats.insightCards.gettingStarted'), desc: t('stats.insightCards.gettingStartedDesc') },
-    totalMins >= 60
-      ? { icon: <Timer size={20} color="#A78BFA" />, title: t('stats.insightCards.hoursTitle', { hours: Math.floor(totalMins / 60) }), desc: t('stats.insightCards.hoursDesc') }
-      : { icon: <Timer size={20} color="#A78BFA" />, title: t('stats.insightCards.buildingHabit'), desc: t('stats.insightCards.buildingHabitDesc') },
-    streak >= 3
-      ? { icon: <Flame size={20} color="#F97316" />, title: t('stats.insightCards.streakTitle', { streak }), desc: t('stats.insightCards.streakDesc') }
-      : { icon: <Calendar size={20} color="#7AC4FF" />, title: t('stats.insightCards.dailyPractice'), desc: t('stats.insightCards.dailyPracticeDesc') },
-    health.recoveryScore !== null
-      ? health.recoveryScore >= 75
-        ? { icon: <Zap size={20} color="#FACC15" />, title: t('stats.insightCards.greatRecovery'), desc: t('stats.insightCards.greatRecoveryDesc', { score: health.recoveryScore }) }
-        : health.recoveryScore >= 50
-        ? { icon: <Waves size={20} color="#38BDF8" />, title: t('stats.insightCards.moderateRecovery'), desc: t('stats.insightCards.moderateRecoveryDesc', { score: health.recoveryScore }) }
-        : { icon: <Heart size={20} color="#60A5FA" />, title: t('stats.insightCards.restRestore'), desc: t('stats.insightCards.restRestoreDesc', { score: health.recoveryScore }) }
-      : { icon: <Brain size={20} color="#C084FC" />, title: t('stats.insightCards.aiLearning'), desc: t('stats.insightCards.aiLearningDesc') },
-  ];
+  const totalMins = Math.round(sessions.reduce((sum, s) => sum + (Number(s.sessionLength) || 0), 0));
 
   return (
-    <>
-
-        <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-4">
-          <AdSlot label="Ad · 728×90 leaderboard" className="h-12 sm:h-14" />
-        </div>
-
-        <header className="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-8 pb-4">
-          <p className="t-label mb-2" style={{ color: ts.textMuted }}>
-            {t('stats.brand')}
+    <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 pt-10 pb-20 flex flex-col gap-5">
+      <header className="mb-3">
+        <h1 className="text-3xl sm:text-4xl font-light" style={{ color: ts.textPrimary }}>{t('stats.title')}</h1>
+        {sessions.length > 0 && (
+          <p className="t-body mt-2" style={{ color: ts.textMuted }}>
+            {t('progressPage.total', { time: formatMinutes(totalMins, t('charts.h'), t('charts.m')), sessions: t('charts.sessionCount', { count: sessions.length }) })}
           </p>
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-light tracking-wide" style={{ color: ts.textPrimary }}>
-                {t('stats.title')}
-              </h1>
-              <p className="t-caption mt-1 max-w-md" style={{ color: ts.textMuted }}>
-                {sessions.length > 0
-                  ? t('stats.sessionsDesc', { count: sessions.length, mins: totalMins })
-                  : t('stats.unlockAnalytics')}
-              </p>
-            </div>
-            <Link
-              to="/breathing"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-full text-white t-body font-medium tracking-wide transition-all hover:shadow-[0_0_24px_rgba(58,130,247,0.4)] hover:scale-105 active:scale-95 self-start sm:self-auto"
-              style={{ background: ts.btnGradient }}
-            >
-              {t('stats.meditateNow')} <ArrowRight size={14} />
-            </Link>
-          </div>
-        </header>
+        )}
+      </header>
 
-        <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 pb-20 flex flex-col gap-6">
+      {status === 'loading' && (
+        <div className="flex flex-col gap-5 animate-pulse" aria-busy="true">
+          <div className="h-96 rounded-3xl" style={{ background: ts.cardBg }} />
+          <div className="h-60 rounded-3xl" style={{ background: ts.cardBg }} />
+        </div>
+      )}
 
-          {/* Milestone badges row */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <MilestoneBadge icon={<Flame size={16} />}    label={t("stats.dayStreak")}     value={`${streak}${t('charts.d')}`}         glow="rgba(255,154,92,0.08)" />
-            <MilestoneBadge icon={<Timer size={16} />}    label={t("stats.totalMinutes")}  value={`${totalMins}${t('charts.m')}`}      glow="rgba(74,158,255,0.08)" />
-            <MilestoneBadge icon={<Wind size={16} />}     label={t("stats.cyclesBeathed")} value={String(totalCycles)} glow="rgba(122,196,255,0.08)" />
-            <MilestoneBadge icon={<TrendingUp size={16} />} label={t("stats.avgFocus")}    value={String(avgFocus)}     glow="rgba(74,232,160,0.08)" />
+      {status === 'error' && (
+        <section className="rounded-3xl p-8 flex flex-col items-start gap-4" style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
+          <p className="t-subheading" style={{ color: ts.textPrimary }}>{t('progressPage.loadError')}</p>
+          <button onClick={reload} className="px-6 py-3 rounded-full t-body font-medium text-white" style={{ background: ts.btnGradient }}>{t('progressPage.retry')}</button>
+        </section>
+      )}
+
+      {status === 'ready' && sessions.length === 0 && <FirstSession />}
+
+      {status === 'ready' && sessions.length > 0 && (
+        <>
+          <PracticePanel sessions={sessions} />
+          <WhatHelps sessions={sessions} />
+          <div className="grid lg:grid-cols-2 gap-5 items-start">
+            <LastMonth sessions={sessions} />
+            <NextBadges sessions={sessions} earned={earned} />
           </div>
 
           {/* Health data panel */}
@@ -310,71 +373,6 @@ export function StatsSection() {
             </div>
           )}
 
-          {/* StatsCards */}
-          <div className="rounded-2xl p-5"
-            style={{
-              backgroundColor: ts.cardBg,
-              border: `1px solid ${ts.border}`,
-            }}>
-            <div className="mb-3">
-              <h3 className="t-body font-medium" style={{ color: ts.textPrimary }}>
-                {t('stats.keyMetrics')}
-              </h3>
-              <p className="t-label mt-0.5" style={{ color: ts.textMuted }}>
-                {t('stats.averagesAll')}
-              </p>
-            </div>
-            <StatsCards />
-          </div>
-
-          {/* Ad slot — mid page */}
-          <AdSlot label="Ad · 728×90 mid-page" className="h-12 sm:h-14" />
-
-          {/* Weekly + Annual charts */}
-          <div className="grid grid-cols-1 gap-5">
-            <ChartCard title={t("stats.weeklyActivity")} sub={t('stats.weeklyActivitySub')}>
-              <WeeklyActivityChart />
-            </ChartCard>
-            <ChartCard title={t("stats.annualProgress")} sub={t('stats.annualProgressSub')}>
-              <AnnualProgressChart />
-            </ChartCard>
-          </div>
-
-          {/* Mood + Monthly side by side */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <ChartCard title={t("stats.moodTracking")} sub={t('stats.moodTrackingSub')}>
-              <MoodTrackingGrid />
-            </ChartCard>
-            <ChartCard title={t("stats.monthlyOverview")} sub={t('stats.monthlyOverviewSub')}>
-              <MonthlyActivityChart />
-            </ChartCard>
-          </div>
-
-          {/* HRV Correlation */}
-          <ChartCard
-            title={t('stats.hrvTitle')}
-            sub={t('stats.hrvSub')}
-          >
-            <HRVCorrelation
-              hrv={health.hrv}
-              sessions={sessions}
-              loadingHealth={healthLoading}
-            />
-          </ChartCard>
-
-          {/* Insights strip */}
-          <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 mb-1">
-              <Sparkles size={12} style={{ color: ts.accent }} />
-              <p className="t-label" style={{ color: ts.textMuted }}>
-                {t('stats.insights')}
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {insights.map((ins, i) => ins && <InsightCard key={i} {...ins} />)}
-            </div>
-          </div>
-
           {/* Emotional Intelligence section */}
           {nlp && nlp.totalAnalyzed > 0 && (
             <div className="flex flex-col gap-3">
@@ -470,40 +468,69 @@ export function StatsSection() {
             </div>
           )}
 
-          {/* Bottom ad + CTA row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sm:col-span-2">
-              <AdSlot label="Ad · 468×60 banner" className="h-20 sm:h-24" />
-            </div>
-            <div className="flex flex-col items-center justify-center gap-3 rounded-2xl p-5 text-center"
-              style={{
-                backgroundColor: ts.cardBg,
-                border: `1px solid ${ts.border}`,
-                boxShadow: ts.btnShadow,
-              }}>
-              <Trophy size={22} style={{ color: ts.accent }} />
-              <p className="t-caption font-medium" style={{ color: ts.textSecondary }}>
-                {sessions.length === 0
-                  ? t('stats.startFirst')
-                  : streak >= 7 ? t('stats.daysStrong', { streak })
-                  : t('stats.keepStreak')}
-              </p>
-              <Link to="/breathing"
-                className="w-full py-2 rounded-xl t-caption font-medium tracking-wide transition-all hover:shadow-[0_0_16px_rgba(58,130,247,0.4)]"
-                style={{ background: ts.btnGradient }}>
-                {t("stats.breatheNow")}
-              </Link>
-            </div>
-          </div>
+          {sessions.length < CHARTS_FROM ? (
+            <p className="t-body mt-2" style={{ color: ts.textMuted }}>{t('progressPage.chartsSoon', { count: CHARTS_FROM - sessions.length })}</p>
+          ) : (
+            <>
+              <h2 className="text-2xl font-light mt-8" style={{ color: ts.textPrimary }}>{t('progressPage.allCharts')}</h2>
+              {/* Weekly + Annual charts */}
+              <div className="grid grid-cols-1 gap-5">
+                <ChartCard title={t("stats.weeklyActivity")} sub={t('stats.weeklyActivitySub')}>
+                  <WeeklyActivityChart />
+                </ChartCard>
+                <ChartCard title={t("stats.annualProgress")} sub={t('stats.annualProgressSub')}>
+                  <AnnualProgressChart />
+                </ChartCard>
+              </div>
 
-          {/* Side ad */}
-          <div className="hidden xl:block fixed right-4 top-1/3 w-36" style={{ zIndex: 20 }}>
-            <AdSlot label="Ad · 120×600 skyscraper" className="h-64" />
-          </div>
+              {/* Mood + Monthly side by side */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <ChartCard title={t("stats.moodTracking")} sub={t('stats.moodTrackingSub')}>
+                  <MoodTrackingGrid />
+                </ChartCard>
+                <ChartCard title={t("stats.monthlyOverview")} sub={t('stats.monthlyOverviewSub')}>
+                  <MonthlyActivityChart />
+                </ChartCard>
+              </div>
+              {/* StatsCards */}
+              <div className="rounded-2xl p-5"
+                style={{
+                  backgroundColor: ts.cardBg,
+                  border: `1px solid ${ts.border}`,
+                }}>
+                <div className="mb-3">
+                  <h3 className="t-body font-medium" style={{ color: ts.textPrimary }}>
+                    {t('stats.keyMetrics')}
+                  </h3>
+                  <p className="t-label mt-0.5" style={{ color: ts.textMuted }}>
+                    {t('stats.averagesAll')}
+                  </p>
+                </div>
+                <StatsCards />
+              </div>
+            </>
+          )}
 
-        </main>
-
-    </>
+          {healthLoading || health.sources.length > 0 ? (
+            <ChartCard
+              title={t('stats.hrvTitle')}
+              sub={t('stats.hrvSub')}
+            >
+              <HRVCorrelation
+                hrv={health.hrv}
+                sessions={sessions}
+                loadingHealth={healthLoading}
+              />
+            </ChartCard>
+          ) : (
+            <p className="t-body" style={{ color: ts.textMuted }}>
+              {t('charts.connectSmartwatch')}.{' '}
+              <Link to="/profile?tab=devices" className="underline underline-offset-4" style={{ color: ts.textPrimary }}>{t('progressPage.devices')}</Link>
+            </p>
+          )}
+        </>
+      )}
+    </main>
   );
 }
 

@@ -203,7 +203,7 @@ const ActivityChart = () => {
                       ? ts.accentLight
                       : entry.active
                       ? ts.accent
-                      : `${ts.accent}33` // Заглушенные бары — прозрачный акцент
+                      : `${ts.accent}80` // Заглушенные бары — прозрачный акцент
                   }
                   className="transition-all duration-300"
                   style={{ opacity: hoveredIndex !== null && hoveredIndex !== i ? 0.6 : 1 }}

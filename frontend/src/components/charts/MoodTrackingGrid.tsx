@@ -32,7 +32,7 @@ function StatRow({ label, pct, count, color, bg }: {
   const ts = useThemeStyles();
   return (
     <div className="flex items-center gap-2">
-      <span className="t-label w-20 flex-shrink-0 uppercase tracking-normal" style={{ color }}>{label}</span>
+      <span className="t-label w-24 flex-shrink-0 uppercase tracking-normal" style={{ color }}>{label}</span>
       <MoodBar pct={pct} color={color} bg={bg} />
       <span className="t-label tabular-nums w-7 text-right flex-shrink-0" style={{ color }}>{pct}%</span>
       <span className="t-label w-5 flex-shrink-0" style={{ color: ts.textDim }}>({count})</span>

@@ -48,18 +48,15 @@ export const AuthContext = createContext<AuthCtx>({
 });
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [token, setToken] = useState<string | null>(null);
-  const [user, setUser] = useState<any | null>(null);
+  // Read before the first render: otherwise a signed-in visitor sees the guest page flash by.
+  const [token, setToken] = useState<string | null>(() => typeof window === 'undefined' ? null : localStorage.getItem('token'));
+  const [user, setUser] = useState<any | null>(() => typeof window === 'undefined' ? null : safeJSONParse(localStorage.getItem('user')));
   const navigate = useNavigate();
 
   useEffect(() => {
-    const t = localStorage.getItem('token');
-    const parsedUser = safeJSONParse(localStorage.getItem('user'));
-    if (t) setToken(t);
-    if (parsedUser) setUser(parsedUser);
     // If user was stored as the literal string "undefined" or other garbage, scrub it
     // so nothing else in the app tries to JSON.parse it and crash.
-    if (localStorage.getItem('user') && !parsedUser) localStorage.removeItem('user');
+    if (localStorage.getItem('user') && !user) localStorage.removeItem('user');
   }, []);
 
   const login = (newToken: string, userPayload?: any) => {

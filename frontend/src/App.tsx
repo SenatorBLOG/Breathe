@@ -19,6 +19,7 @@ import HomePage from './pages/HomePage.tsx';
 const BreathingPage        = lazy(() => import('./pages/BreathingPage'));
 const LoginPage            = lazy(() => import('./pages/LoginPage'));
 const SignUpPage           = lazy(() => import('./pages/SignUpPage'));
+const StatsPage            = lazy(() => import('./pages/StatsPage'));
 const NewSessionPage       = lazy(() => import('./pages/NewSessionPage'));
 const CommunityPage        = lazy(() => import('./pages/CommunityPage'));
 const CommunityPostPage    = lazy(() => import('./pages/CommunityPostPage'));
@@ -129,7 +130,7 @@ function AnimatedRoutes() {
         <Route path="/breathing"    element={<PageWrapper><BreathingPage /></PageWrapper>} />
         <Route path="/sessions"     element={<Navigate to="/profile?tab=sessions" replace />} />
         <Route path="/sessions/new" element={<PageWrapper><NewSessionPage /></PageWrapper>} />
-        <Route path="/statistics"   element={<Navigate to="/profile?tab=progress" replace />} />
+        <Route path="/statistics"   element={<PageWrapper><StatsPage /></PageWrapper>} />
         <Route path="/faq"           element={<PageWrapper><FAQPage /></PageWrapper>} />
         <Route path="/learn"         element={<PageWrapper><LearnPage /></PageWrapper>} />
         <Route path="/meditation"    element={<PageWrapper><MeditationPage /></PageWrapper>} />

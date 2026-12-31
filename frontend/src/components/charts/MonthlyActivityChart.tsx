@@ -123,7 +123,7 @@ const MonthlyActivityChart = () => {
             <p className="t-heading font-medium tabular-nums leading-none" style={{ color: ts.textPrimary }}>
               {avgMinutes}
             </p>
-            <p className="t-label uppercase tracking-widest mt-0.5" style={{ color: ts.textMuted }}>
+            <p className="t-label normal-case tracking-normal text-center max-w-[70px] mt-0.5" style={{ color: ts.textMuted }}>
               {t('charts.avgMin')}
             </p>
           </div>

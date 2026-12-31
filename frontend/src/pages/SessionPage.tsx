@@ -16,6 +16,7 @@ import { useThemeStyles } from "../hooks/useThemeStyles";
 import ThemeBackground from "../components/ThemeBackground";
 import PageSEO from "../components/PageSEO";
 import { averageMoodShift, isRated, toDateTimeLocal, utcOffsetMinutes } from "../utils/sessionStats";
+import { normalizeTechnique } from "../utils/techniques";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface NLPData {
@@ -29,6 +30,7 @@ interface NLPData {
 }
 
 interface Session {
+  technique?: string;
   _id: string;
   sessionDate: string;
   moodBefore: number;
@@ -231,6 +233,7 @@ function SessionCard({ session, onDelete }: { session: Session; onDelete: (id: s
   const [expanded, setExpanded] = useState(false);
   const delta = session.moodAfter - session.moodBefore;
   const rated = isRated(session);
+  const technique = normalizeTechnique(session.technique);
   const deltaCol = delta > 0 ? ts.accent : delta < 0 ? "#FF8A8A" : ts.textDim;
 
   return (
@@ -249,8 +252,8 @@ function SessionCard({ session, onDelete }: { session: Session; onDelete: (id: s
 
         <div className="flex-1 min-w-0">
           <p className="t-caption font-medium truncate" style={{ color: ts.textPrimary }}>{fmtDate(session.sessionDate)}</p>
-          <p className="t-caption truncate" style={{ color: ts.textMuted }}>
-            {fmtTime(session.sessionDate)} · {session.sessionLength}{t('charts.m')} · {t('charts.cycleCount', { count: session.cycles })} · {t(`sessions.noise.${(session.noiseLevel || 'Quiet').toLowerCase()}`, session.noiseLevel)}
+          <p className="t-caption" style={{ color: ts.textMuted }}>
+            {technique && `${t(`progressPage.technique.${technique}`)} · `}{fmtTime(session.sessionDate)} · {session.sessionLength}{t('charts.m')} · {t('charts.cycleCount', { count: session.cycles })} · {t(`sessions.noise.${(session.noiseLevel || 'Quiet').toLowerCase()}`, session.noiseLevel)}
           </p>
         </div>
 
@@ -892,8 +895,6 @@ export function SessionsSection() {
                   </button>
                 )}
               </div>
-
-              <AdSlot label="Ad · 160×600" className="flex-1 min-h-48" />
 
               {/* AI hint */}
               <div className="rounded-2xl border p-4" style={{ backgroundColor: ts.cardBg, borderColor: ts.border }}>

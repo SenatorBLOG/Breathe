@@ -103,9 +103,10 @@ export default function NavBar() {
           </a>
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-6">
             <NavLink to="/">{t("nav.home")}</NavLink>
             <NavLink to="/breathing">{t("nav.meditate")}</NavLink>
+            {isAuthenticated && <NavLink to="/statistics">{t("nav.progress")}</NavLink>}
             <NavLink to="/globe">{t("nav.globe")}</NavLink>
             <NavLink to="/music-library">{t("nav.sounds")}</NavLink>
             {/* Explore unites the guide library (/learn), the community feed
@@ -119,7 +120,7 @@ export default function NavBar() {
           </div>
 
           {/* Desktop Auth */}
-          <div className="hidden md:flex items-center gap-2.5 flex-shrink-0">
+          <div className="hidden lg:flex items-center gap-2.5 flex-shrink-0">
             {!isAuthenticated ? (
               <>
                 <Link to="/login"
@@ -162,7 +163,7 @@ export default function NavBar() {
 
           {/* Theme toggle — desktop only */}
           <button onClick={toggleTheme}
-            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors t-caption"
+            className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg transition-colors t-caption"
             style={{ color: ts.textMuted, border: `1px solid ${ts.border}` }}
             title={t('common.switchTheme', { current: THEME_META[theme].label })}>
             <span className="t-body">{THEME_META[theme].icon}</span>
@@ -170,7 +171,7 @@ export default function NavBar() {
           </button>
 
           {/* Language switcher — desktop only */}
-          <div className="hidden md:flex relative">
+          <div className="hidden lg:flex relative">
             <button onClick={() => setLangOpen(v => !v)}
               aria-label={t('common.switchLanguage', { current: i18n.language.slice(0,2).toUpperCase() })}
               aria-expanded={langOpen}
@@ -199,7 +200,7 @@ export default function NavBar() {
 
           {/* Mobile burger */}
           <button onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden p-1 transition-colors"
+            className="lg:hidden p-1 transition-colors"
             style={{ color: ts.textMuted }}
             aria-label={t('common.toggleMenu')}>
             {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
@@ -208,12 +209,13 @@ export default function NavBar() {
 
         {/* Mobile menu */}
         {isMenuOpen && (
-          <div className="mobile-menu md:hidden backdrop-blur-md"
+          <div className="mobile-menu lg:hidden backdrop-blur-md"
             style={{ borderTop: `1px solid ${ts.border}`, backgroundColor: ts.navBg }}>
             <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col gap-1">
               {[
                 { to: '/',    label: t('nav.home') },
                 { to: '/breathing',    label: t('nav.meditate') },
+                ...(isAuthenticated ? [{ to: '/statistics', label: t('nav.progress') }] : []),
                 { to: '/globe',        label: `🌍 ${t('nav.globe', 'Globe')}` },
                 { to: '/music-library',label: t('nav.sounds') },
                 { to: '/learn',        label: t('nav.explore', 'Explore') },

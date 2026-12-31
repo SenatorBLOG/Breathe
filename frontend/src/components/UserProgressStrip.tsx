@@ -1,16 +1,15 @@
 // src/components/UserProgressStrip.tsx
-import React, { useEffect, useState, useContext } from 'react';
+import React, { useContext } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import api from '../api';
 import { useThemeStyles } from '../hooks/useThemeStyles';
 import { AuthContext } from './contexts/AuthContext';
-import { currentStreak, formatMinutes, hasSessionOn } from '../utils/sessionStats';
+import { formatMinutes } from '../utils/sessionStats';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Session {
   sessionDate: string;
-  sessionLength: number;
+  sessionLength?: number | null;
 }
 
 // ── Milestones in minutes ─────────────────────────────────────────────────────
@@ -24,88 +23,11 @@ function getNextMilestone(mins: number) {
   return { next, pct, left };
 }
 
-// ── Animated counter ──────────────────────────────────────────────────────────
-function Counter({ value, suffix = '' }: { value: number; suffix?: string }) {
-  const [cur, setCur] = useState(0);
-  useEffect(() => {
-    const duration = 900;
-    const steps = 40;
-    const inc = value / steps;
-    let count = 0;
-    const t = setInterval(() => {
-      count++;
-      setCur(count >= steps ? value : Math.floor(inc * count));
-      if (count >= steps) clearInterval(t);
-    }, duration / steps);
-    return () => clearInterval(t);
-  }, [value]);
-  return <>{cur}{suffix}</>;
-}
-
-// ── Glow ring around streak number ───────────────────────────────────────────
-function StreakRing({ streak }: { streak: number }) {
-  const ts = useThemeStyles();
-  const color = streak >= 7 ? '#FF9A5C' : streak >= 3 ? '#FFD97D' : '#4A9EFF';
-  const r = 28;
-  const circumference = 2 * Math.PI * r;
-  // Fill ring proportional to 30-day goal
-  const fillPct = Math.min(1, streak / 30);
-
-  return (
-    <div style={{ position: 'relative', width: 72, height: 72, flexShrink: 0 }}>
-      <svg width={72} height={72} style={{ transform: 'rotate(-90deg)' }}>
-        {/* Track */}
-        <circle cx={36} cy={36} r={r} fill="none" stroke={ts.border} strokeWidth={3} />
-        {/* Fill */}
-        <circle
-          cx={36} cy={36} r={r}
-          fill="none"
-          stroke={color}
-          strokeWidth={3}
-          strokeDasharray={circumference}
-          strokeDashoffset={circumference * (1 - fillPct)}
-          strokeLinecap="round"
-          style={{ filter: `drop-shadow(0 0 6px ${color})`, transition: 'stroke-dashoffset 1s ease' }}
-        />
-      </svg>
-      <div style={{
-        position: 'absolute', inset: 0,
-        display: 'flex', flexDirection: 'column',
-        alignItems: 'center', justifyContent: 'center',
-        gap: 0,
-      }}>
-        <span style={{ fontSize: 9, lineHeight: 1 }}>🔥</span>
-        <span style={{ fontSize: 18, fontWeight: 800, color, lineHeight: 1.1 }}>
-          <Counter value={streak} />
-        </span>
-      </div>
-    </div>
-  );
-}
-
 // ── Main component ────────────────────────────────────────────────────────────
-export default function UserProgressStrip() {
+export default function UserProgressStrip({ sessions = [] }: { sessions?: Session[] }) {
   const ts = useThemeStyles();
   const { t } = useTranslation();
   const { isAuthenticated } = useContext(AuthContext);
-  const [sessions, setSessions] = useState<Session[]>([]);
-  const [loading, setLoading]   = useState(true);
-  const [hasToday, setHasToday] = useState(false);
-
-  useEffect(() => {
-    if (!isAuthenticated) { setLoading(false); return; }
-    api.get<Session[]>('/sessions')
-      .then(r => {
-        setSessions(r.data);
-        setHasToday(hasSessionOn(r.data));
-      })
-      .catch(() => {
-        // Sessions unavailable — show zero stats rather than crashing.
-        // This is expected on first load / network hiccup.
-      })
-      .finally(() => setLoading(false));
-  }, [isAuthenticated]);
-
   // ── Not logged in: teaser ────────────────────────────────────────────────
   if (!isAuthenticated) {
     return (
@@ -144,95 +66,18 @@ export default function UserProgressStrip() {
     );
   }
 
-  // ── Loading skeleton ─────────────────────────────────────────────────────
-  if (loading) {
-    return (
-      <div style={{ margin: '0 auto', maxWidth: 900, width: '100%', padding: '0 16px' }}>
-        <div style={{
-          display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12,
-        }}>
-          {[0, 1, 2].map(i => (
-            <div key={i} style={{
-              height: 96, borderRadius: 16,
-              background: `linear-gradient(90deg, ${ts.cardBg} 25%, ${ts.border} 50%, ${ts.cardBg} 75%)`,
-              backgroundSize: '200% 100%',
-              animation: 'shimmer 1.4s infinite',
-            }} />
-          ))}
-        </div>
-        <style>{`@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}`}</style>
-      </div>
-    );
-  }
-
-  const streak    = currentStreak(sessions);
-  const totalMins = Math.round(sessions.reduce((s, x) => s + x.sessionLength, 0));
+  const totalMins = Math.round(sessions.reduce((s, x) => s + (x.sessionLength ?? 0), 0));
   const milestone = getNextMilestone(totalMins);
   const formatMins = (mins: number) => formatMinutes(mins, t('charts.h'), t('charts.m'));
 
   // Colors
-  const streakColor    = streak >= 7 ? '#FF9A5C' : streak >= 3 ? '#FFD97D' : '#4A9EFF';
-  const milestoneColor = '#4AE8A0';
+  const milestoneColor = ts.accent;
 
   return (
     <div style={{ margin: '0 auto', maxWidth: 900, width: '100%', padding: '0 16px' }}>
 
-      {/* "No session today" nudge */}
-      {!hasToday && sessions.length > 0 && (
-        <Link to="/breathing" style={{ textDecoration: 'none', display: 'block', marginBottom: 10 }}>
-          <div style={{
-            display: 'flex', alignItems: 'center', gap: 10,
-            padding: '10px 16px', borderRadius: 12,
-            background: `linear-gradient(135deg, ${ts.accent}14, ${ts.accent}08)`,
-            border: `1px solid ${ts.accent}33`,
-            cursor: 'pointer',
-          }}>
-            <span style={{
-              width: 7, height: 7, borderRadius: '50%',
-              background: ts.accent,
-              boxShadow: `0 0 8px ${ts.accent}`,
-              animation: 'ping 1.5s ease-in-out infinite',
-              flexShrink: 0,
-            }} />
-            <span style={{ fontSize: 13, color: ts.accentLight }}>
-              {streak > 0
-                ? `🔥 ${t('progressStrip.keepAlive', { count: streak })}`
-                : t('progressStrip.startStreak')}
-            </span>
-            <span style={{ marginLeft: 'auto', fontSize: 12, color: ts.accent, fontWeight: 600, whiteSpace: 'nowrap' }}>
-              {t('progressStrip.breatheNow')} →
-            </span>
-          </div>
-          <style>{`@keyframes ping{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.5)}}`}</style>
-        </Link>
-      )}
-
-      {/* 3-card grid */}
+      {/* Totals and the next milestone */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-
-        {/* ── Card 1: Streak ── */}
-        <div style={{
-          padding: '16px 18px',
-          borderRadius: 18,
-          background: ts.cardBg,
-          border: `1px solid ${streakColor}30`,
-          boxShadow: `0 0 24px ${streakColor}14`,
-          display: 'flex', alignItems: 'center', gap: 14,
-          backdropFilter: 'blur(12px)',
-        }}>
-          <StreakRing streak={streak} />
-          <div>
-            <div style={{ fontSize: 11, color: ts.textMuted, marginBottom: 3, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
-              {t('progressStrip.dayStreak')}
-            </div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: ts.textPrimary, lineHeight: 1.2 }}>
-              {t(`progressStrip.${streak === 0 ? 'cheerStart' : streak === 1 ? 'cheerFirst' : streak >= 7 ? 'cheerWeek' : 'cheerKeep'}`)}
-            </div>
-            <div style={{ fontSize: 11, color: ts.textMuted, marginTop: 2 }}>
-              {streak === 0 ? t('progressStrip.noSessionToday') : t('progressStrip.daysInRow', { count: streak })}
-            </div>
-          </div>
-        </div>
 
         {/* ── Card 2: Total time ── */}
         <div style={{
