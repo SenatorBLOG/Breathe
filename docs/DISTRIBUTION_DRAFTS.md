@@ -18,28 +18,30 @@ installable as a PWA, 34 guides / 12 breathing techniques, 3 languages
 
 ---
 
-## 1. r/SideProject  (build-story / portfolio angle — safest, welcomes self-promo)
+## 1. r/SideProject  (build story, welcomes self-promo: post this one first)
 
 **Title:**
-I built a free guided-breathing web app (no sign-up, works offline) — would love feedback
+I built a free breathing app that runs in the browser, no sign-up. What would you change?
 
 **Body:**
-Hi all — I'm a CS student and this is my portfolio project: **Breathe**
-(https://breatheonline.app), a guided-breathing / meditation web app.
+I'm a CS student and this is my portfolio project: https://breatheonline.app
 
-What it does:
-- A visual orb paces your breath for techniques like Box Breathing, 4-7-8, Wim
-  Hof, coherent breathing, and ~12 others.
-- 34 written guides for specific situations (anxiety, sleep, focus, running…).
-- Free, no account needed, no download — it's a PWA, so you can install it to
-  your home screen and it works offline.
-- Available in English, Russian and Spanish.
+You pick a technique (box breathing, 4-7-8, coherent and others, 12 in total) and
+a circle on the screen grows and shrinks to set the pace, so you don't have to count.
 
-Stack, for the curious: React + Vite + TypeScript on the front end, an
-Express/MongoDB API, and a small Python service for the AI pieces.
+- Free, no account needed, nothing to download
+- You can add it to your home screen
+- 34 short guides for things like sleep, anxiety and focus
+- English, Russian and Spanish
 
-I'd really value feedback on the breathing animation and whether the guides are
-actually useful — happy to answer anything about how it's built.
+It's React, Vite and TypeScript, with an Express and MongoDB API and a small
+Python service that suggests a technique from your past sessions.
+
+Two things I'd like to know:
+1. Is it clear what to do in the first 10 seconds?
+2. Is the circle easy to follow, or is something off about the timing?
+
+Harsh feedback is fine.
 
 ---
 
@@ -104,7 +106,7 @@ Tech: React 18 + Vite + TypeScript, Express/MongoDB API, a small Python service
 for the AI pieces. It's a full PWA — Workbox service worker, installable,
 works offline. SEO was the fun part: the SPA routes are prerendered to static
 HTML shells at build time so crawlers get real per-page metadata. i18n in
-EN/RU/ES on the same URLs.
+EN/RU/ES, with separate /ru and /es addresses.
 
 Happy to go into the prerender setup or the breathing-animation timing if
 anyone's interested — and feedback very welcome.
@@ -124,40 +126,39 @@ people who build PWAs — especially on install UX and the offline experience.
 
 ---
 
-## 7. r/getdisciplined  or  r/productivity  (habit / focus angle — DEEP-LINK a guide, not the home page)
+## 7. r/getdisciplined  or  r/productivity  (deep-link a guide, not the home page)
 
-> Value-first. Tell the story, link the *specific* guide, not the landing page.
-> These subs tolerate a relevant link inside a genuine post; read the rules.
+> Read the rules first: both often remove links to your own site.
 
 **Title:**
-A 1-minute box-breathing reset before deep work killed my "six tabs open in my head" problem
+Does anyone here do a short breathing exercise before starting work?
 
 **Body:**
-I kept sitting down to focus with my mind still scattered. What finally worked
-was one minute of box breathing (4 seconds in, hold 4, out 4, hold 4) *before*
-starting — it drops the over-arousal to the point where sustained attention is
-actually possible. I wrote up how/why here: https://breatheonline.app/breathing/box-breathing
-(free, no sign-up — there's a visual orb that paces it so you don't count).
-Curious whether others use a pre-work ritual like this.
+I'm building a free breathing site and wrote a guide on box breathing: 4 seconds
+in, hold 4, out 4, hold 4, for about a minute. The idea is to give yourself a
+clear line between scrolling and working.
+
+I'm curious if anyone here uses something like this as a start ritual, and
+whether it lasted longer than a week. What do you do instead?
+
+The guide, if useful (my own site, free, no sign-up):
+https://breatheonline.app/breathing/box-breathing
 
 ---
 
-## 8. r/meditation  (huge reach, STRICT self-promo — value-first, link only if natural)
+## 8. r/meditation  (huge reach, strict on self-promo)
 
-> ⚠️ Mods remove obvious tool-drops. Post a genuine practice reflection; mention
-> the tool once, plainly, at the end — or skip the link and only share it when
-> someone in the comments asks "what do you use?". Do NOT lead with the link.
+> No link in the post. Share it only if someone asks. Do not invent personal results.
 
 **Title:**
-Stopped counting my breaths, started following a visual pacer — consistency finally clicked
+Do you count your breaths, or follow something visual?
 
 **Body:**
-I always lost count or got distracted mid-session. Switching to a visual pacer
-(a circle that expands on the inhale and shrinks on the exhale) removed the
-mental effort of counting, and I've kept a daily habit for weeks now for the
-first time. If it helps anyone, the one I built is free and needs no sign-up:
-https://breatheonline.app — but honestly any visual pacer works. What's kept
-*your* practice consistent?
+I'm a student building a breathing tool, and I keep hearing two opposite things:
+some people say counting is the practice itself, others say it distracts them and
+they prefer to follow a shape or a sound.
+
+Which one works for you, and did it change as you practiced longer?
 
 ---
 
@@ -197,6 +198,7 @@ real `dofollow` backlink (marked). Do a handful a day; use the same short blurb.
 
 Keep it human — reply to every comment the first few hours, never ask for upvotes.
 
+- **Before day 1:** a new account needs a few days of normal comments first, or filters remove its posts
 - **Day 1 (Sat):** r/webdev Showoff Saturday  *(safest first post)*
 - **Day 2:** 3–4 directories (BetaList, Peerlist, Uneed, SaaSHub)
 - **Day 3:** r/SideProject

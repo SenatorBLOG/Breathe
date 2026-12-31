@@ -39,6 +39,12 @@ nowhere, or a translation is missing.
 The page then lives at `/ru/…` and `/es/…`; links, the language switch, hreflang
 and the sitemap follow.
 
+### Telling Bing and Yandex about changes
+
+After a deploy that changed pages: `cd frontend && npm run indexnow`. It sends
+every address from the live sitemap to IndexNow (Bing, Yandex, Seznam, Naver).
+Google does not take part.
+
 ## What YOU must do (one-time, ~30 min) — this is what actually gets traffic
 
 The technical foundation is done, but a brand-new domain with zero backlinks
