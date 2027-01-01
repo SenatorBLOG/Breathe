@@ -46,7 +46,7 @@
 
 ## Sleep
 
-- [Breathwork for Deep Sleep](https://breatheonline.app/sleep/breathwork-for-deep-sleep): Activate rest-and-digest to fall asleep faster.
+- [Breathwork for Deep Sleep](https://breatheonline.app/sleep/breathwork-for-deep-sleep): three calm techniques and a short bedtime routine.
 - [Why Sleep Is So Important](https://breatheonline.app/sleep/why-sleep-is-important): Seven science-backed reasons sleep runs everything else.
 - [What Is Sleep Apnea?](https://breatheonline.app/sleep/what-is-sleep-apnea): Types, warning signs, and where breathing fits in.
 
@@ -63,9 +63,9 @@
 ## In Russian and Spanish
 
 - [Breathe на русском](https://breatheonline.app/ru): дыхательные упражнения и медитация онлайн.
-- [Дыхание по квадрату](https://breatheonline.app/ru/breathing/box-breathing), [дыхание 4-7-8](https://breatheonline.app/ru/breathing/4-7-8), [дыхание при тревоге](https://breatheonline.app/ru/breathing/anxiety), [медитация онлайн](https://breatheonline.app/ru/meditation)
+- [Дыхание по квадрату](https://breatheonline.app/ru/breathing/box-breathing), [дыхание 4-7-8](https://breatheonline.app/ru/breathing/4-7-8), [дыхание при тревоге](https://breatheonline.app/ru/breathing/anxiety), [дыхание животом](https://breatheonline.app/ru/breathing/belly-breathing), [дыхание для концентрации](https://breatheonline.app/ru/breathing/focus), [дыхательные упражнения для сна](https://breatheonline.app/ru/sleep/breathwork-for-deep-sleep), [медитация онлайн](https://breatheonline.app/ru/meditation)
 - [Breathe en español](https://breatheonline.app/es): ejercicios de respiración y meditación online.
-- [Respiración cuadrada](https://breatheonline.app/es/breathing/box-breathing), [respiración 4-7-8](https://breatheonline.app/es/breathing/4-7-8), [respiración para la ansiedad](https://breatheonline.app/es/breathing/anxiety), [meditación online](https://breatheonline.app/es/meditation)
+- [Respiración cuadrada](https://breatheonline.app/es/breathing/box-breathing), [respiración 4-7-8](https://breatheonline.app/es/breathing/4-7-8), [respiración para la ansiedad](https://breatheonline.app/es/breathing/anxiety), [respiración diafragmática](https://breatheonline.app/es/breathing/belly-breathing), [respiración para concentrarse](https://breatheonline.app/es/breathing/focus), [ejercicios de respiración para dormir](https://breatheonline.app/es/sleep/breathwork-for-deep-sleep), [meditación online](https://breatheonline.app/es/meditation)
 
 ## Social
 

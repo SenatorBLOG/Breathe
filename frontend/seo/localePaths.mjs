@@ -11,6 +11,9 @@ export const LOCALIZED_PATHS = [
   '/breathing/box-breathing',
   '/breathing/4-7-8',
   '/breathing/anxiety',
+  '/breathing/belly-breathing',
+  '/breathing/focus',
+  '/sleep/breathwork-for-deep-sleep',
 ];
 
 const clean = (path) => (path.length > 1 ? path.replace(/\/+$/, '') : path) || '/';

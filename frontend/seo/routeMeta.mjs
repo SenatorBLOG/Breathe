@@ -711,9 +711,9 @@ const ENGLISH = {
   },
   '/sleep/breathwork-for-deep-sleep': {
     title: 'Breathwork for Deep Sleep — Activate Your Parasympathetic System',
-    description: "Use 4-7-8, box breathing and belly breathing to activate your nervous system's rest mode. Fall asleep faster and sleep deeper — free guided sessions.",
+    description: 'Three breathing techniques for bedtime: belly breathing, 4-7-8 and box breathing, plus a five-minute routine you can do in bed. Free guided sessions.',
     h1: 'Breathwork for deep sleep',
-    intro: 'The right breathing pattern is a switch for sleep. Slow, extended exhales activate your parasympathetic "rest and digest" system, lowering heart rate and blood pressure so you fall asleep faster and wake less during the night.',
+    intro: 'Slow breathing with long exhales helps many people relax before sleep. Three techniques and a five-minute routine you can do in bed.',
     links: [['Try it before bed', '/breathing'], ['4-7-8 sleep technique', '/breathing/4-7-8'], ['Why sleep matters', '/sleep/why-sleep-is-important']],
     jsonLd: [
       breadcrumbs(crumb('Home', '/'), crumb('Sleep', '/sleep/breathwork-for-deep-sleep')),

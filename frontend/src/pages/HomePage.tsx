@@ -109,9 +109,10 @@ function ContentCard({
   icon: React.ReactNode; title: string; desc: string; tag?: string; href?: string;
 }) {
   const ts = useThemeStyles();
+  const localePath = useLocalePath();
   return (
     <Link
-      to={href}
+      to={localePath(href)}
       className="group flex flex-col gap-3 rounded-2xl p-5 transition-all duration-300 hover:shadow-[0_0_30px_rgba(74,158,255,0.08)]"
       style={{
         backgroundColor: ts.cardBg,
@@ -459,7 +460,7 @@ export default function HomePage() {
                     { icon: '🌊', label: t('home.sleepLinks.breathwork'), sub: t('home.sleepLinks.breathworkSub'), href: '/sleep/breathwork-for-deep-sleep' },
                     { icon: '⚡', label: t('home.sleepLinks.slow'),       sub: t('home.sleepLinks.slowSub'),       href: '/science/slow-breathing'         },
                   ].map(({ icon, label, sub, href }) => (
-                    <Link key={href} to={href}
+                    <Link key={href} to={localePath(href)}
                       className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all hover:opacity-90 group"
                       style={{ background: 'transparent' }}
                       onMouseEnter={e => (e.currentTarget.style.background = `${ts.border}60`)}

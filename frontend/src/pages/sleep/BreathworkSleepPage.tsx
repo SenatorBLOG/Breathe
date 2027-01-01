@@ -8,7 +8,7 @@ import { useThemeStyles } from '../../hooks/useThemeStyles';
 const FAQS = [
   {
     q: 'How many breaths per minute should I take to sleep?',
-    a: 'Aim for 5–6 breaths per minute (about 5 seconds in, 5 seconds out). This is the resonance frequency of the heart — the rate where heart rate variability is maximized and the nervous system is most calm.',
+    a: 'About 5–6 is a common slow pace: roughly 5 seconds in and 5 seconds out. If that feels like an effort, breathe a little faster. Comfort matters more than the number.',
   },
   {
     q: 'Should I breathe through my nose or mouth for sleep?',
@@ -20,7 +20,7 @@ const FAQS = [
   },
   {
     q: 'Does breathwork work for insomnia?',
-    a: 'For stress-related insomnia, yes — often within the same night. For chronic insomnia disorder, breathwork is a useful complement to CBT-I (Cognitive Behavioral Therapy for Insomnia), not a replacement for clinical treatment.',
+    a: 'If stress keeps you awake, it may help you relax. For chronic insomnia it is usually not enough on its own: the usual first treatment is CBT-I (cognitive behavioral therapy for insomnia), so talk to a doctor if you have slept badly several nights a week for three months or more.',
   },
 ];
 
@@ -33,7 +33,7 @@ export default function BreathworkSleepPage() {
     <div className="relative flex flex-col min-h-screen font-montserrat">
       <PageSEO
         title={'Breathwork for Deep Sleep — Activate Your Parasympathetic System'}
-        description={"Use 4-7-8, box breathing and belly breathing to activate your nervous system's rest mode. Fall asleep faster and sleep deeper — free guided sessions."}
+        description="Three breathing techniques for bedtime: belly breathing, 4-7-8 and box breathing, plus a five-minute routine you can do in bed. Free guided sessions."
         canonical="/sleep/breathwork-for-deep-sleep"
       />
       <ThemeBackground />
@@ -42,7 +42,7 @@ export default function BreathworkSleepPage() {
         '@context': 'https://schema.org',
         '@type': 'Article',
         headline: 'Breathwork for Deep Sleep',
-        description: 'How breathing exercises activate the parasympathetic nervous system for deeper, faster sleep.',
+        description: 'How slow breathing can help you relax before sleep, with three techniques and a short bedtime routine.',
         url: 'https://breatheonline.app/sleep/breathwork-for-deep-sleep',
         author: { '@type': 'Organization', name: 'Breathe' },
         mainEntity: [{
@@ -50,7 +50,7 @@ export default function BreathworkSleepPage() {
           name: 'What breathing technique helps you fall asleep?',
           acceptedAnswer: {
             '@type': 'Answer',
-            text: 'The 4-7-8 technique (inhale 4s, hold 7s, exhale 8s) is the most effective for sleep. The extended exhale activates the vagus nerve and parasympathetic nervous system, lowering heart rate and cortisol within minutes.',
+            text: 'Slow breathing with a long exhale helps many people relax before sleep. Belly breathing (inhale 4s, exhale 6s) is the gentlest start; 4-7-8 (inhale 4s, hold 7s, exhale 8s) is a popular alternative. No technique is proven to work best for everyone.',
           },
         }],
       }) }} />
@@ -72,17 +72,17 @@ export default function BreathworkSleepPage() {
             </h1>
             <p className="t-body leading-relaxed max-w-xl" style={{ color: ts.textMuted }}>
               Your nervous system has two modes: fight-or-flight (sympathetic) and
-              rest-and-digest (parasympathetic). Breathing is the only way to switch
-              between them consciously.
+              rest-and-digest (parasympathetic). Slow breathing is one of the simplest ways
+              to nudge yourself towards the second one.
             </p>
           </div>
 
           {/* Stat strip */}
           <div className="grid grid-cols-3 gap-3">
             {[
-              { icon: '⏱', value: '4 min',   label: 'to shift your nervous system into rest mode' },
-              { icon: '💤', value: '37%',     label: 'improvement in sleep onset with nightly breathwork' },
-              { icon: '❤️', value: '10–20%', label: 'drop in heart rate after 3 cycles of slow breathing' },
+              { icon: '⏱', value: '5 min', label: 'for the whole bedtime routine below' },
+              { icon: '🌙', value: '3–4', label: 'rounds of 4-7-8 are enough to start' },
+              { icon: '🌊', value: '5–6', label: 'breaths a minute is a good slow pace' },
             ].map(({ icon, value, label }) => (
               <div key={label} className="flex flex-col gap-1 p-4 rounded-2xl text-center"
                 style={{ backgroundColor: ts.cardBg, border: `1px solid ${ts.border}` }}>
@@ -98,18 +98,17 @@ export default function BreathworkSleepPage() {
           {/* Section 1 — Why breathing controls sleep */}
           <div className="flex flex-col gap-4">
             <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
-              Why breathing controls sleep
+              Why breathing helps you fall asleep
             </h2>
             <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
-              Breathing is the only autonomic function you can consciously control. A slow exhale
-              stimulates the vagus nerve, which releases acetylcholine — your body's natural
-              "slow down" signal. Heart rate drops, cortisol falls, and your body enters the
-              state required for sleep onset.
+              Breathing runs on its own, but you can also steer it. Your heart beats a little
+              slower on each exhale, so longer exhales help the body settle, and a settled body
+              falls asleep more easily. It is not a sleeping pill: it sets the scene, and sleep
+              comes by itself.
             </p>
             <p className="t-body leading-relaxed" style={{ color: ts.textMuted }}>
-              Most people go to bed in sympathetic dominance — high cortisol, racing thoughts,
-              fast shallow breathing — and wonder why they can't sleep. The problem isn't the
-              bed. It's the nervous system state.
+              Many of us go to bed still wound up: racing thoughts, tense muscles, fast shallow
+              breathing. A few slow minutes put some distance between the day and the night.
             </p>
 
             {/* Two-state diagram */}
@@ -117,21 +116,21 @@ export default function BreathworkSleepPage() {
               <div className="flex flex-col gap-2 p-4 rounded-2xl"
                 style={{ background: 'rgba(248,113,113,0.06)', border: '1px solid rgba(248,113,113,0.2)' }}>
                 <p className="t-caption font-semibold" style={{ color: '#F87171' }}>😤 Sympathetic</p>
-                {['Fast breathing', 'High cortisol', 'Racing heart', "Can't sleep"].map(s => (
+                {['Fast breathing', 'Tense muscles', 'Racing heart', 'Hard to fall asleep'].map(s => (
                   <p key={s} className="t-caption" style={{ color: ts.textMuted }}>{s}</p>
                 ))}
               </div>
               <div className="flex flex-col gap-2 p-4 rounded-2xl"
                 style={{ background: 'rgba(74,232,160,0.06)', border: '1px solid rgba(74,232,160,0.2)' }}>
                 <p className="t-caption font-semibold" style={{ color: '#4AE8A0' }}>😴 Parasympathetic</p>
-                {['Slow breathing', 'Low cortisol', 'Slow heart rate', 'Sleep onset'].map(s => (
+                {['Slow breathing', 'Relaxed muscles', 'Slower heart rate', 'Easier to fall asleep'].map(s => (
                   <p key={s} className="t-caption" style={{ color: ts.textMuted }}>{s}</p>
                 ))}
               </div>
             </div>
             <div className="flex justify-center">
               <span className="t-caption" style={{ color: ts.textMuted }}>
-                ← breathwork switches you from left to right →
+                slow breathing helps you move from left to right →
               </span>
             </div>
           </div>
@@ -141,7 +140,7 @@ export default function BreathworkSleepPage() {
           {/* Section 2 — 3 techniques */}
           <div className="flex flex-col gap-5">
             <h2 className="t-heading font-medium" style={{ color: ts.textPrimary }}>
-              The 3 best techniques for sleep
+              Three techniques for sleep
             </h2>
 
             {/* 4-7-8 */}
@@ -152,7 +151,7 @@ export default function BreathworkSleepPage() {
                 <p className="t-body font-semibold" style={{ color: ts.textPrimary }}>4-7-8 Breathing</p>
                 <span className="t-label px-2 py-0.5 rounded-full ml-auto"
                   style={{ background: ts.accent + '22', color: ts.accent, border: `1px solid ${ts.accent}44` }}>
-                  ⭐ Most effective for sleep
+                  Long exhale
                 </span>
               </div>
               <div className="grid grid-cols-3 gap-2 text-center">
@@ -166,12 +165,12 @@ export default function BreathworkSleepPage() {
                 ))}
               </div>
               <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>
-                The 7-second hold slightly increases CO₂, triggering a powerful parasympathetic
-                response. The 8-second exhale maximally stimulates the vagus nerve. Most people
-                feel physically heavy and warm in the limbs by cycle 3 — this is the pre-sleep state.
+                The exhale lasts twice as long as the inhale, which many people find calming. If the
+                7-second hold feels like too much, count faster and keep the proportions, or skip
+                the hold.
               </p>
               <p className="t-caption" style={{ color: ts.textMuted }}>
-                <strong style={{ color: ts.textPrimary }}>When:</strong> In bed, lights off. 4 cycles minimum.
+                <strong style={{ color: ts.textPrimary }}>When:</strong> In bed, lights off. Three or four rounds are enough.
               </p>
               <Link to="/breathing/4-7-8"
                 className="self-start px-5 py-2 rounded-xl text-white t-caption font-medium transition-all hover:opacity-90"
@@ -188,7 +187,7 @@ export default function BreathworkSleepPage() {
                 <p className="t-body font-semibold" style={{ color: ts.textPrimary }}>Box Breathing</p>
                 <span className="t-label px-2 py-0.5 rounded-full ml-auto"
                   style={{ background: ts.border, color: ts.textMuted }}>
-                  For anxiety-driven insomnia
+                  For a busy mind
                 </span>
               </div>
               <div className="grid grid-cols-4 gap-2 text-center">
@@ -201,9 +200,9 @@ export default function BreathworkSleepPage() {
                 ))}
               </div>
               <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>
-                The equal ratio neutralizes an overactive stress response. The holds train CO₂
-                tolerance, reducing the "I can't breathe" panic that many anxious sleepers feel.
-                Better for people who feel "wired but tired."
+                Even counting gives a busy mind one simple job. It calms without making you drowsy,
+                so it works better before bed than in it. If holding your breath makes you anxious,
+                choose belly breathing instead.
               </p>
               <p className="t-caption" style={{ color: ts.textMuted }}>
                 <strong style={{ color: ts.textPrimary }}>When:</strong> 10–15 minutes before bed, sitting up.
@@ -231,9 +230,8 @@ export default function BreathworkSleepPage() {
                 Exhale fully, belly falls. Aim for 5–6 breaths per minute.
               </p>
               <p className="t-caption leading-relaxed" style={{ color: ts.textMuted }}>
-                Diaphragmatic breathing maximally stimulates stretch receptors in the lower lungs,
-                connected directly to the vagus nerve via pulmonary branches. This grounds the body
-                and establishes the slow rhythm the other techniques build on.
+                There is no hold after the inhale, so it is the gentlest of the three and the
+                easiest place to start.
               </p>
               <p className="t-caption" style={{ color: ts.textMuted }}>
                 <strong style={{ color: ts.textPrimary }}>When:</strong> 5 minutes in bed, before trying the techniques above.
@@ -264,19 +262,19 @@ export default function BreathworkSleepPage() {
                 step: '2',
                 title: 'Belly breathing warm-up',
                 time: '2 min',
-                desc: '6 slow belly breaths. Feel your body get heavier with each exhale.',
+                desc: 'About ten slow belly breaths. Feel your body get heavier with each exhale.',
               },
               {
                 step: '3',
                 title: '4-7-8 cycles',
-                time: '4 min',
+                time: '1–2 min',
                 desc: "4 complete cycles. Don't count in your head — let the Breathe app pace you.",
               },
               {
                 step: '4',
                 title: 'Let go',
                 time: '',
-                desc: "After the last exhale, just breathe naturally. Don't try to sleep — your nervous system will take over.",
+                desc: "After the last exhale, just breathe naturally. Don't try to sleep. Resting is enough, and sleep comes by itself.",
               },
             ].map(({ step, title, time, desc }) => (
               <div key={step} className="flex gap-4 p-4 rounded-2xl"

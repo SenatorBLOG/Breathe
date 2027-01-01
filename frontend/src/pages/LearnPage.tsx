@@ -89,7 +89,7 @@ const SECTIONS: { heading: string; blurb: string; items: Guide[] }[] = [
     heading: 'Sleep',
     blurb: 'Breathing is one of the strongest levers on how you sleep.',
     items: [
-      { icon: '😴', title: 'Breathwork for Deep Sleep', desc: 'Activate rest-and-digest so you fall asleep faster and wake less.', href: '/sleep/breathwork-for-deep-sleep' },
+      { icon: '😴', title: 'Breathwork for Deep Sleep', desc: 'Three calm techniques and a short bedtime routine.', href: '/sleep/breathwork-for-deep-sleep' },
       { icon: '💤', title: 'Why Sleep Is So Important', desc: 'Seven science-backed reasons sleep runs everything else.', href: '/sleep/why-sleep-is-important' },
       { icon: '😮‍💨', title: 'What Is Sleep Apnea?', desc: 'Types, warning signs, and where breathing training fits in.', href: '/sleep/what-is-sleep-apnea' },
       { icon: '📖', title: 'AI Sleep Stories', desc: 'A personalized bedtime story, narrated, to drift off to.', href: '/sleep/story' },
