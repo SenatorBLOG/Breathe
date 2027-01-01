@@ -18,6 +18,7 @@ import PageSEO from '../components/PageSEO';
 import { APP_STATS } from '../config/appStats';
 import BetaBanner from '../components/BetaBanner';
 import NewsStrip from '../components/NewsStrip';
+import InstagramFeed from '../components/InstagramFeed';
 import { useLocalePath } from '../hooks/useLocalePath';
 import { localizePath, splitLang } from '../../seo/localePaths.mjs';
 import TodayPanel from '../components/progress/TodayPanel';
@@ -345,6 +346,8 @@ export default function HomePage() {
             <HomeInteractive />
           </div>
         </RevealSection>
+
+        <InstagramFeed />
 
         {/* AD SLOT */}
         <div className="px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full pb-8">

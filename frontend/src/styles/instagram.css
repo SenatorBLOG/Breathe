@@ -1,0 +1,82 @@
+/* Instagram feed on the home page. One 8 s breath is the clock of the whole
+   block: pausing the animation pauses the feed. */
+.igf {
+  --igf-h: min(560px, 96vw, 58svh);
+  --igf-breath: 8s;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-block: 56px;
+  overflow: hidden;
+  overflow: clip; /* hidden still scrolls sideways when a card takes focus */
+}
+@media (max-height: 560px) { .igf { --igf-h: min(400px, 96vw); } }
+.igf-head { text-align: center; padding-inline: 16px; display: grid; gap: 8px; justify-items: center; }
+.igf-head h2 { font-size: clamp(1.6rem, 4.4vw, 2.5rem); font-weight: 300; line-height: 1.15; letter-spacing: -0.015em; max-width: 32ch; text-wrap: balance; }
+.igf-head p { max-width: 46ch; line-height: 1.55; }
+
+.igf-stage { position: relative; height: calc(var(--igf-h) + 24px); perspective: 1400px; touch-action: pan-y; outline: none; }
+.igf-glow {
+  position: absolute; left: 50%; top: 50%; width: calc(var(--igf-h) * 1.5); aspect-ratio: 1; margin: calc(var(--igf-h) * -0.75);
+  border-radius: 50%; opacity: 0.34; pointer-events: none;
+  background: radial-gradient(closest-side, var(--igf-accent), transparent 72%);
+  animation: igf-breathe var(--igf-breath) ease-in-out infinite;
+}
+.igf-card {
+  position: absolute; left: 50%; top: 50%; height: var(--igf-h); overflow: hidden; border-radius: 22px; background: #020a1c;
+  transform: translate(-50%, -50%) translateX(calc(var(--igf-h) * var(--x))) rotateY(var(--tilt)) scale(var(--s));
+  transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.24, 1), opacity 0.6s ease, filter 0.6s ease;
+  box-shadow: 0 0 0 1px rgba(140, 180, 255, 0.22), 0 24px 60px -24px rgba(0, 8, 32, 0.7);
+}
+.igf-card[data-open='false'] { filter: brightness(0.6) saturate(0.8); }
+.igf-card[data-open='false']:hover { filter: brightness(0.8); }
+.igf-card video, .igf-card img { width: 100%; height: 100%; object-fit: cover; display: block; user-select: none; -webkit-user-drag: none; }
+.igf-track { display: flex; height: 100%; transition: transform 0.7s cubic-bezier(0.22, 0.8, 0.24, 1); }
+.igf-track > * { flex: 0 0 100%; }
+.igf-bring { position: absolute; inset: 0; cursor: pointer; }
+.igf-marks { position: absolute; inset: 12px 14px auto; display: flex; gap: 4px; pointer-events: none; }
+.igf-marks i { flex: 1; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.28); transition: background 0.4s; }
+.igf-marks i[data-on='true'] { background: #fff; }
+.igf-round {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s;
+}
+.igf-round:active { transform: scale(0.94); }
+.igf-card .igf-round { position: absolute; background: rgba(2, 10, 28, 0.62); color: #fff; }
+.igf-card .igf-round:hover { background: rgba(2, 10, 28, 0.85); }
+.igf-sound { right: 12px; bottom: 12px; }
+.igf-flip-prev { left: 10px; top: calc(50% - 22px); }
+.igf-flip-next { right: 10px; top: calc(50% - 22px); }
+.igf-play { position: absolute; inset: 0; cursor: pointer; display: grid; place-items: center; color: #fff; }
+.igf-play span { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: rgba(2, 10, 28, 0.62); }
+
+.igf-controls { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3vw, 22px); }
+.igf-orb { position: relative; width: 84px; height: 84px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; }
+.igf-orb img { width: 60px; height: 60px; border-radius: 50%; animation: igf-orb var(--igf-breath) ease-in-out infinite; }
+.igf-orb svg.igf-ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+.igf-ring circle { fill: none; stroke-width: 2.5; }
+.igf-ring circle + circle { stroke-dasharray: 100; stroke-linecap: round; animation: igf-ring var(--igf-breath) linear infinite; }
+.igf-orb-icon { position: absolute; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(2, 10, 28, 0.72); color: #fff; opacity: 0; transition: opacity 0.2s; }
+.igf-orb:hover .igf-orb-icon, .igf-orb:focus-visible .igf-orb-icon, .igf[data-running='false'] .igf-orb-icon { opacity: 1; }
+.igf-phase { display: grid; justify-items: center; min-height: 1.5em; margin-top: -14px; }
+.igf-phase span { grid-area: 1 / 1; opacity: 0; animation: igf-in var(--igf-breath) linear infinite; }
+.igf-phase span + span { animation-name: igf-out; }
+.igf[data-running='false'] .igf-phase span { visibility: hidden; }
+
+.igf-info { text-align: center; padding-inline: 16px; display: grid; gap: 14px; justify-items: center; }
+.igf-info h3 { font-size: 1.15rem; font-weight: 500; line-height: 1.4; max-width: 34ch; text-wrap: balance; min-height: 2.8em; display: grid; align-content: center; }
+.igf-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.igf-actions a { padding: 12px 22px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; gap: 8px; }
+.igf-made a { text-decoration: underline; text-underline-offset: 3px; }
+.igf :is(button, a, .igf-stage):focus-visible { outline: 2px solid var(--igf-accent); outline-offset: 3px; }
+
+.igf[data-running='false'] :is(.igf-glow, .igf-orb img, .igf-ring circle, .igf-phase span) { animation-play-state: paused; }
+
+.igf[data-reel='true'] :is(.igf-glow, .igf-orb img, .igf-ring circle + circle) { animation: none; }
+.igf[data-reel='true'] .igf-ring circle + circle { stroke-dashoffset: 100; transition: stroke-dashoffset 0.3s linear; }
+
+@keyframes igf-breathe { 0%, 100% { transform: scale(0.72); } 50% { transform: scale(1.08); } }
+@keyframes igf-orb     { 0%, 100% { transform: scale(0.78); } 50% { transform: scale(1.08); } }
+@keyframes igf-ring    { 0% { stroke-dashoffset: 100; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+@keyframes igf-in      { 0%, 46% { opacity: 1; } 50%, 96% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes igf-out     { 0%, 46% { opacity: 0; } 50%, 96% { opacity: 1; } 100% { opacity: 0; } }

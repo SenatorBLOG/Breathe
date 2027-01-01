@@ -1986,7 +1986,42 @@
   "instagram": {
     "title": "Breathe en Instagram",
     "desc": "Ejercicios de respiración cortos que puedes seguir en el propio feed.",
-    "open": "Abrir Instagram"
+    "open": "Abrir Instagram",
+    "feedTitle": "Un feed al ritmo de tu respiración",
+    "feedDesc": "Nuestras publicaciones y reels de Instagram. Inhala, exhala y llega la siguiente imagen.",
+    "inhale": "Inhala",
+    "followReel": "Respira con el reel",
+    "exhale": "Exhala",
+    "tryIt": "Probar este ejercicio",
+    "viewPost": "Ver en Instagram",
+    "play": "Reproducir el feed",
+    "pause": "Pausar el feed",
+    "soundOn": "Activar el sonido",
+    "soundOff": "Silenciar",
+    "prevPost": "Publicación anterior",
+    "nextPost": "Publicación siguiente",
+    "prevSlide": "Imagen anterior",
+    "nextSlide": "Imagen siguiente",
+    "showPost": "Mostrar publicación: {{title}}",
+    "slideOf": "{{title}}, imagen {{n}} de {{count}}",
+    "madeBy": "Hecho desde cero en React, sin widgets de Instagram.",
+    "seeCode": "Ver el código",
+    "kind": {
+      "reel": "Reel",
+      "carousel": "Carrusel",
+      "photo": "Foto"
+    },
+    "posts": {
+      "sigh": "El suspiro fisiológico: dos inhalaciones y una exhalación larga",
+      "progress": "¿Y si tu práctica de respiración tuviera memoria?",
+      "box": "Respiración cuadrada: un minuto para un día difícil",
+      "tour": "Conoce la app Breathe en siete pantallas"
+    },
+    "actions": {
+      "sigh": "Ver cómo se hace",
+      "progress": "Abrir mi progreso",
+      "tour": "Empezar una sesión"
+    }
   },
   "guide": {
     "closingTitle": "Pruébalo ahora mismo",

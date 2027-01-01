@@ -112,6 +112,7 @@ const communityRouter    = require('./routes/community');
 const newsRouter         = require('./routes/news');
 const billingRouter     = require('./routes/billing');
 const testersRouter      = require('./routes/testers');
+const instagramRouter    = require('./routes/instagram');
 
 app.use('/api/auth',         authRouter);
 app.use('/api/sessions',     sessionsRouter);
@@ -132,6 +133,7 @@ app.use('/api/achievements', achievementsRouter);
 app.use('/api/news',         newsRouter);
 app.use('/api/billing',      billingRouter);
 app.use('/api/testers',      testersRouter);
+app.use('/api/instagram',    instagramRouter);
 
 app.get('/api/ping', (req, res) => res.json({ ok: true }));
 

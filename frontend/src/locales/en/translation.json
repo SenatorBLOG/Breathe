@@ -1968,7 +1968,42 @@
   "instagram": {
     "title": "Breathe on Instagram",
     "desc": "Short breathing exercises you can follow right in the feed.",
-    "open": "Open Instagram"
+    "open": "Open Instagram",
+    "feedTitle": "A feed at the pace of your breath",
+    "feedDesc": "Our posts and reels from Instagram. Breathe in, breathe out, and the next slide comes.",
+    "inhale": "Breathe in",
+    "followReel": "Breathe along with the reel",
+    "exhale": "Breathe out",
+    "tryIt": "Try this exercise",
+    "viewPost": "View on Instagram",
+    "play": "Play the feed",
+    "pause": "Pause the feed",
+    "soundOn": "Turn sound on",
+    "soundOff": "Turn sound off",
+    "prevPost": "Previous post",
+    "nextPost": "Next post",
+    "prevSlide": "Previous slide",
+    "nextSlide": "Next slide",
+    "showPost": "Show post: {{title}}",
+    "slideOf": "{{title}}, slide {{n}} of {{count}}",
+    "madeBy": "Built from scratch in React, without Instagram widgets.",
+    "seeCode": "See the code",
+    "kind": {
+      "reel": "Reel",
+      "carousel": "Carousel",
+      "photo": "Photo"
+    },
+    "posts": {
+      "sigh": "The physiological sigh: two breaths in, one long breath out",
+      "progress": "What if your breathing practice had a memory?",
+      "box": "Box breathing: one minute for a stressful day",
+      "tour": "Meet the Breathe app in seven screens"
+    },
+    "actions": {
+      "sigh": "Read how to do it",
+      "progress": "Open my progress",
+      "tour": "Start a session"
+    }
   },
   "guide": {
     "closingTitle": "Try it right now",
