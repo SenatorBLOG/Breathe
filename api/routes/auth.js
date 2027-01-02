@@ -160,8 +160,15 @@ const resetLimiter = rateLimit({
 
 const resetLang = (l) => (['en', 'ru', 'es'].includes(l) ? l : 'en');
 
+// Sign-up stores Gmail addresses without dots, Google login stores them as Google
+// gives them, so the address is looked up both ways.
+const keepTypedEmail = (req, _res, next) => {
+  req.typedEmail = String(req.body?.email ?? '').trim().toLowerCase();
+  next();
+};
+
 // Always the same answer, so nobody can find out which emails have accounts.
-router.post('/forgot-password', resetLimiter, [body('email').isEmail().normalizeEmail()], async (req, res) => {
+router.post('/forgot-password', resetLimiter, keepTypedEmail, [body('email').isEmail().normalizeEmail()], async (req, res) => {
   // No mail provider configured: say so instead of promising a letter that never comes.
   if (!process.env.RESEND_API_KEY) {
     return res.status(503).json({ error: 'email_unavailable', message: 'Password reset email is not available right now. Please try again later.' });
@@ -169,7 +176,7 @@ router.post('/forgot-password', resetLimiter, [body('email').isEmail().normalize
   if (!validationResult(req).isEmpty()) return res.json(RESET_OK);
   const lang = resetLang(req.body.language);
   try {
-    const user = await User.findOne({ email: req.body.email });
+    const user = await User.findOne({ email: req.body.email }) || await User.findOne({ email: req.typedEmail });
     if (user && user.authType === 'google') {
       emailService.sendGoogleAccountNotice(user.email, user.name, lang)
         .catch(err => console.error('Google-account notice failed:', err.message));
@@ -230,6 +237,7 @@ router.post('/check-reset-code', resetLimiter, [body('email').isEmail().normaliz
 // Sets the new password, either with the emailed link's token (site) or with email + code (app).
 // The code way signs the user straight in.
 router.post('/reset-password', resetLimiter, [
+  body('email').optional().normalizeEmail(),
   body('password').isString().isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
 ], async (req, res) => {
   const errors = validationResult(req);
@@ -243,8 +251,7 @@ router.post('/reset-password', resetLimiter, [
       }).select(RESET_FIELDS);
       if (!user) return res.status(400).json({ error: 'This link is invalid or has expired.' });
     } else if (req.body.email && req.body.code) {
-      const email = String(req.body.email).trim().toLowerCase();
-      const found = await userForCode(email, req.body.code);
+      const found = await userForCode(String(req.body.email), req.body.code);
       if (found.error) return res.status(400).json({ error: found.error, message: RESET_ERRORS[found.error], attemptsLeft: found.attemptsLeft });
       user = found.user;
     } else {

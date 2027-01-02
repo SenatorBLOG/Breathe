@@ -198,6 +198,21 @@ describe('password reset by email', () => {
     expect(sent).toEqual({ email: 'gmail-user@example.com', google: true });
   });
 
+  it('finds a Google account whose Gmail address has a dot', async () => {
+    await User.create({ email: 'first.last@gmail.com', name: 'D', authType: 'google', googleId: 'g-dot' });
+    sent = null;
+    await request(app).post('/api/auth/forgot-password').send({ email: 'First.Last@gmail.com' });
+    expect(sent).toEqual({ email: 'first.last@gmail.com', google: true });
+  });
+
+  it('the code works for a Gmail address typed with a dot', async () => {
+    await User.create({ email: 'dottedname@gmail.com', name: 'P', password: 'password123' });   // as sign-up stores it
+    sent = null;
+    await request(app).post('/api/auth/forgot-password').send({ email: 'dotted.name@gmail.com' });
+    const res = await request(app).post('/api/auth/reset-password').send({ email: 'dotted.name@gmail.com', code: sent.code, password: 'dotted-pass-1' });
+    expect(res.status).toBe(200);
+  });
+
   it('the emails are in the asked language, with the code in the subject', () => {
     const t = require('../emails/passwordReset');
     expect(t.passwordResetSubject({ code: '123456', language: 'ru' })).toBe('123456 — код для сброса пароля Breathe');
