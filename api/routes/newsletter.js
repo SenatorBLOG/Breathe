@@ -150,7 +150,7 @@ router.get('/unsubscribe', async (req, res) => {
 // Protect with a secret key so only your cron can trigger it
 router.post('/send-weekly', async (req, res) => {
   const secret = req.headers['x-cron-secret'];
-  if (secret !== process.env.CRON_SECRET)
+  if (!process.env.CRON_SECRET || secret !== process.env.CRON_SECRET)
     return res.status(401).json({ error: 'Unauthorized' });
 
   try {
