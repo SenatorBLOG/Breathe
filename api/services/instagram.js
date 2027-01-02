@@ -1,56 +1,40 @@
 // services/instagram.js
 //
 // Reads the latest posts of the Breathe account through the official Instagram
-// API. Without INSTAGRAM_TOKEN it returns an empty feed and the site shows the
-// posts bundled with it.
-const crypto = require('crypto');
-const axios  = require('axios');
-const InstagramToken = require('../models/InstagramToken');
+// API (Meta "Unified login": a system-user token that does not expire). Without
+// INSTAGRAM_TOKEN it returns an empty feed and the site shows the posts bundled
+// with it.
+const axios = require('axios');
 
-const API         = 'https://graph.instagram.com';
-const FIELDS      = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
-const LIMIT       = 9;
-const CACHE_MS    = 30 * 60 * 1000;
-const RETRY_MS    = 5 * 60 * 1000;
-const REFRESH_MS  = 7 * 24 * 60 * 60 * 1000;
-const TIMEOUT_MS  = 8000;
+const API        = 'https://graph.facebook.com/v27.0';
+const USERNAME   = 'breatheonline.app';
+const FIELDS     = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}';
+const LIMIT      = 9;
+const CACHE_MS   = 30 * 60 * 1000;
+const RETRY_MS   = 5 * 60 * 1000;
+const TIMEOUT_MS = 8000;
 
 let cache    = { items: [], until: 0 };
+let account  = { token: null, id: null };
 let inFlight = null;
 
-const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
-// The token travels in the URL, so only the status is ever logged.
-const reason = (err) => err.response?.status || err.code || 'unknown error';
+// The token travels in the URL, so only Meta's status and error code are ever logged.
+const reason = (err) => {
+  const code = err.response?.data?.error?.code;
+  return `${err.response?.status || err.code || err.reason || 'unknown error'}${code ? ` (Meta code ${code})` : ''}`;
+};
 
-async function currentToken() {
-  const fromEnv = process.env.INSTAGRAM_TOKEN;
-  if (!fromEnv) return null;
-
-  const seed = hash(fromEnv);
-  let doc = await InstagramToken.findById('main');
-  if (!doc || doc.seed !== seed) {
-    doc = await InstagramToken.findByIdAndUpdate(
-      'main',
-      { token: fromEnv, seed, refreshedAt: new Date() },
-      { upsert: true, returnDocument: 'after' },
-    );
-  }
-  if (Date.now() - doc.refreshedAt.getTime() < REFRESH_MS) return doc.token;
-
-  try {
-    const { data } = await axios.get(`${API}/refresh_access_token`, {
-      params: { grant_type: 'ig_refresh_token', access_token: doc.token },
-      timeout: TIMEOUT_MS,
-    });
-    if (data?.access_token) {
-      doc.token = data.access_token;
-      doc.refreshedAt = new Date();
-      await doc.save();
-    }
-  } catch (err) {
-    console.error('Instagram token refresh failed:', reason(err));
-  }
-  return doc.token;
+// A token can cover several accounts; only the Breathe one may reach the site.
+async function accountId(token) {
+  if (account.token === token) return account.id;
+  const { data } = await axios.get(`${API}/me/assigned_instagram_accounts`, {
+    params: { fields: 'id,username', access_token: token },
+    timeout: TIMEOUT_MS,
+  });
+  const own = (data?.data || []).find((a) => a.username === USERNAME);
+  if (!own) throw Object.assign(new Error('account not found'), { reason: `the token gives no access to ${USERNAME}` });
+  account = { token, id: own.id };
+  return own.id;
 }
 
 // Instagram leaves media_url out for reels with licensed music, so a video
@@ -79,9 +63,10 @@ function normalize(m) {
 }
 
 async function load() {
-  const token = await currentToken();
+  const token = process.env.INSTAGRAM_TOKEN;
   if (!token) return { items: [], until: Date.now() + RETRY_MS };
-  const { data } = await axios.get(`${API}/me/media`, {
+  const id = await accountId(token);
+  const { data } = await axios.get(`${API}/${id}/media`, {
     params: { fields: FIELDS, limit: LIMIT, access_token: token },
     timeout: TIMEOUT_MS,
   });
@@ -101,6 +86,9 @@ async function getFeed() {
   return cache.items;
 }
 
-function resetCache() { cache = { items: [], until: 0 }; }
+function resetCache() {
+  cache = { items: [], until: 0 };
+  account = { token: null, id: null };
+}
 
 module.exports = { getFeed, normalize, resetCache };
