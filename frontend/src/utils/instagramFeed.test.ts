@@ -32,6 +32,17 @@ describe('mergeFeed', () => {
   });
 });
 
+it('names the technique of a live post in all three languages', () => {
+  for (const tag of ['boxbreathing', '478breathing', 'coherentbreathing', 'bellybreathing', 'physiologicalsigh']) {
+    const key = mergeFeed([live({ caption: `Try this. #${tag}` })])[0].techniqueKey!;
+    for (const l of [en, ru, es]) {
+      const name = key.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], l);
+      expect(typeof name, `${tag} ${key}`).toBe('string');
+    }
+  }
+  expect(mergeFeed([live({ caption: 'News' })])[0].techniqueKey).toBeUndefined();
+});
+
 it('picks the exercise from the hashtags', () => {
   expect(actionFor('calm #BoxBreathing #calm')).toMatchObject({ type: 'practice', presetName: 'Box Breathing' });
   expect(actionFor('no tags')).toEqual({ type: 'page', to: '/breathing' });

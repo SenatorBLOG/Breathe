@@ -65,7 +65,12 @@ export default function InstagramFeed() {
   const post = posts[active];
   const running = playing && inView;
   const reelOpen = post.kind === 'reel' && Boolean(post.slides[0].video);
-  const title = (p: FeedPost) => (p.titleKey ? t(`instagram.posts.${p.titleKey}`) : captionTitle(p.caption ?? '') || t('instagram.title'));
+  const english = (i18n.language || 'en').startsWith('en');
+  const title = (p: FeedPost) => {
+    if (p.titleKey) return t(`instagram.posts.${p.titleKey}`);
+    if (p.techniqueKey && !english) return t(p.techniqueKey);
+    return captionTitle(p.caption ?? '') || t('instagram.title');
+  };
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(false);
@@ -138,7 +143,7 @@ export default function InstagramFeed() {
     manual(() => step(dx < 0 ? 1 : -1));
   };
 
-  const date = new Date(post.publishedAt).toLocaleDateString(i18n.language || 'en', { month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const date = new Date(post.publishedAt).toLocaleDateString(i18n.language || 'en', { month: 'long', day: 'numeric' });
   const ghost = { color: ts.textSecondary, border: `1px solid ${ts.border}`, backgroundColor: ts.cardBg };
 
   return (

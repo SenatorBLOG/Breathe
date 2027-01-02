@@ -20,6 +20,8 @@ export interface FeedPost {
   slides: Slide[];
   /** Translation key, for posts bundled with the site. */
   titleKey?: string;
+  /** Translation key of the technique, for live posts: their captions are only in English. */
+  techniqueKey?: string;
   caption?: string;
   action: PostAction;
 }
@@ -52,12 +54,12 @@ export const BUNDLED_POSTS: FeedPost[] = [
   { id: 'box', kind: 'reel', permalink: 'https://www.instagram.com/reel/Dhnjd1BIp2S/', publishedAt: '2026-12-31T12:00:00Z', slides: reel('box-breathing'), titleKey: 'box', action: BOX },
 ];
 
-const HASHTAG_ACTIONS: [RegExp, PostAction][] = [
-  [/#boxbreathing\b/i, BOX],
-  [/#478breathing\b/i, SLEEP],
-  [/#coherentbreathing\b/i, COHERENT],
-  [/#(bellybreathing|diaphragmaticbreathing)\b/i, BELLY],
-  [/#physiologicalsigh\b/i, SIGH],
+const HASHTAG_TECHNIQUES: [RegExp, PostAction, string][] = [
+  [/#boxbreathing\b/i, BOX, 'techniques.box'],
+  [/#478breathing\b/i, SLEEP, 'techniques.sleep478'],
+  [/#coherentbreathing\b/i, COHERENT, 'techniques.coherent'],
+  [/#(bellybreathing|diaphragmaticbreathing)\b/i, BELLY, 'techniques.belly'],
+  [/#physiologicalsigh\b/i, SIGH, 'instagram.posts.sigh'],
 ];
 
 /** instagram.com/p/X and instagram.com/reel/X can name the same post. */
@@ -65,8 +67,10 @@ export function shortcode(permalink: string): string {
   return permalink.match(/\/(?:p|reel|tv)\/([^/?#]+)/)?.[1] ?? permalink;
 }
 
+const techniqueFor = (caption: string) => HASHTAG_TECHNIQUES.find(([tag]) => tag.test(caption));
+
 export function actionFor(caption: string): PostAction {
-  return HASHTAG_ACTIONS.find(([tag]) => tag.test(caption))?.[1] ?? START;
+  return techniqueFor(caption)?.[1] ?? START;
 }
 
 /** First sentence of a caption, without hashtags, short enough for a title. */
@@ -81,7 +85,7 @@ export function mergeFeed(live: ApiPost[], bundled: FeedPost[] = BUNDLED_POSTS):
   const known = new Map(bundled.map((p) => [shortcode(p.permalink), p]));
   return live.map((p) => {
     const local = known.get(shortcode(p.permalink));
-    return local ? { ...local, publishedAt: p.publishedAt } : { ...p, action: actionFor(p.caption) };
+    return local ? { ...local, publishedAt: p.publishedAt } : { ...p, action: actionFor(p.caption), techniqueKey: techniqueFor(p.caption)?.[2] };
   });
 }
 
